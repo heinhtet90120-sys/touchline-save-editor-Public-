@@ -32,3 +32,16 @@ Do not map eFootball's general stat catalogue directly onto 73ML's parameter arr
 
 ## Confirmed related data fields
 The save exposes named fields for overall, CA/PA, level/level limit, wage/contract-until, years, role metadata and fit metadata. These are not equivalent to the screenshot's full rating panel. The `_iml_fit` object does not contain clearly named Fitness, Injury or Morale values in this player record.
+
+
+## Follow-up: screenshot value-set check
+
+The supplied Nico Paz Rating screenshot shows these readable values:
+- Attack: 81, 85, 85, 87, 81, 59, 68, 84 (some labels are clipped in the image)
+- Passing: 85, 80
+- Defending: 59, 68, 71, 68
+- Physical: 85, 88, 81, 84, 85, 62, 84
+
+The 14 values in `parameters[14..28]` after excluding the unexplained 40 are the same multiset as the 14 Attack/Passing/Defending values. The seven values in `parameters[34..40]` are the same multiset as the seven Physical values. However, the sequence order differs from the visual list and duplicate values prevent a unique slot-to-stat assignment. Thus this is evidence for the *ranges*, not a verified per-index mapping.
+
+**Implementation decision:** keep the 147-slot raw editor available; do not add named rating fields yet. A named editor would risk writing the wrong slot. Require a controlled before/after save pair (change one single stat only) or authoritative 73ML-specific mapping before enabling named fields.
