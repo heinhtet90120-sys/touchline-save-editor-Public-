@@ -49,3 +49,8 @@ Settings → Pages → Deploy from a branch → `main` → `/(root)`.
 
 - Named progression fields: `level_info.level` and `level_info.level_limit` are editable with validation.
 - The 147 raw player parameter slots are editable by index only and constrained to the observed 0–255 range. Attribute names are not mapped yet, so the UI does not guess labels.
+
+
+## Player editor UI update (2026-12-14)
+
+The player skill picker is grouped into Dribbling, Shooting, Passing, Defending, Goalkeeper, and Other / Mental categories using the known string skill IDs. The save's numeric `additional_skill_id` list is displayed read-only and preserved because its ID-to-name mapping is not verified. The 147 `parameters` and `_careerplan_base_parameters` arrays remain index-only; no screenshot-derived values are written into them. Fitness, injury, morale, and six-attribute radar values are not exposed as editable controls until their save-field mapping is confirmed.
