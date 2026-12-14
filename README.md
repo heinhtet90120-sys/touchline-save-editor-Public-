@@ -1,37 +1,30 @@
 # Touchline Save Editor
 
-Android-friendly, offline-first tool for inspecting 73eFootball `.imlsave` files across save instances.
+Android-friendly, single-page editor for the verified 73eFootball save format.
 
-## Universal inspection
+## Supported format
 
-- Reads GZIP streams beginning at the file start or after a detected wrapper prefix.
-- Parses JSON without losing large 64-bit integer IDs.
-- Discovers table names and row counts dynamically; it does not assume a fixed player, coach, or squad count.
-- Inspects JSON-encoded string cells and metadata keys.
-- Keeps unknown tables and fields untouched.
-- Supports a read-only inspection mode for valid GZIP/JSON saves whose schema or field layout has not yet been verified.
+- GZIP-compressed JSON saves with `format: 73ml-save` and `schema: 6`.
+- Player, coach, squad, manager/finance metadata, skills, natural-position slots, lineup and formation fields that are explicitly exposed in the interface.
+- Other formats and schema versions are not editable in this build. Import is stopped rather than guessing field mappings.
 
-## Editing compatibility
+## Data integrity
 
-The structured editing interface is currently enabled only for the verified `73ml-save`, Schema 6 layout with the expected Player, Coach, and Squad structures and validation rules. Other readable schemas are shown in safe, read-only inspection mode; the app does not claim they are editable yet.
+- Save processing happens locally in the browser; save contents are not uploaded to a server.
+- Large integer IDs are parsed and serialized losslessly using BigInt-backed JSON handling. This avoids JavaScript Number precision loss for 64-bit IDs and serials.
+- Unknown tables and fields are retained in the in-memory save object and are not intentionally discarded.
+- Export writes a separate `.imlsave` file and never overwrites the imported original.
+- Before download, the app recompresses the JSON, reopens the GZIP output, and compares the complete serialized data with the edited in-memory data.
+- Keep the original save and test exported files in-game on a backup. Browser-side structural validation cannot guarantee game acceptance.
 
-Natural-position proficiency values are edited individually. The editor does not bulk-unlock every position. Additional Position IDs remain unchanged until their mapping is verified.
+## Android / offline use
 
-## Safety
-
-- Import reads the original save and keeps an in-memory working copy.
-- The original file is not overwritten.
-- A separate original backup can be exported.
-- Edited Schema 6 saves are re-compressed and re-opened for structural validation before download.
-- Game compatibility must still be tested in-game on a backup save.
+1. Open the published GitHub Pages URL in Chrome.
+2. Choose the `.imlsave` file from the device.
+3. Make changes, run validation, then export a separate edited save.
+4. To install: Chrome menu **⋮ → Add to Home screen** (or **Install app** when offered).
+5. Open once while online so the app shell is cached. The app can then load offline.
 
 ## GitHub Pages
 
-1. Open **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**, then Save.
-4. After GitHub Pages finishes publishing, open the URL shown there.
-
-## Android installation
-
-Open the published Pages URL in Chrome, then use **⋮ → Add to Home screen** (or **Install app**, when shown). Open the installed shortcut once while online so the offline app shell can be cached.
+Repository **Settings → Pages → Build and deployment** should use **Deploy from a branch**, branch `main`, folder `/(root)`. GitHub Pages must finish publishing before the public app URL becomes available.
