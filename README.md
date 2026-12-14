@@ -34,3 +34,12 @@ Mobile-first, offline-capable browser editor for the verified 73eFootball save f
 
 ## GitHub Pages deployment
 Settings → Pages → Deploy from a branch → `main` → `/(root)`.
+
+
+## Local save management
+- Five manual save slots are stored in the browser's IndexedDB.
+- A debounced draft auto-save runs after editor changes and after import.
+- Slots can be loaded, updated, and deleted from the Save Slots panel.
+- Restored local slots can be validated and exported as a separate GZIP save.
+- Local slots are device/browser-specific and may be lost if browser site data is cleared. Export important backups to a separate file.
+- Undo/redo is not yet implemented; do not assume auto-save is a reversible history.
