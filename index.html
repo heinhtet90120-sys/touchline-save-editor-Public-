@@ -79,7 +79,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;backgr
 <section id="welcome" class="panel">
   <h2>ကစားသမား၊ နည်းပြနဲ့ အသင်း Save ကို စီမံရန်</h2>
   <p class="muted">မူရင်း Save ကို ရွေးပါ။ App က အတွင်းပိုင်း Data ကိုဖတ်ပြီး ကစားသမားနာမည်၊ တကယ့် Stats၊ Skills၊ Natural Positions၊ Contract နဲ့ အသင်းအချက်အလက်တွေကို နားလည်လွယ်တဲ့ နာမည်တွေနဲ့ ပြပေးမယ်။</p>
-  <div class="stats"><div class="stat"><b>—</b><span>Players (Import ပြီးမှ)</span></div><div class="stat"><b>—</b><span>Coaches</span></div><div class="stat"><b>—</b><span>Data Tables</span></div><div class="stat"><b>6</b><span>Supported Schema</span></div></div>
+  <div class="stats"><div class="stat"><b>Any</b><span>GZIP JSON Save ကို စစ်ဆေးရန်</span></div><div class="stat"><b>Dynamic</b><span>Player / Coach / Table အရေအတွက်</span></div><div class="stat"><b>Safe</b><span>မသိသော Data ကို မထိ</span></div><div class="stat"><b>Schema 6</b><span>အတည်ပြုထားသော Edit Mode</span></div></div>
   <div class="callout good">နံပါတ် ID၊ Parameter Index တွေကို ပုံမှန်အသုံးပြုတဲ့နေရာမှာ မပြပါ။ Stats နဲ့ Skills ကို နာမည်နဲ့ပဲ ရွေးချယ်ပြင်နိုင်အောင် ပြုလုပ်ထားပါတယ်။</div>
   <div class="hint">Android Chrome တွင် ဖွင့်ပါ။ Internet မလိုပါ။ Import / Export အတွက် Chrome ၏ GZIP support လိုအပ်သည်။</div>
 </section>
@@ -159,7 +159,7 @@ const POS_MY={GK:'ဂိုးသမား',CB:'ဗဟိုနောက်ခ�
 const POS_LEVEL_LABELS={0:'Locked · ပိတ်ထား',1:'Available · ဖွင့်နိုင်',2:'Natural · ကျွမ်းကျင်'};
 const MANAGER_FIELDS=[['coaching','Coaching'],['negotiation','Negotiation'],['youth','Youth Development'],['management','Management']];
 const COACH_FIELDS=[['possession','Possession Game'],['short_counter','Short Counter'],['long_ball','Long Ball'],['long_counter','Long Counter'],['side_attack','Side Attack'],['overload','Overload']];
-let root=null,originalRoot=null,originalBytes=null,fileName='save',players=[],coaches=[],squadObj=null,worldObj=null,youthObj=null,managerObj=null,financeObj=null,selectedPlayer=0,selectedCoach=0,activeTab='manager',dirtyActions=new Set(),baseSync=true;
+let root=null,originalRoot=null,originalBytes=null,fileName='save',genericMode=false,players=[],coaches=[],squadObj=null,worldObj=null,youthObj=null,managerObj=null,financeObj=null,selectedPlayer=0,selectedCoach=0,activeTab='manager',dirtyActions=new Set(),baseSync=true;
 function status(msg,type=''){const el=$('#status');el.textContent=msg;el.className='status '+type;}
 function setDirty(label){dirtyActions.add(label);$('#exportBtn').disabled=false;renderOverview();}
 function parseMeta(key,required=false){
@@ -363,24 +363,57 @@ function buildData(parsed){
  if(!squadObj?.squad_data)throw Error('Squad JSON မမှန်ပါ။');
  root=parsed;managerObj=parseMeta('iml_coach_v1');financeObj=parseMeta('iml_finance_v1');worldObj=parseMeta('iml_world_v1')||{};youthObj=parseMeta('iml_youth_v1')||{};refreshLookup();
 }
+function genericInspectPage(data,offset=0){
+ const tables=Object.entries(data?.tables||{}).filter(([,v])=>v&&Array.isArray(v.rows));
+ const count=(name)=>tables.find(([k])=>k===name)?.[1]?.rows?.length??0;
+ const jsonStrings=[];
+ for(const [table,t] of tables)for(let i=0;i<Math.min(t.rows.length,250);i++){
+  const row=t.rows[i];if(!Array.isArray(row))continue;
+  row.forEach((cell,j)=>{if(typeof cell==='string'&&cell.length>1&&/^[\\s]*[\\[{]/.test(cell)){try{const parsed=losslessParse(cell);jsonStrings.push({table,row:i+1,column:j+1,type:Array.isArray(parsed)?'Array':typeof parsed,keys:parsed&&typeof parsed==='object'?Object.keys(parsed).slice(0,12):[]});}catch(e){}}});
+ }
+ const rows=tables.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v.rows.length)+'</td></tr>').join('');
+ const fields=Object.keys(data||{}).map(k=>'<span class="pill">'+esc(k)+'</span>').join(' ');
+ const meta=Object.keys(data?.meta||{}).slice(0,80).map(k=>'<span class="pill">'+esc(k)+'</span>').join(' ');
+ const detected=jsonStrings.slice(0,60).map(x=>'<tr><td>'+esc(x.table)+'</td><td>'+x.row+'</td><td>'+x.column+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.keys.join(', '))+'</td></tr>').join('');
+ return '<div class="panel"><div class="section-title"><h2>Universal Save Inspector</h2><span class="pill green">Read-only safe mode</span></div><div class="callout warning">ဒီ Save ကို ဖတ်ရှုနိုင်ပေမဲ့ လက်ရှိ Editor က ဒီ Schema / wrapper အတွက် Edit mapping ကို အတည်မပြုရသေးပါ။ မသေချာတဲ့ Data ကို မပြင်ဘဲ ထိန်းထားပါတယ်။</div><div class="stats"><div class="stat"><b>'+count('gameplayers')+'</b><span>gameplayers rows</span></div><div class="stat"><b>'+count('coaches')+'</b><span>coaches rows</span></div><div class="stat"><b>'+count('squads')+'</b><span>squads rows</span></div><div class="stat"><b>'+tables.length+'</b><span>Tables found</span></div></div><h3>Save Header</h3><div class="hint">Format: '+esc(data?.format??'Unknown')+' · Schema: '+esc(data?.schema??'Unknown')+' · GZIP offset: '+offset+' byte(s)</div><div class="hint" style="margin:8px 0">Root fields: '+fields+'</div><h3>All Tables</h3><div class="table-wrap"><table><thead><tr><th>Table</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="2">Tables မတွေ့ပါ။</td></tr>')+'</tbody></table></div><h3 style="margin-top:16px">Metadata Keys</h3><div class="hint">'+(meta||'Metadata မရှိပါ။')+'</div><h3 style="margin-top:16px">JSON String Cells Detected</h3><div class="hint">ပထမ 250 rows / table ကို စစ်ထားသည်။ JSON အဖြစ်ဖတ်လို့ရသော cell '+jsonStrings.length+' ခု တွေ့သည်။</div><div class="table-wrap"><table><thead><tr><th>Table</th><th>Row</th><th>Column</th><th>Type</th><th>Fields</th></tr></thead><tbody>'+(detected||'<tr><td colspan="5">JSON string cell မတွေ့ပါ။</td></tr>')+'</tbody></table></div><details><summary>Raw JSON Preview (ပထမ 12,000 characters)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;color:#bcd0e4;font-size:11px">'+esc(losslessStringify(data).slice(0,12000))+'</pre></details><div class="callout">ဒီ Mode မှာ Save ကို မပြင်ပါ။ Original Backup ကို ထုတ်ယူနိုင်ပြီး၊ Editor mapping အတည်ပြုပြီးသော Schema တွေမှာသာ တိကျတဲ့ field editing ကို ဖွင့်ပေးမယ်။</div></div>';
+}
+function showGeneric(data,buf,file,offset,reason){
+ root=data;genericMode=true;originalRoot=clone(data);originalBytes=buf.slice(0);fileName=file.name.replace(/\\.imlsave$/i,'')||'save';dirtyActions.clear();
+ $('#welcome').classList.add('hidden');$('#workspace').classList.remove('hidden');
+ $('#tabs').classList.add('hidden');$('#overview').innerHTML='';
+ $('#view').innerHTML=genericInspectPage(data,offset);
+ $('#backupBtn').disabled=false;$('#exportBtn').disabled=true;
+ status('Save ကို ဖတ်နိုင်ပါပြီ။ Universal Inspector Mode · '+reason,'good');
+}
+async function gunzipAny(buf){
+ const bytes=new Uint8Array(buf);let offset=-1;
+ for(let i=0;i<Math.min(bytes.length-2,1024*1024);i++){if(bytes[i]===0x1f&&bytes[i+1]===0x8b&&bytes[i+2]===0x08){offset=i;break;}}
+ if(offset<0)throw Error('ဖိုင်ထဲမှာ GZIP header မတွေ့ပါ။ GZIP မဟုတ်သော သို့မဟုတ် encrypted save ဖြစ်နိုင်ပါတယ်။');
+ const plain=await gunzip(buf.slice(offset));return {plain,offset};
+}
 async function importFile(file){
  try{
-  status('Save ဖိုင်ကို ဖတ်နေပါတယ်…');
-  const buf=await file.arrayBuffer(),plain=await gunzip(buf),parsed=losslessParse(new TextDecoder().decode(plain));
-  if(parsed.format!=='73ml-save'||parsed.schema!==6)throw Error('73ml-save / Schema 6 နဲ့ မကိုက်ညီပါ။');
-  const priorRoot=root;buildData(parsed);
-  const check=validateData(parsed);if(check.errors.length)throw Error(check.errors.join(' / '));
-  originalRoot=clone(parsed);originalBytes=buf.slice(0);fileName=file.name.replace(/\.imlsave$/i,'')||'save';dirtyActions.clear();selectedPlayer=0;selectedCoach=0;activeTab='manager';
-  status('Import အောင်မြင်ပါပြီ။ Player '+players.length+' · Coach '+coaches.length+' · Squad '+parsed.tables.squads.rows.length+' ကို ဖတ်နိုင်ပါတယ်။','good');
-  render();
- }catch(e){status('Import မအောင်မြင်ပါ: '+e.message,'bad');}
+  status('Save ဖိုင်ကို စစ်ဆေးဖတ်ရှုနေပါတယ်…');
+  const buf=await file.arrayBuffer(),decoded=await gunzipAny(buf),parsed=losslessParse(new TextDecoder().decode(decoded.plain));
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('GZIP အတွင်း JSON Object မတွေ့ပါ။');
+  if(parsed.format==='73ml-save'&&parsed.schema===6&&decoded.offset===0){
+   try{
+    buildData(parsed);
+    const check=validateData(parsed);if(check.errors.length)throw Error(check.errors.join(' / '));
+    genericMode=false;originalRoot=clone(parsed);originalBytes=buf.slice(0);fileName=file.name.replace(/\\.imlsave$/i,'')||'save';dirtyActions.clear();selectedPlayer=0;selectedCoach=0;activeTab='manager';
+    $('#tabs').classList.remove('hidden');status('Edit Mode အောင်မြင်ပါပြီ။ Player '+players.length+' · Coach '+coaches.length+' · Squad '+parsed.tables.squads.rows.length+' ကို ဖတ်နိုင်ပါတယ်။','good');render();return;
+   }catch(editError){showGeneric(parsed,buf,file,decoded.offset,'Schema 6 ဖြစ်သော်လည်း field validation မအောင်မြင်: '+editError.message);return;}
+  }
+  const reason=parsed.format==='73ml-save'?'Schema '+(parsed.schema??'Unknown')+' အတွက် Edit mapping မအတည်ပြုရသေးပါ။':'73ml-save JSON format မတူညီပါ။';
+  showGeneric(parsed,buf,file,decoded.offset,reason);
+ }catch(e){status('ဖိုင်ဖတ်မရပါ: '+e.message,'bad');}
 }
 function downloadBytes(bytes,name,type='application/octet-stream'){
  const blob=new Blob([bytes],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
-function backup(){if(!originalBytes)return;downloadBytes(originalBytes,fileName+'_original_backup.imlsave');status('မူရင်း Save Backup ကို မပြောင်းလဲဘဲ ထုတ်ပေးပြီးပါပြီ။','good');}
+function backup(){if(!originalBytes)return;downloadBytes(originalBytes,fileName+(genericMode?'_original_copy.imlsave':'_original_backup.imlsave'));status('မူရင်း Save ကို မပြောင်းလဲဘဲ Copy ထုတ်ပေးပြီးပါပြီ။','good');}
 async function exportSave(){
- if(!root)return;
+ if(!root)return;if(genericMode){status('ဒီ Schema အတွက် Edit mapping မအတည်ပြုရသေးပါ။ Original Backup ကိုသာ ထုတ်နိုင်ပါတယ်။','bad');return;}
  try{
   const v=validateData();if(v.errors.length)throw Error(v.errors.join(' / '));
   status('Edited Save ကို GZIP ပြန်ချုံ့ပြီး Re-import စစ်ဆေးနေပါတယ်…');
@@ -491,7 +524,7 @@ document.addEventListener('change',e=>{
    putSquad();setDirty('Squad Lineup · Shirt Number');return;
  }
 });
-$('#fileInput').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)importFile(f);});
+$('#fileInput').addEventListener('change',e=>{const f=e.target.files?.[0];if(f){genericMode=false;$('#tabs').classList.remove('hidden');importFile(f);}});
 $('#backupBtn').addEventListener('click',backup);
 $('#exportBtn').addEventListener('click',exportSave);
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache registration failed',e));}
