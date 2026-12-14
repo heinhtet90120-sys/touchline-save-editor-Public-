@@ -43,3 +43,9 @@ Settings → Pages → Deploy from a branch → `main` → `/(root)`.
 - Restored local slots can be validated and exported as a separate GZIP save.
 - Local slots are device/browser-specific and may be lost if browser site data is cleared. Export important backups to a separate file.
 - Undo/redo is not yet implemented; do not assume auto-save is a reversible history.
+
+
+## Player attribute editing
+
+- Named progression fields: `level_info.level` and `level_info.level_limit` are editable with validation.
+- The 147 raw player parameter slots are editable by index only and constrained to the observed 0–255 range. Attribute names are not mapped yet, so the UI does not guess labels.
