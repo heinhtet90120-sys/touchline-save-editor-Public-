@@ -197,8 +197,7 @@ function refreshLookup(){
   }
  }
 }
-function playerInfo(p){
- const id=String(p?.gameplayer_id?.id??'');return worldNameMap.get(id)||youthNameMap.get(id)||null;
+function playerInfo(p){ const id=String(p?.gameplayer_id?.id??'');return worldNameMap.get(id)||youthNameMap.get(id)||null;
 }
 function playerName(p,i){
  const info=playerInfo(p);if(info?.name)return info.name;
@@ -262,9 +261,9 @@ function renderOverview(){
 function managerPage(){
  const attrs=managerObj?.attributes||{},wallet=managerObj?.wallet||{},fin=financeObj||{},ledger=Array.isArray(fin.ledger)?fin.ledger:[];
  const rev=ledger.map((x,i)=>({...x,_i:i})).filter(x=>x.kind==='tv'||x.kind==='sponsor');
- return `<div class="panel"><div class="section-title"><h2>Manager Attributes</h2><span class="pill green">Manager profile</span></div><div class="grid">${MANAGER_FIELDS.map(([k,n])=>`<div class="field"><label>${n}</label><input type="number" min="0" max="100" step="1" value="${esc(attrs[k]??0)}" data-manager="${k}"></div>`).join('')}</div><div class="field" style="margin-top:12px"><label>Manager Wallet · Euro</label><input type="number" min="0" step="1000" value="${esc(wallet.balance_eur??0)}" data-wallet></div><div class="actions"><button class="btn" data-action="manager-90">Manager Attributes အားလုံး 90 ထားရန်</button></div><div class="hint">Wallet ကို Euro ဖြင့် သိမ်းထားသည်။ Manager attributes လေးမျိုးကိုသာ ပြင်သည်။ လစာစာရင်းနဲ့ အခြား wallet ledger များကို အလိုအလျောက် မပြောင်းပါ။</div></div>
- <div class="panel"><div class="section-title"><h2>Club Transfer Budget</h2><span class="pill">€M</span></div><div class="field"><label>Transfer Budget · Million Euro</label><input type="number" min="0" step="0.1" value="${esc(fin.budget??0)}" data-budget></div><div class="actions"><button class="btn warn" data-action="budget-preset">ယခင်ရွေးခဲ့သော €99,999M Preset</button></div><div class="callout warning">Budget field တစ်ခုတည်းကို ပြင်သည်။ Finance ledger ထဲက အရင်ဝင်ငွေ၊ ထွက်ငွေ၊ အပြောင်းအရွှေ့မှတ်တမ်းတွေကို မဖျက်ပါ။</div></div>
- <div class="panel"><h2>TV & Sponsorship Revenue History</h2><p class="hint">Save ထဲက TV နဲ့ Sponsor မှတ်တမ်းတွေကို နေ့စွဲအလိုက် ပြထားပါတယ်။ တစ်လချင်းစီကို သီးခြားပြင်နိုင်တယ်။ ပြင်ခြင်းက Transfer Budget ကို အလိုအလျောက် ပြန်မတွက်ပါ။</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Revenue Type</th><th>Amount (€M)</th></tr></thead><tbody>${rev.map(x=>`<tr><td>${esc(x.date||'—')}</td><td>${x.kind==='tv'?'TV Revenue':'Sponsorship'}</td><td><input type="number" min="0" step="0.1" value="${esc(x.amount??0)}" data-revenue="${x._i}"></td></tr>`).join('')||'<tr><td colspan="3">TV / Sponsor ledger မတွေ့ပါ။</td></tr>'}</tbody></table></div><div class="hint" style="margin-top:8px">ဤ Save ထဲမှာ စတင်ချိန် TV €20M / Sponsor €50M မှတ်တမ်းတွေ ပါပြီးဖြစ်သည်။ နောက်လများ၏ တန်ဖိုးများက သီးခြားဖြစ်နိုင်သည်။</div></div>`;
+ return `<div class="panel"><div class="section-title"><h2>Manager Attributes</h2><span class="pill green">Manager profile</span></div><div class="grid">${MANAGER_FIELDS.map(([k,n])=>`<div class="field"><label>${n}</label><input type="number" min="0" max="100" step="1" value="${esc(attrs[k]??0)}" data-manager="${k}"></div>`).join('')}</div><div class="field" style="margin-top:12px"><label>Manager Wallet · Euro</label><input type="number" min="0" step="1000" value="${esc(wallet.balance_eur??0)}" data-wallet></div><div class="hint">Wallet ကို Euro ဖြင့် သိမ်းထားသည်။ Manager attributes လေးမျိုးကိုသာ ပြင်သည်။ လစာစာရင်းနဲ့ အခြား wallet ledger များကို အလိုအလျောက် မပြောင်းပါ။</div></div>
+ <div class="panel"><div class="section-title"><h2>Club Transfer Budget</h2><span class="pill">€M</span></div><div class="field"><label>Transfer Budget · Million Euro</label><input type="number" min="0" step="0.1" value="${esc(fin.budget??0)}" data-budget></div><div class="callout warning">Budget field တစ်ခုတည်းကို ပြင်သည်။ Finance ledger ထဲက အရင်ဝင်ငွေ၊ ထွက်ငွေ၊ အပြောင်းအရွှေ့မှတ်တမ်းတွေကို မဖျက်ပါ။</div></div>
+ <div class="panel"><h2>TV & Sponsorship Revenue History</h2><p class="hint">Save ထဲက TV နဲ့ Sponsor မှတ်တမ်းတွေကို နေ့စွဲအလိုက် ပြထားပါတယ်။ တစ်လချင်းစီကို သီးခြားပြင်နိုင်တယ်။ ပြင်ခြင်းက Transfer Budget ကို အလိုအလျောက် ပြန်မတွက်ပါ။</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Revenue Type</th><th>Amount (€M)</th></tr></thead><tbody>${rev.map(x=>`<tr><td>${esc(x.date||'—')}</td><td>${x.kind==='tv'?'TV Revenue':'Sponsorship'}</td><td><input type="number" min="0" step="0.1" value="${esc(x.amount??0)}" data-revenue="${x._i}"></td></tr>`).join('')||'<tr><td colspan="3">TV / Sponsor ledger မတွေ့ပါ။</td></tr>'}</tbody></table></div><div class="hint" style="margin-top:8px">Ledger ထဲမှာ တကယ်ပါရှိတဲ့ TV / Sponsorship record များကိုသာ အထက်မှာ ပြထားပါတယ်။ မတွေ့ရတဲ့ record ကို App က အသစ်မဖန်တီးပါ။</div></div>`;
 }
 function playerListHtml(){
  const query=($('#playerSearch')?.value||'').toLowerCase().trim();
@@ -345,7 +344,7 @@ function render(){
  if(activeTab==='squad')html=squadPage();
  if(activeTab==='validation')html=validationPage();
  $('#view').innerHTML=html;
- $('#backupBtn').disabled=false;$('#exportBtn').disabled=false;
+ $('#backupBtn').disabled=false;$('#exportBtn').disabled=dirtyActions.size===0;
 }
 async function gunzip(buf){
  if(!('DecompressionStream' in window))throw Error('ဒီ Browser မှာ GZIP ဖွင့်နိုင်တဲ့ API မရှိပါ။ Chrome အသစ်နဲ့ ဖွင့်ပါ။');
@@ -397,8 +396,7 @@ function resetToOriginal(){
  if(!originalRoot)return;
  if(!confirm('ပြင်ဆင်ထားတဲ့ Pending Changes အားလုံးကို ဖယ်ရှားပြီး မူရင်း Save အတိုင်း ပြန်ထားမလား။'))return;
  const parsed=clone(originalRoot);buildData(parsed);dirtyActions.clear();selectedPlayer=0;selectedCoach=0;activeTab='manager';status('မူရင်း Save Copy အတိုင်း Reset လုပ်ပြီးပါပြီ။ မူရင်းဖိုင်ကို မထိခိုက်စေပါ။','good');render();
-}
-function editPlayerField(field,value){
+}function editPlayerField(field,value){
  const p=players[selectedPlayer],n=Number(value);if(!Number.isFinite(n))return;
  if(field==='overall')p._overall=n;
  if(field==='ca'||field==='pa'){p._iml_ca=p._iml_ca||{};p._iml_ca[field]=n;}
