@@ -54,3 +54,8 @@ Settings → Pages → Deploy from a branch → `main` → `/(root)`.
 ## Player editor UI update (2026-12-14)
 
 The player skill picker is grouped into Dribbling, Shooting, Passing, Defending, Goalkeeper, and Other / Mental categories using the known string skill IDs. The save's numeric `additional_skill_id` list is displayed read-only and preserved because its ID-to-name mapping is not verified. The 147 `parameters` and `_careerplan_base_parameters` arrays remain index-only; no screenshot-derived values are written into them. Fitness, injury, morale, and six-attribute radar values are not exposed as editable controls until their save-field mapping is confirmed.
+
+
+## Grouped Rating Attributes Editor
+
+Added a Player Details rating editor based on the supplied 73ML Nico Paz screenshot/save comparison. It exposes Technical rating slots `14,15,17–28` and Physical rating slots `34–40` as index-labelled numeric controls (0–99). Slot `16` is omitted from this editor because the comparison showed a constant `40` sentinel-like value. Individual stat-name mapping is not claimed; the raw 147-slot editor remains available for advanced inspection. Changes write only to `parameters` and preserve `_careerplan_base_parameters`.
