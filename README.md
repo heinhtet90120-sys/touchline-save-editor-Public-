@@ -1,6 +1,29 @@
 # Touchline Save Editor
 
-Android-friendly offline web app for inspecting and editing 73eFootball Schema 6 `.imlsave` files.
+Android-friendly, offline-first tool for inspecting 73eFootball `.imlsave` files across save instances.
+
+## Universal inspection
+
+- Reads GZIP streams beginning at the file start or after a detected wrapper prefix.
+- Parses JSON without losing large 64-bit integer IDs.
+- Discovers table names and row counts dynamically; it does not assume a fixed player, coach, or squad count.
+- Inspects JSON-encoded string cells and metadata keys.
+- Keeps unknown tables and fields untouched.
+- Supports a read-only inspection mode for valid GZIP/JSON saves whose schema or field layout has not yet been verified.
+
+## Editing compatibility
+
+The structured editing interface is currently enabled only for the verified `73ml-save`, Schema 6 layout with the expected Player, Coach, and Squad structures and validation rules. Other readable schemas are shown in safe, read-only inspection mode; the app does not claim they are editable yet.
+
+Natural-position proficiency values are edited individually. The editor does not bulk-unlock every position. Additional Position IDs remain unchanged until their mapping is verified.
+
+## Safety
+
+- Import reads the original save and keeps an in-memory working copy.
+- The original file is not overwritten.
+- A separate original backup can be exported.
+- Edited Schema 6 saves are re-compressed and re-opened for structural validation before download.
+- Game compatibility must still be tested in-game on a backup save.
 
 ## GitHub Pages
 
@@ -12,15 +35,3 @@ Android-friendly offline web app for inspecting and editing 73eFootball Schema 6
 ## Android installation
 
 Open the published Pages URL in Chrome, then use **⋮ → Add to Home screen** (or **Install app**, when shown). Open the installed shortcut once while online so the offline app shell can be cached.
-
-## Safety
-
-- Import reads the original save and keeps an in-memory working copy.
-- The original file is not overwritten.
-- Export produces a separate `*_touchline_edited.imlsave` file.
-- Export re-opens the GZIP output and checks the main Player, Coach and Squad structures.
-- Game compatibility still needs an in-game test on a backup save.
-
-## Position data
-
-Position proficiency levels are shown individually. The app does not bulk-unlock every position. Additional Position IDs are left untouched until their mapping is verified.
