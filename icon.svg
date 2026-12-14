@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <rect width="512" height="512" rx="110" fill="#0b1d31"/>
+ <path d="M256 62 392 140 392 300 256 386 120 300 120 140Z" fill="#0f3e52" stroke="#49d9a1" stroke-width="16"/>
+ <circle cx="256" cy="224" r="112" fill="#f1f7fb"/>
+ <path d="m256 152 49 36-18 58h-62l-18-58Zm-49 36-49-6-17 51 42 32 43-19m129-64 49-6 17 51-42 32-43-19m-112 58-16 52 49 32 49-32-16-52" fill="#0c2236" stroke="#0c2236" stroke-width="8" stroke-linejoin="round"/>
+ <text x="256" y="455" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="800" fill="#49d9a1">TL</text>
+</svg>
