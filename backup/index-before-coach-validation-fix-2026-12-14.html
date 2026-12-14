@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081321">
+<meta name="description" content="Offline 73eFootball Schema 6 save inspector and safe editor">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Touchline Save Editor — Pro</title>
+<style>
+:root{--bg:#07111f;--panel:#101e30;--panel2:#14263b;--line:#263b55;--text:#edf4fb;--muted:#9bb0c6;--green:#4de0a1;--blue:#60a8ff;--yellow:#ffd166;--red:#ff6c7a;--shadow:0 14px 36px rgba(0,0,0,.25)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% -15%,#173c5d 0,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.45}
+button,input,select{font:inherit}button{cursor:pointer;border:0}button:disabled{opacity:.45;cursor:not-allowed}
+.shell{max-width:1180px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px}.crest{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#1d4668,#0b1d31);display:grid;place-items:center;font-size:27px;box-shadow:var(--shadow)}
+.brand h1{margin:0;font-size:19px;letter-spacing:.06em}.brand p{margin:2px 0 0;color:var(--muted);font-size:11px;letter-spacing:.08em}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.btn,.filebtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:#14263b;color:var(--text);font-weight:650}
+.btn.primary,.filebtn.primary{background:linear-gradient(135deg,#087b63,#145c80);border-color:#258b81;color:white}.btn.subtle{background:transparent}.btn.warn{border-color:#795b22;color:#ffe0a0;background:#33290f}.btn.danger{border-color:#713d4a;color:#ffbdc5;background:#2d1820}
+.status{padding:10px 12px;border:1px solid var(--line);background:#0d1b2b;border-radius:12px;color:var(--muted);margin:10px 0 15px}.status.good{border-color:#247a61;color:#a9f3d6}.status.bad{border-color:#8a3d50;color:#ffc3cc}.status.warn{border-color:#80642b;color:#ffdc97}
+.panel{background:linear-gradient(180deg,rgba(18,34,52,.98),rgba(13,26,42,.98));border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px;min-width:0}
+.panel h2,.panel h3{margin:0 0 10px}.panel h2{font-size:19px}.panel h3{font-size:15px}
+.muted,.hint{color:var(--muted)}.hint{font-size:12px}.small{font-size:11px;color:var(--muted)}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat{padding:13px;border:1px solid var(--line);border-radius:14px;background:rgba(6,17,30,.42)}.stat b{font-size:23px;display:block;color:var(--green);font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 11px;margin:8px 0 6px;scrollbar-width:thin}
+.tab{white-space:nowrap;background:#0f2033;border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:#b9c8d8;font-weight:650}
+.tab.active{background:#164f53;color:#c5ffeb;border-color:#2b9b7d}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:12px;color:#bdcddd;font-weight:650}
+.field input,.field select,.search{width:100%;min-width:0;border-radius:10px;border:1px solid #304a66;background:#091727;color:var(--text);padding:10px 11px;outline:none}
+.field input:focus,.field select:focus,.search:focus{border-color:#4bba99;box-shadow:0 0 0 3px rgba(77,224,161,.1)}
+.field input[readonly]{color:#91a6bb;background:#0b1928}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}
+.pill{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:#0a1b2b;color:#b8c8d9}
+.pill.green{border-color:#23775d;color:#8ff0c7}.pill.yellow{border-color:#735b29;color:#ffe0a1}.pill.red{border-color:#793e4a;color:#ffc1c8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.two-col{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.7fr);gap:14px}
+.player-list,.coach-list{display:flex;flex-direction:column;gap:6px;max-height:660px;overflow:auto;padding-right:3px}
+.player-card,.coach-card{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:#0a1a2a;color:var(--text);width:100%}
+.player-card.active,.coach-card.active{border-color:#45b88f;background:#12352f}
+.player-card strong,.coach-card strong{display:block;font-size:13px}.player-card small,.coach-card small{display:block;color:var(--muted);font-size:11px}
+.player-badge{font-weight:800;color:#7fe5bb;font-size:13px;white-space:nowrap}
+.attribute-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.attribute{padding:9px;border:1px solid var(--line);border-radius:11px;background:#0a1a2a;min-width:0}
+.attribute label{display:block;font-size:12px;color:#c7d5e3;margin-bottom:5px;font-weight:650}
+.attribute input{width:100%;padding:8px;border:1px solid #304a66;border-radius:8px;background:#071524;color:white;font-variant-numeric:tabular-nums}
+.attribute .mod{font-size:10px;color:var(--yellow);margin-top:3px}
+.skills{display:flex;flex-wrap:wrap;gap:7px}.skill-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #2c6b5a;background:#10352f;color:#bff7df;padding:6px 9px;border-radius:9px;font-size:12px}
+.skill-chip button{background:transparent;color:#ffb1ba;padding:0 2px;font-size:15px}
+.add-skill{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.callout{padding:10px 12px;border-radius:11px;background:#0b2230;border:1px solid #23566a;color:#c5e8f3;font-size:12px;margin:10px 0}
+.callout.warning{background:#2b2414;border-color:#725c2b;color:#ffe1a1}
+.callout.good{background:#0d2d25;border-color:#24775d;color:#b7f6dc}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:450px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #263a51;font-size:12px}th{background:#0b1a2a;color:#aebfd0;position:sticky;top:0}td input{width:110px;max-width:100%;background:#071524;color:white;border:1px solid #304a66;border-radius:8px;padding:7px}
+.position-list{display:grid;gap:7px}.position-row{display:grid;grid-template-columns:1fr minmax(132px,190px);gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#0a1a2a}.position-meta strong{display:block;font-size:13px}.position-meta small{display:block;color:var(--muted);font-size:10px}.position-row select{width:100%;padding:8px;border:1px solid #304a66;border-radius:8px;background:#071524;color:var(--text);font-size:12px}.pitch{max-width:340px;width:100%;background:#0b3b32;border:1px solid #28745d;border-radius:12px;display:block}
+.pitch-wrap{display:flex;gap:14px;flex-wrap:wrap}.pitch-card{flex:1;min-width:220px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0b1b2b;margin-top:10px}summary{cursor:pointer;font-weight:700}
+.footer-note{font-size:11px;color:var(--muted);margin-top:12px}
+@media(max-width:760px){.shell{padding:12px 10px 48px}.two-col{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.grid.three{grid-template-columns:1fr}.attribute-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand h1{font-size:16px}.toolbar{width:100%}.toolbar>*{flex:1}.panel{padding:13px}}
+@media(max-width:380px){.position-row{grid-template-columns:1fr}.attribute-grid{grid-template-columns:1fr}.btn,.filebtn{padding:9px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><div class="crest">⚽</div><div><h1>TOUCHLINE SAVE EDITOR</h1><p>73ML · OFFLINE FOOTBALL SAVE TOOL · PRO EDITION</p></div></div>
+  <div class="toolbar">
+    <label class="filebtn primary" for="fileInput">📂 Save ဖိုင်ဖွင့်ရန်</label>
+    <input id="fileInput" type="file" accept=".imlsave,.gz,application/gzip" hidden>
+    <button class="btn" id="backupBtn" disabled>🛡 မူရင်း Backup</button>
+    <button class="btn primary" id="exportBtn" disabled>⬇ Edited Save ထုတ်ရန်</button>
+  </div>
+</header>
+<div id="status" class="status">မူရင်း .imlsave ဖိုင်ကို Import လုပ်ပါ။ ဒီ App က မူရင်းဖိုင်ကို မပြင်ဘဲ Browser ထဲက Copy ကိုသာ ပြင်ဆင်ပါတယ်။</div>
+<section id="welcome" class="panel">
+  <h2>ကစားသမား၊ နည်းပြနဲ့ အသင်း Save ကို စီမံရန်</h2>
+  <p class="muted">မူရင်း Save ကို ရွေးပါ။ App က အတွင်းပိုင်း Data ကိုဖတ်ပြီး ကစားသမားနာမည်၊ တကယ့် Stats၊ Skills၊ Natural Positions၊ Contract နဲ့ အသင်းအချက်အလက်တွေကို နားလည်လွယ်တဲ့ နာမည်တွေနဲ့ ပြပေးမယ်။</p>
+  <div class="stats"><div class="stat"><b>Any</b><span>GZIP JSON Save ကို စစ်ဆေးရန်</span></div><div class="stat"><b>Dynamic</b><span>Player / Coach / Table အရေအတွက်</span></div><div class="stat"><b>Safe</b><span>မသိသော Data ကို မထိ</span></div><div class="stat"><b>Schema 6</b><span>အတည်ပြုထားသော Edit Mode</span></div></div>
+  <div class="callout good">နံပါတ် ID၊ Parameter Index တွေကို ပုံမှန်အသုံးပြုတဲ့နေရာမှာ မပြပါ။ Stats နဲ့ Skills ကို နာမည်နဲ့ပဲ ရွေးချယ်ပြင်နိုင်အောင် ပြုလုပ်ထားပါတယ်။</div>
+  <div class="hint">Android Chrome တွင် ဖွင့်ပါ။ Internet မလိုပါ။ Import / Export အတွက် Chrome ၏ GZIP support လိုအပ်သည်။</div>
+</section>
+<section id="workspace" class="hidden">
+  <div id="overview"></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="manager">Manager / Finance</button>
+    <button class="tab" data-tab="players">Players</button>
+    <button class="tab" data-tab="natural">Natural Positions</button>
+    <button class="tab" data-tab="coaches">Coaches</button>
+    <button class="tab" data-tab="squad">Squad / Formation</button>
+    <button class="tab" data-tab="validation">Validation / Export</button>
+  </nav>
+  <main id="view"></main>
+</section>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+// Preserve 64-bit game IDs / serials exactly. Native JSON.parse converts large integers to imprecise Number values.
+const RAW_INT_PREFIX='__TL_RAWINT_';
+const rawIntegerTokens=new Map();
+function losslessParse(source){
+ const text=String(source);let out='',i=0,inString=false,escape=false;
+ while(i<text.length){
+  const c=text[i];
+  if(inString){out+=c;if(escape)escape=false;else if(c==='\\')escape=true;else if(c==='"')inString=false;i++;continue;}
+  if(c==='"'){inString=true;out+=c;i++;continue;}
+  if(c==='-'||(c>='0'&&c<='9')){
+   const m=text.slice(i).match(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/);
+   if(m){const token=m[0];if(!/[.eE]/.test(token)){try{const b=BigInt(token);if(b>BigInt(Number.MAX_SAFE_INTEGER)||b<BigInt(Number.MIN_SAFE_INTEGER)){const key=RAW_INT_PREFIX+token.replace('-','NEG')+'__';rawIntegerTokens.set(key,token);out+=JSON.stringify(key);i+=token.length;continue;}}catch(e){}}
+    out+=token;i+=token.length;continue;
+   }
+  }
+  out+=c;i++;
+ }
+ return JSON.parse(out);
+}
+function losslessStringify(value){
+ let out=JSON.stringify(value);
+ for(const [key,token] of rawIntegerTokens)out=out.replaceAll(JSON.stringify(key),token);
+ return out;
+}
+const clone=x=>typeof structuredClone==='function'?structuredClone(x):losslessParse(losslessStringify(x));
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SKILL_CODES=["accelerationBurst", "acrobaticClear", "acrobaticFinishing", "aerialForte", "aerialSuperiority", "attackingSurge", "blocker", "bulletHeader", "captaincy", "chipShotControl", "crossOverTurn", "cutBehindTurn", "dippingShot", "doubleTouch", "earlyCross", "edgedCrossing", "fightingSpirit", "firstTimeShot", "flipFlap", "fortress", "gamesmanship", "gkDirectDefending", "gkHighPunt", "gkLongThrow", "gkLowPunt", "gkPenaltySaver", "headingSkill", "hellTrick", "incisiveRun", "interception", "longBallExpert", "longRangeDrive", "longRangeShooting", "longReachTackle", "longThrow", "lowLoftedPass", "lowScreamer", "manMarking", "marseilleTurn", "mazingRun", "momentumDribbling", "oneTouchPass", "outsideCurler", "penaltySpecialist", "phenomenalFinishing", "phenomenalPassing", "pinpointCrossing", "rabona", "risingShots", "scissorsFeint", "scotchMove", "slidingTackle", "sombrero", "stepOnSkillControl", "superSub", "throughPassing", "trackBack", "trickster", "visionaryPass", "weightedPass", "willPower"];
+const SKILL_LABELS={
+acrobaticClear:'Acrobatic Clear',acrobaticFinishing:'Acrobatic Finishing',aerialForte:'Aerial Fort',aerialSuperiority:'Aerial Superiority',
+attackingSurge:'Attacking Surge',blocker:'Blocker',bulletHeader:'Bullet Header',captaincy:'Captaincy',chipShotControl:'Chip Shot Control',
+crossOverTurn:'Cross Over Turn',cutBehindTurn:'Cut Behind & Turn',dippingShot:'Dipping Shot',doubleTouch:'Double Touch',
+earlyCross:'Early Cross',edgedCrossing:'Edged Crossing',fightingSpirit:'Fighting Spirit',firstTimeShot:'First-time Shot',
+flipFlap:'Flip Flap',fortress:'Fortress',gamesmanship:'Gamesmanship',gkDirectDefending:'GK Direct Defending',
+gkHighPunt:'GK High Punt',gkLongThrow:'GK Long Throw',gkLowPunt:'GK Low Punt',gkPenaltySaver:'GK Penalty Saver',
+headingSkill:'Heading',hellTrick:'Heel Trick',incisiveRun:'Incisive Run',interception:'Interception',
+longBallExpert:'Long Ball Expert',longRangeDrive:'Long Range Drive',longRangeShooting:'Long-range Shooting',
+longReachTackle:'Long Reach Tackle',longThrow:'Long Throw',lowLoftedPass:'Low Lofted Pass',lowScreamer:'Low Screamer',
+manMarking:'Man Marking',marseilleTurn:'Marseille Turn',mazingRun:'Mazing Run',momentumDribbling:'Momentum Dribbling',
+oneTouchPass:'One-touch Pass',outsideCurler:'Outside Curler',penaltySpecialist:'Penalty Specialist',
+phenomenalFinishing:'Phenomenal Finishing',phenomenalPassing:'Phenomenal Passing',pinpointCrossing:'Pinpoint Crossing',
+rabona:'Rabona',risingShots:'Rising Shots',scissorsFeint:'Scissors Feint',scotchMove:'Scotch Move',
+slidingTackle:'Sliding Tackle',sombrero:'Sombrero',stepOnSkillControl:'Step On Skill Control',
+superSub:'Super-sub',throughPassing:'Through Passing',trackBack:'Track Back',trickster:'Trickster',
+visionaryPass:'Visionary Pass',weightedPass:'Weighted Pass',willPower:'Willpower'
+};
+const STATS=[
+ {i:14,n:'Attacking Awareness',g:'Attack',mm:'ATTACK'},
+ {i:17,n:'Ball Carrying',g:'Attack'},{i:18,n:'Ball Control',g:'Attack'},{i:19,n:'Close Control',g:'Attack'},
+ {i:20,n:'Shooting',g:'Attack'},{i:23,n:'Heading',g:'Attack'},{i:27,n:'Set Piece Taking',g:'Attack'},{i:28,n:'Curve',g:'Attack'},
+ {i:21,n:'Low Pass',g:'Passing'},{i:22,n:'Lofted Pass',g:'Passing'},
+ {i:24,n:'Ball Winning',g:'Defending'},{i:25,n:'Aggression',g:'Defending'},{i:26,n:'Defensive Engagement',g:'Defending'},
+ {i:34,n:'Pace',g:'Physical'},{i:38,n:'Acceleration',g:'Physical'},{i:35,n:'Physical Contact',g:'Physical'},
+ {i:36,n:'Body Control',g:'Physical'},{i:37,n:'Kicking Power',g:'Physical'},{i:39,n:'Jumping',g:'Physical'},{i:40,n:'Stamina',g:'Physical'}
+];
+const POSITION_CODES=['GK','CB','LB','RB','DMF','CMF','LMF','RMF','AMF','LWF','RWF','SS','CF'];
+const POS_NAMES={GK:'Goalkeeper',CB:'Centre Back',LB:'Left Back',RB:'Right Back',DMF:'Defensive Midfielder',CMF:'Central Midfielder',LMF:'Left Midfielder',RMF:'Right Midfielder',AMF:'Attacking Midfielder',LWF:'Left Wing Forward',RWF:'Right Wing Forward',SS:'Second Striker',CF:'Centre Forward'};
+const POS_MY={GK:'ဂိုးသမား',CB:'ဗဟိုနောက်ခံ',LB:'ဘယ်နောက်ခံ',RB:'ညာနောက်ခံ',DMF:'ခံစစ်ကွင်းလယ်',CMF:'အလယ်ကွင်းလယ်',LMF:'ဘယ်ကွင်းလယ်',RMF:'ညာကွင်းလယ်',AMF:'တိုက်စစ်ကွင်းလယ်',LWF:'ဘယ်တောင်ပံတိုက်စစ်',RWF:'ညာတောင်ပံတိုက်စစ်',SS:'ဒုတိယတိုက်စစ်',CF:'ဗဟိုတိုက်စစ်'};
+const POS_LEVEL_LABELS={0:'Locked · ပိတ်ထား',1:'Available · ဖွင့်နိုင်',2:'Natural · ကျွမ်းကျင်'};
+const MANAGER_FIELDS=[['coaching','Coaching'],['negotiation','Negotiation'],['youth','Youth Development'],['management','Management']];
+const COACH_FIELDS=[['possession','Possession Game'],['short_counter','Short Counter'],['long_ball','Long Ball'],['long_counter','Long Counter'],['side_attack','Side Attack'],['overload','Overload']];
+let root=null,originalRoot=null,originalBytes=null,fileName='save',genericMode=false,players=[],coaches=[],squadObj=null,worldObj=null,youthObj=null,managerObj=null,financeObj=null,selectedPlayer=0,selectedCoach=0,activeTab='manager',dirtyActions=new Set(),baseSync=true;
+function status(msg,type=''){const el=$('#status');el.textContent=msg;el.className='status '+type;}
+function setDirty(label){dirtyActions.add(label);$('#exportBtn').disabled=false;renderOverview();}
+function parseMeta(key,required=false){
+ const raw=root?.meta?.[key];if(raw===undefined||raw===null){if(required)throw Error('Save ထဲမှာ '+key+' မတွေ့ပါ');return null;}
+ if(typeof raw==='string'){try{return losslessParse(raw)}catch(e){throw Error(key+' JSON ဖတ်မရပါ: '+e.message)}}
+ return raw;
+}
+function writeMeta(key,obj){root.meta[key]=losslessStringify(obj);if(key==='iml_coach_v1')managerObj=obj;if(key==='iml_finance_v1')financeObj=obj;if(key==='iml_world_v1')worldObj=obj;}
+function pRow(i){return root.tables.gameplayers.rows[i]}
+function putPlayer(i){pRow(i)[2]=losslessStringify(players[i])}
+function putCoach(i){root.tables.coaches.rows[i][2]=losslessStringify(coaches[i])}
+function putSquad(){root.tables.squads.rows[0][1]=losslessStringify(squadObj)}
+function identity(o){return [String(o?.gameplayer_id?.id??''),String(o?.gameplayer_id?.serial??'')].join('|')}
+function coachIdentity(o){return [String(o?.coach_id?.id??''),String(o?.coach_id?.serial??'')].join('|')}
+let worldNameMap=new Map(),youthNameMap=new Map(),worldValueMap=new Map(),worldClubMap={};
+function refreshLookup(){
+ worldNameMap=new Map();youthNameMap=new Map();worldValueMap=new Map();worldClubMap={};
+ // Some saves split world players across several iml_world_lg_* metadata documents.
+ for(const [metaKey,raw] of Object.entries(root?.meta||{})){
+  if(metaKey!=='iml_world_v1'&&!metaKey.startsWith('iml_world_lg_'))continue;
+  let doc=raw;
+  if(typeof raw==='string'){try{doc=losslessParse(raw)}catch(e){continue}}
+  if(!doc||typeof doc!=='object')continue;
+  Object.assign(worldClubMap,doc.clubs||{});
+  for(const [key,v] of Object.entries(doc.players||{})){
+   if(v?.card===undefined||v.card===null)continue;
+   const card=String(v.card),record={name:v.name||'',pos:v.pos||'',nat:v.nat||'',value:v.value,record:v,key,metaKey};
+   if(!worldNameMap.has(card))worldNameMap.set(card,record);
+   if(!worldValueMap.has(card))worldValueMap.set(card,{record:v,key,metaKey});
+  }
+ }
+ for(const data of Object.values(youthObj?.seasons||{})){
+  for(const d of (data?.drawn||[])){
+   if(d?.card!==undefined&&d?.name&&!youthNameMap.has(String(d.card)))youthNameMap.set(String(d.card),{name:d.name,pos:d.position||'',nat:d.nation?.id||'',record:d});
+  }
+ }
+}
+function playerInfo(p){ const id=String(p?.gameplayer_id?.id??'');return worldNameMap.get(id)||youthNameMap.get(id)||null;
+}
+function playerName(p,i){
+ const info=playerInfo(p);if(info?.name)return info.name;
+ return 'အမည် Save ထဲမပါသော Player '+(i+1);
+}
+function playerPos(p){const registered=p?.parameters?.[0],code=Number.isInteger(registered)?POSITION_CODES[registered]:null;const info=playerInfo(p);return POS_NAMES[code]||POS_NAMES[info?.pos]||info?.pos||'Position မသိရသေး';}
+function registeredPositionCode(p){const n=p?.parameters?.[0];return Number.isInteger(n)&&n>=0&&n<POSITION_CODES.length?POSITION_CODES[n]:null;}
+function playerByIdSerial(id,serial){return players.findIndex(p=>String(p?.gameplayer_id?.id)===String(id)&&String(p?.gameplayer_id?.serial)===String(serial))}
+function coachActiveSet(){
+ const arr=squadObj?.squad_data?.coach||[];return new Set(arr.map(x=>coachIdentity(x)));
+}
+function coachName(c,i,active){
+ if(active)return 'လက်ရှိအသုံးပြုနေသော Coach';
+ const team=worldClubMap?.[String(c?.initial_base_team_id)]?.name;
+ return team?'Coach · '+team:'Coach Profile · အမည်မပါ';
+}
+function fmtMoney(n){return '€'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+function fmtM(n){return '€'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+'M'}
+function skillLabel(s){return SKILL_LABELS[s]||String(s).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,x=>x.toUpperCase())}
+function naturalState(p){
+ const a=Array.isArray(p?.parameters)?p.parameters.slice(1,14):[];
+ return {eligible:a.filter(x=>x===1).length,natural:a.filter(x=>x===2).length,locked:a.filter(x=>x===0).length,valid:a.length===13&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=2),levels:a};
+}
+function updatePositionLevel(playerIndex,positionIndex,value){
+ const p=players[playerIndex],slot=Number(positionIndex)+1,n=Number(value);
+ if(!p||!Array.isArray(p.parameters)||p.parameters.length<14)throw Error('Player Position data မပြည့်စုံပါ။');
+ if(!Number.isInteger(slot)||slot<1||slot>13||![0,1,2].includes(n))throw Error('Position level တန်ဖိုးမမှန်ပါ။');
+ if(p.parameters[slot]===n)return false;
+ p.parameters[slot]=n;
+ if(baseSync&&Array.isArray(p._careerplan_base_parameters)&&p._careerplan_base_parameters.length>=14)p._careerplan_base_parameters[slot]=n;
+ putPlayer(playerIndex);setDirty(playerName(p,playerIndex)+' · '+POSITION_CODES[positionIndex]+' level');
+ return true;
+}
+function naturalPositionEditorHtml(p,i){
+ const state=naturalState(p),registered=registeredPositionCode(p),registeredIndex=POSITION_CODES.indexOf(registered);
+ const rows=POSITION_CODES.map((code,idx)=>{const level=state.levels[idx];return `<div class="position-row"><div class="position-meta"><strong>${code} · ${POS_MY[code]}</strong><small>${POS_NAMES[code]} ${registered===code?'· Registered Position':''}</small></div><select aria-label="${code} position level" data-position-level="${idx}"><option value="0" ${level===0?'selected':''}>Locked · 0</option><option value="1" ${level===1?'selected':''}>Available · 1</option><option value="2" ${level===2?'selected':''}>Natural · 2</option></select></div>`}).join('');
+ return `<div class="panel"><div class="section-title"><h2>Natural / Position Proficiency</h2><span class="pill">${state.natural} Natural · ${state.eligible} Available · ${state.locked} Locked</span></div><div class="callout warning">GitHub SaveEditor Core ရဲ့ mapping အရ parameters[0] က Registered Position၊ parameters[1–13] က GK မှ CF အထိ proficiency level (0=Locked, 1=Available, 2=Natural) ဖြစ်ပါတယ်။ Save ထဲမှာ မသက်ဆိုင်တဲ့ Position တွေ 2 ဖြစ်နေပြီးသားကို တွေ့ထားလို့ အလိုအလျောက် အားလုံးမပြောင်းပါ။ အောက်မှာ တစ်ခုချင်းစီ စစ်ပြီး ရွေးပါ။</div><div class="position-list">${rows}</div><div class="actions"><button class="btn" data-action="registered-natural" ${registeredIndex<0?'disabled':''}>Registered Position (${esc(registered||'Unknown')}) ကို Natural = 2 ထားရန်</button></div><label class="hint"><input type="checkbox" id="baseSync" ${baseSync?'checked':''}> Current Position Levels ပြင်တဲ့အခါ Career Base ကိုလည်း အတူပြင်ရန်</label><p class="hint">အရောင်/တန်ဖိုးက Save ထဲက data ကိုသာ ပြသည်။ ဂိမ်းထဲမှာ position ကို ဖွင့်မရသေးလျှင် game-side restrictions ရှိနိုင်သည်။ “Additional Positions” field သီးခြားဖြစ်ပြီး ID mapping မရသေးသဖြင့် မထိပါ။</p></div>`;
+}
+function updateSuperSubAll(){
+ let changed=0;
+ players.forEach((p,i)=>{p._skills=Array.isArray(p._skills)?p._skills:[];if(!p._skills.includes('superSub')){p._skills.push('superSub');putPlayer(i);changed++;}});
+ return changed;
+}
+function updateExpiryAll(value){
+ let changed=0;
+ players.forEach((p,i)=>{p._iml_contract=p._iml_contract||{};if(Number(p._iml_contract.until)!==Number(value)){p._iml_contract.until=Number(value);putPlayer(i);changed++;}});
+ return changed;
+}
+function playerMarketInfo(p){return worldValueMap.get(String(p?.gameplayer_id?.id))||null}
+function tempDelta(p,index){
+ let total=0;
+ for(const mod of (p?._iml_mods||[]))total+=Number(mod?.deltas?.[String(index)]||0);
+ return total;
+}
+function renderOverview(){
+ if(!root)return;
+ const s=root.summary||{},t=root.tables||{};
+ const stats=[['Players',t.gameplayers?.rows?.length||0],['Coaches',t.coaches?.rows?.length||0],['Squad',t.squads?.rows?.length||0],['Data Tables',Object.keys(t).length]];
+ $('#overview').innerHTML=`<div class="panel"><div class="section-title"><div><h2>${esc(s.team_name||'73ML Save')}</h2><div class="hint">${esc(s.league_name||'')} · Season ${esc(s.season??'—')} · Round ${esc(s.round??'—')}/${esc(s.rounds??'—')} · ${esc(s.date||'')}</div></div><span class="pill green">Schema ${esc(root.schema)} · ${esc(root.format)}</span></div><div class="stats">${stats.map(x=>`<div class="stat"><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div><div class="section-title"><span class="hint">ပြင်ဆင်ချက် လက်ရှိ Browser ထဲတွင်သာ ရှိသည်။ မူရင်း Save မပြောင်းပါ။</span><span class="pill ${dirtyActions.size?'yellow':'green'}">${dirtyActions.size?dirtyActions.size+' pending edits':'မပြင်ရသေး'}</span></div>${dirtyActions.size?`<div class="callout"><b>Pending Changes</b><ul>${[...dirtyActions].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}<div class="actions"><button class="btn" data-tab="natural">Natural Positions တစ်ယောက်ချင်းစီ စစ်ရန်</button></div></div>`;
+}
+function managerPage(){
+ const attrs=managerObj?.attributes||{},wallet=managerObj?.wallet||{},fin=financeObj||{},ledger=Array.isArray(fin.ledger)?fin.ledger:[];
+ const rev=ledger.map((x,i)=>({...x,_i:i})).filter(x=>x.kind==='tv'||x.kind==='sponsor');
+ return `<div class="panel"><div class="section-title"><h2>Manager Attributes</h2><span class="pill green">Manager profile</span></div><div class="grid">${MANAGER_FIELDS.map(([k,n])=>`<div class="field"><label>${n}</label><input type="number" min="0" max="100" step="1" value="${esc(attrs[k]??0)}" data-manager="${k}"></div>`).join('')}</div><div class="field" style="margin-top:12px"><label>Manager Wallet · Euro</label><input type="number" min="0" step="1000" value="${esc(wallet.balance_eur??0)}" data-wallet></div><div class="hint">Wallet ကို Euro ဖြင့် သိမ်းထားသည်။ Manager attributes လေးမျိုးကိုသာ ပြင်သည်။ လစာစာရင်းနဲ့ အခြား wallet ledger များကို အလိုအလျောက် မပြောင်းပါ။</div></div>
+ <div class="panel"><div class="section-title"><h2>Club Transfer Budget</h2><span class="pill">€M</span></div><div class="field"><label>Transfer Budget · Million Euro</label><input type="number" min="0" step="0.1" value="${esc(fin.budget??0)}" data-budget></div><div class="callout warning">Budget field တစ်ခုတည်းကို ပြင်သည်။ Finance ledger ထဲက အရင်ဝင်ငွေ၊ ထွက်ငွေ၊ အပြောင်းအရွှေ့မှတ်တမ်းတွေကို မဖျက်ပါ။</div></div>
+ <div class="panel"><h2>TV & Sponsorship Revenue History</h2><p class="hint">Save ထဲက TV နဲ့ Sponsor မှတ်တမ်းတွေကို နေ့စွဲအလိုက် ပြထားပါတယ်။ တစ်လချင်းစီကို သီးခြားပြင်နိုင်တယ်။ ပြင်ခြင်းက Transfer Budget ကို အလိုအလျောက် ပြန်မတွက်ပါ။</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Revenue Type</th><th>Amount (€M)</th></tr></thead><tbody>${rev.map(x=>`<tr><td>${esc(x.date||'—')}</td><td>${x.kind==='tv'?'TV Revenue':'Sponsorship'}</td><td><input type="number" min="0" step="0.1" value="${esc(x.amount??0)}" data-revenue="${x._i}"></td></tr>`).join('')||'<tr><td colspan="3">TV / Sponsor ledger မတွေ့ပါ။</td></tr>'}</tbody></table></div><div class="hint" style="margin-top:8px">Ledger ထဲမှာ တကယ်ပါရှိတဲ့ TV / Sponsorship record များကိုသာ အထက်မှာ ပြထားပါတယ်။ မတွေ့ရတဲ့ record ကို App က အသစ်မဖန်တီးပါ။</div></div>`;
+}
+function playerListHtml(){
+ const query=($('#playerSearch')?.value||'').toLowerCase().trim();
+ return players.map((p,i)=>({p,i,n:playerName(p,i),pos:playerPos(p)})).filter(x=>!query||`${x.n} ${x.pos} ${x.p.uniform_number??''}`.toLowerCase().includes(query)).map(x=>`<button class="player-card ${x.i===selectedPlayer?'active':''}" data-player-select="${x.i}"><span><strong>${esc(x.n)}</strong><small>${esc(x.pos)} · Shirt ${esc(x.p.uniform_number??'—')}</small></span><span class="player-badge">${esc(x.p._overall??'—')}</span></button>`).join('');
+}
+function skillOptions(p){
+ const current=new Set(p._skills||[]);
+ return SKILL_CODES.filter(s=>!current.has(s)).map(s=>`<option value="${esc(s)}">${esc(skillLabel(s))}</option>`).join('');
+}
+function playerEditorHtml(){
+ const p=players[selectedPlayer];if(!p)return '<div class="panel">Player ကို မတွေ့ပါ။</div>';
+ const info=playerInfo(p),ca=p._iml_ca||{},ct=p._iml_contract||{},li=p.level_info||{},market=playerMarketInfo(p);
+ const state=naturalState(p),skills=Array.isArray(p._skills)?p._skills:[];
+ const statGroups=['Attack','Passing','Defending','Physical'];
+ const stats=statGroups.map(g=>`<div class="panel"><h3>${g==='Attack'?'Attack · တိုက်စစ်':g==='Passing'?'Passing · ပေးပို့မှု':g==='Defending'?'Defending · ခံစစ်':'Physical · ကိုယ်ခန္ဓာ'}</h3><div class="attribute-grid">${STATS.filter(s=>s.g===g).map(s=>{const d=tempDelta(p,s.i);return `<div class="attribute"><label>${s.n}</label><input type="number" min="0" max="99" step="1" value="${esc(p.parameters?.[s.i]??0)}" data-stat="${s.i}">${d?`<div class="mod">ဂိမ်းပြသချက်: ${Number(p.parameters?.[s.i]??0)+d} (${d>0?'+':''}${d} Training)</div>`:''}</div>`}).join('')}</div></div>`).join('');
+ return `<div class="panel"><div class="section-title"><div><h2>${esc(playerName(p,selectedPlayer))}</h2><div class="hint">${esc(playerPos(p))} · Shirt ${esc(p.uniform_number??'—')}</div></div><span class="pill green">Player ${selectedPlayer+1} / ${players.length}</span></div>
+ <div class="grid three"><div class="field"><label>Overall · Display value</label><input type="number" min="1" max="120" value="${esc(p._overall??0)}" data-player-field="overall"></div><div class="field"><label>Current Ability</label><input type="number" min="1" max="200" value="${esc(ca.ca??0)}" data-player-field="ca"></div><div class="field"><label>Potential Ability</label><input type="number" min="1" max="200" value="${esc(ca.pa??0)}" data-player-field="pa"></div><div class="field"><label>Contract Wage · Stored value</label><input type="number" min="0" value="${esc(ct.wage??0)}" data-player-field="wage"></div><div class="field"><label>Contract Expiry · Until</label><input type="number" min="0" max="30" value="${esc(ct.until??0)}" data-player-field="until"></div><div class="field"><label>Player Level</label><input type="number" min="0" max="99" value="${esc(li.level??0)}" data-player-field="level"></div><div class="field"><label>Level Limit</label><input type="number" min="0" max="99" value="${esc(li.level_limit??0)}" data-player-field="level_limit"></div><div class="field"><label>Uniform Number</label><input type="number" min="0" max="99" value="${esc(p.uniform_number??0)}" data-player-field="shirt"></div>${market?`<div class="field"><label>Market Value · €M</label><input type="number" min="0" step="0.1" value="${esc(market.record.value??0)}" data-player-field="value"></div>`:''}</div>
+ <div class="callout warning"><b>သတိ:</b> Overall ကို ပြောင်းတာတစ်ခုတည်းနဲ့ Pace, Shooting, Passing စတဲ့ တကယ့် Stats မပြောင်းပါ။ အောက်က In-game Attributes ကို ပြင်ပါ။ Overall သည် သီးခြားသိမ်းထားသော ဖော်ပြတန်ဖိုးဖြစ်သည်။</div></div>
+ <div class="panel"><div class="section-title"><h2>တကယ့် In-game Player Attributes</h2><span class="pill green">နာမည်နဲ့ပြထားသည်</span></div><p class="hint">ဒီ Stats နာမည်နဲ့ Save slot တွေကို မင်းပို့ထားတဲ့ Giuliano Simeone Rating Screenshot ထဲက တန်ဖိုးတွေနဲ့ တိုက်စစ်ထားပါတယ်။ ဂိမ်းထဲက Training modifier ကြောင့် ပြသတဲ့တန်ဖိုးက Save ထဲက သိမ်းထားတဲ့တန်ဖိုးထက် ကွာနိုင်ပါတယ်။</p><label class="hint"><input type="checkbox" id="baseSync" ${baseSync?'checked':''}> Current Stats ပြင်တဲ့အခါ Career Development Base ကိုလည်း အတူပြင်ရန်</label><div style="margin-top:12px">${stats}</div></div>
+ <div class="panel"><div class="section-title"><h2>Player Skills</h2><span class="pill">${skills.length} Skills</span></div><p class="hint">အရင် Save Edit မှာလည်း Skill နာမည်တွေကို Player ရဲ့ Skills List ထဲမှာ ထည့်ထားခဲ့တယ်။ ဒီ App ကလည်း နာမည်နဲ့ပြင်ပြီး လက်ရှိ Skill တွေကို မဖျက်ဘဲ ထိန်းထားပါတယ်။</p><div class="skills">${skills.map(s=>`<span class="skill-chip">${esc(skillLabel(s))}<button title="Remove skill" data-skill-remove="${esc(s)}">×</button></span>`).join('')||'<span class="hint">Skill မရှိသေးပါ။</span>'}</div><div class="add-skill"><select id="skillSelect" class="search"><option value="">ထည့်မည့် Skill ရွေးရန်</option>${skillOptions(p)}</select><button class="btn primary" data-action="skill-add">Skill ထည့်ရန်</button></div><div class="actions"><button class="btn" data-action="supersub-one">Super-sub ထည့်ရန်</button><button class="btn subtle" data-action="skill-clear">ဤ Player ရဲ့ Skills အားလုံးဖယ်ရှားရန်</button></div><div class="callout warning">Numeric Additional Skill ID တွေကို မပြင်ပါ။ အရင် edited Save တွေနဲ့ တိုက်စစ်ရာမှာ အမှန်တကယ် ပြောင်းထားတဲ့ Skill List က နာမည်ပါဝင်သော <code>_skills</code> field ဖြစ်ပြီး၊ Numeric ID Mapping ကိုတော့ အတည်မပြုနိုင်သေးပါ။</div></div>
+ ${naturalPositionEditorHtml(p,selectedPlayer)}
+ <div class="panel"><h3>Additional Positions</h3><div class="callout warning">additional_position က Position proficiency ထဲက parameters[1–13] နဲ့ သီးခြား field ဖြစ်ပါတယ်။ ဒီ Save မှာ ID-to-name mapping ကို တိတိကျကျ မရသေးတဲ့အတွက် မမှန်တဲ့ ID မထည့်စေရန် အခု version မှာ မပြင်သေးပါ။ လက်ရှိ value: <code>${esc(losslessStringify(p.additional_position??[]))}</code></div></div>`;
+}
+function playersPage(){
+ return `<div class="two-col"><div class="panel"><div class="section-title"><h2>Player List</h2><span class="pill">${players.length} Players</span></div><input id="playerSearch" class="search" placeholder="ကစားသမားနာမည် / Position / Shirt ရှာရန်"><div class="player-list" id="playerList" style="margin-top:10px">${playerListHtml()}</div></div><div id="playerEditor">${playerEditorHtml()}</div></div>`;
+}
+function naturalPage(){
+ let totals={eligible:0,natural:0,locked:0,valid:0};
+ const cards=players.map((p,i)=>{const state=naturalState(p),registered=registeredPositionCode(p);totals.eligible+=state.eligible;totals.natural+=state.natural;totals.locked+=state.locked;if(state.valid)totals.valid++;return `<button class="player-card ${i===selectedPlayer?'active':''}" data-natural-player="${i}"><span><strong>${esc(playerName(p,i))}</strong><small>${esc(registered||playerPos(p))} · ${state.natural} Natural · ${state.eligible} Available · ${state.locked} Locked</small></span><span class="player-badge">Edit</span></button>`}).join('');
+ return `<div class="panel"><div class="section-title"><h2>Player Position Levels</h2><span class="pill">13 Positions · 0 / 1 / 2</span></div><div class="stats"><div class="stat"><b>${players.length}</b><span>Players</span></div><div class="stat"><b>${totals.natural}</b><span>Natural levels</span></div><div class="stat"><b>${totals.eligible}</b><span>Available levels</span></div><div class="stat"><b>${totals.locked}</b><span>Locked levels</span></div></div><div class="callout warning">အရင် version က Player တစ်ယောက်ချင်းစီမှာ parameters[1–13] ရဲ့ 1 အားလုံးကို 2 ပြောင်းပေးတဲ့အတွက် GK မှာ CF လို မသက်ဆိုင်တဲ့ Position ပါဝင်နိုင်တဲ့ အန္တရာယ်ရှိပါတယ်။ ဒီ version မှာ အလိုအလျောက် bulk unlock မလုပ်တော့ပါ။ Player တစ်ယောက်ချင်းစီကို ဖွင့်ပြီး Registered Position နဲ့ Position level တွေကို စစ်ပြီးမှ ပြင်ပါ။</div></div><div class="panel"><h3>Player တစ်ယောက်ရွေးရန်</h3><div class="player-list">${cards}</div></div><div class="panel">${naturalPositionEditorHtml(players[selectedPlayer]||{},selectedPlayer)}</div>`;
+}
+
+function coachesPage(){
+ const active=coachActiveSet();const list=coaches.map((c,i)=>({c,i,a:active.has(coachIdentity(c))}));
+ const selected=coaches[selectedCoach]||{},isActive=active.has(coachIdentity(selected));
+ return `<div class="two-col"><div class="panel"><div class="section-title"><h2>Coach Database</h2><span class="pill">${coaches.length}</span></div><div class="coach-list">${list.map(({c,i,a})=>`<button class="coach-card ${i===selectedCoach?'active':''}" data-coach-select="${i}"><span><strong>${esc(coachName(c,i,a))}</strong><small>${esc(c?.type||'Coach Profile')} · ${a?'အသင်းမှာ အသုံးပြုနေသည်':'Database Coach'}</small></span><span class="pill ${a?'green':''}">${a?'ACTIVE':'COACH'}</span></button>`).join('')}</div></div><div class="panel"><div class="section-title"><h2>${esc(coachName(selected,selectedCoach,isActive))}</h2><span class="pill ${isActive?'green':''}">${isActive?'Active Coach':'Coach'}</span></div><p class="hint">Coach Tactical Attributes — တန်ဖိုးတွေကို နာမည်နဲ့ ပြင်နိုင်ပါတယ်။</p><div class="grid">${COACH_FIELDS.map(([k,n])=>`<div class="field"><label>${n}</label><input type="number" min="0" max="100" step="1" value="${esc(selected[k]??0)}" data-coach-field="${k}"></div>`).join('')}</div><div class="callout warning">Coach Ability / Training Skill ID များအတွက် အမည် Mapping မသေချာသေးသောကြောင့် မပြင်ဘဲ မူရင်းအတိုင်း ထိန်းထားသည်။</div></div></div>`;
+}
+function pitchSvg(arr){
+ const dots=(arr||[]).map((v,i)=>{const x=12+(Number(v.position_x)||0)/52*236,y=8+(Number(v.position_y)||0)/100*164;return `<circle cx="${x}" cy="${y}" r="6" fill="#d9fff0" stroke="#073c31" stroke-width="2"/>`}).join('');
+ return `<svg class="pitch" viewBox="0 0 260 180" role="img" aria-label="Formation pitch preview"><rect x="2" y="2" width="256" height="176" rx="8" fill="#0b493b" stroke="#7cc5a7" stroke-width="1.5"/><path d="M130 2V178 M2 90H258 M80 2V40H180V2 M80 178V140H180V178" stroke="#80c6a8" fill="none" stroke-width="1.2"/><circle cx="130" cy="90" r="19" stroke="#80c6a8" fill="none"/><circle cx="130" cy="90" r="2" fill="#80c6a8"/>${dots}</svg>`;
+}
+function squadPage(){
+ const sd=squadObj?.squad_data||{},list=sd.player_list||[],forms=sd.squad_gameplan?.formation||[],active=coachActiveSet();
+ const rows=list.map((x,i)=>{const id=x.gameplayer_id?.id,serial=x.gameplayer_id?.serial,pi=playerByIdSerial(id,serial),p=pi>=0?players[pi]:null;return `<tr><td>${esc(p?playerName(p,pi):'Squad player name unavailable')}</td><td>${esc(p?playerPos(p):'—')}</td><td><input type="number" min="0" max="99" value="${esc(x.uniform_number??0)}" data-lineup-shirt="${i}"></td></tr>`}).join('');
+ const activeCoach=coaches.find(c=>active.has(coachIdentity(c)));
+ return `<div class="panel"><div class="section-title"><h2>Squad / Lineup</h2><span class="pill green">${list.length} Squad Members</span></div><div class="callout good">Active Coach ကို Coach ID နဲ့ Serial နှစ်ခုစလုံး တိုက်စစ်ပြီး ရွေးထားပါတယ်။ ${activeCoach?'လက်ရှိအသုံးပြုနေသော Coach ရှိသည်။':'Active Coach မတွေ့ပါ။'}</div><div class="table-wrap"><table><thead><tr><th>Player</th><th>Position</th><th>Shirt Number</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Shirt Number ပြောင်းလဲပါက Player Data နဲ့ Squad Player List နှစ်နေရာစလုံးကို အတူညှိပေးမယ်။ Squad ထဲက Player အသစ်ထည့်/ဖယ်ခြင်းကိုတော့ မလုပ်ထားဘူး။</p></div>
+ <div class="panel"><h2>Formation Preview</h2><p class="hint">Save ထဲမှာ Offensive / Defensive Formation Plan နှစ်ခုစီရှိပြီး 11 Position Points ပါတယ်။ Role ID များကို မခန့်မှန်းဘဲ မူရင်းအတိုင်းထားပါတယ်။ ဒီနေရာမှာ ပုံစံကိုသာ ကြည့်နိုင်ပါတယ်။</p><div class="pitch-wrap">${forms.map((f,i)=>`<div class="pitch-card"><h3>Formation ${i===0?'A':'B'} · Attack</h3>${pitchSvg(f.formation_offensive)}<h3 style="margin-top:12px">Formation ${i===0?'A':'B'} · Defence</h3>${pitchSvg(f.formation_defensive)}</div>`).join('')}</div></div>`;
+}
+function validateData(data=root){
+ const errors=[],warnings=[];if(!data) return {errors:['Save မတင်ရသေးပါ။'],warnings};
+ if(data.format!=='73ml-save')errors.push('Save format မကိုက်ညီပါ။');
+ if(data.schema!==6)errors.push('Schema 6 မဟုတ်ပါ။');
+ const t=data.tables||{};
+ for(const n of ['gameplayers','coaches','squads'])if(!Array.isArray(t[n]?.rows))errors.push(n+' table rows မရှိပါ။');
+ if(!errors.length){
+  if(t.gameplayers.rows.length!==players.length)errors.push('Player row count ပြောင်းသွားသည်။');
+  for(let i=0;i<t.gameplayers.rows.length;i++){try{const r=t.gameplayers.rows[i],p=losslessParse(r[2]);if(!Array.isArray(p.parameters)||p.parameters.length!==147)errors.push('Player attribute data structure မမှန်ပါ။');if(!Array.isArray(p._skills))warnings.push('Player skill list တစ်ခု မမှန်ပါ။');if(String(p.gameplayer_id?.id)!==String(r[0])||String(p.gameplayer_id?.serial)!==String(r[1]))errors.push('Player identity မကိုက်ညီပါ။');if(p._careerplan_base_parameters&&(!Array.isArray(p._careerplan_base_parameters)||p._careerplan_base_parameters.length!==147))warnings.push('Career base array အရွယ်အစား မတူပါ။')}catch(e){errors.push('Player data တစ်ခု ဖတ်မရပါ။')}}
+  for(let i=0;i<t.coaches.rows.length;i++){try{const r=t.coaches.rows[i],c=losslessParse(r[2]);if(String(c.coach_id?.id)!==String(r[0])||String(c.coach_id?.serial)!==String(r[1]))errors.push('Coach identity မကိုက်ညီပါ။')}catch(e){errors.push('Coach data တစ်ခု ဖတ်မရပါ။')}}
+  try{const s=losslessParse(t.squads.rows[0][1]);if(!s.squad_data)errors.push('Squad data မရှိပါ။')}catch(e){errors.push('Squad data ဖတ်မရပါ။')}
+ }
+ return {errors,warnings};
+}
+function validationPage(){
+ const v=validateData();const tables=Object.entries(root.tables||{}).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${esc(x.rows?.length??0)}</td></tr>`).join('');
+ return `<div class="panel"><div class="section-title"><h2>Save Integrity Check</h2><span class="pill ${v.errors.length?'red':'green'}">${v.errors.length?'စစ်ဆေးရန်လို':'Structure OK'}</span></div><div class="grid"><div class="stat"><b>${v.errors.length}</b><span>အမှား</span></div><div class="stat"><b>${v.warnings.length}</b><span>သတိပေးချက်</span></div></div>${v.errors.length?`<div class="callout warning">${v.errors.map(esc).join('<br>')}</div>`:'<div class="callout good">Player / Coach / Squad JSON Structure နဲ့ ID Match ကို စစ်ပြီးပါပြီ။ မူရင်းမသိသေးတဲ့ Table တွေကို မပြောင်းဘဲ ထိန်းထားပါတယ်။</div>'}${v.warnings.length?`<div class="callout warning">${v.warnings.map(esc).join('<br>')}</div>`:''}<div class="actions"><button class="btn" data-action="validate">ပြန်လည်စစ်ဆေးရန်</button><button class="btn primary" data-action="export" ${v.errors.length||dirtyActions.size===0?'disabled':''}>Edited Save Export</button><button class="btn" data-action="backup">မူရင်း Backup ထုတ်ရန်</button><button class="btn danger" data-action="reset">မူရင်းအတိုင်း Reset</button></div><p class="hint">Export မလုပ်ခင် App က GZIP ပြန်ချုံ့ပြီး၊ အဲဒီဖိုင်ကို ပြန်ဖြည်ကာ JSON နဲ့ Table Structure ကို ထပ်စစ်မယ်။</p></div>
+ <div class="panel"><h3>Save ထဲက Table များ</h3><div class="table-wrap"><table><thead><tr><th>Data Table</th><th>Records</th></tr></thead><tbody>${tables}</tbody></table></div><p class="hint">အခြား Game Tables တွေကို App က မပြင်ထားပါ။ Original Save ထဲက Data အတိုင်း ထိန်းသိမ်းထားပါတယ်။</p></div>`;
+}
+function render(){
+ if(!root)return;
+ $('#welcome').classList.add('hidden');$('#workspace').classList.remove('hidden');
+ renderOverview();
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
+ let html='';
+ if(activeTab==='manager')html=managerPage();
+ if(activeTab==='players')html=playersPage();
+ if(activeTab==='natural')html=naturalPage();
+ if(activeTab==='coaches')html=coachesPage();
+ if(activeTab==='squad')html=squadPage();
+ if(activeTab==='validation')html=validationPage();
+ $('#view').innerHTML=html;
+ $('#backupBtn').disabled=false;$('#exportBtn').disabled=dirtyActions.size===0;
+}
+async function gunzip(buf){
+ if(!('DecompressionStream' in window))throw Error('ဒီ Browser မှာ GZIP ဖွင့်နိုင်တဲ့ API မရှိပါ။ Chrome အသစ်နဲ့ ဖွင့်ပါ။');
+ const ds=new DecompressionStream('gzip');const stream=new Blob([buf]).stream().pipeThrough(ds);return await new Response(stream).arrayBuffer();
+}
+async function gzip(buf){
+ if(!('CompressionStream' in window))throw Error('ဒီ Browser မှာ GZIP Export API မရှိပါ။ Chrome အသစ်နဲ့ ဖွင့်ပါ။');
+ const cs=new CompressionStream('gzip');const stream=new Blob([buf]).stream().pipeThrough(cs);return await new Response(stream).arrayBuffer();
+}
+function buildData(parsed){
+ const t=parsed.tables;
+ if(!t?.gameplayers?.rows||!t?.coaches?.rows||!t?.squads?.rows)throw Error('Player / Coach / Squad table ကို မတွေ့ပါ။');
+ players=t.gameplayers.rows.map((r,i)=>{if(!Array.isArray(r)||typeof r[2]!=='string')throw Error('Player data row '+(i+1)+' ဖတ်မရပါ။');return losslessParse(r[2])});
+ coaches=t.coaches.rows.map((r,i)=>{if(!Array.isArray(r)||typeof r[2]!=='string')throw Error('Coach data row '+(i+1)+' ဖတ်မရပါ။');return losslessParse(r[2])});
+ squadObj=losslessParse(t.squads.rows[0][1]);
+ if(!squadObj?.squad_data)throw Error('Squad JSON မမှန်ပါ။');
+ root=parsed;managerObj=parseMeta('iml_coach_v1');financeObj=parseMeta('iml_finance_v1');worldObj=parseMeta('iml_world_v1')||{};youthObj=parseMeta('iml_youth_v1')||{};refreshLookup();
+}
+function genericInspectPage(data,offset=0){
+ const tables=Object.entries(data?.tables||{}).filter(([,v])=>v&&Array.isArray(v.rows));
+ const count=(name)=>tables.find(([k])=>k===name)?.[1]?.rows?.length??0;
+ const jsonStrings=[];
+ for(const [table,t] of tables)for(let i=0;i<Math.min(t.rows.length,250);i++){
+  const row=t.rows[i];if(!Array.isArray(row))continue;
+  row.forEach((cell,j)=>{if(typeof cell==='string'&&cell.length>1&&/^[\\s]*[\\[{]/.test(cell)){try{const parsed=losslessParse(cell);jsonStrings.push({table,row:i+1,column:j+1,type:Array.isArray(parsed)?'Array':typeof parsed,keys:parsed&&typeof parsed==='object'?Object.keys(parsed).slice(0,12):[]});}catch(e){}}});
+ }
+ const rows=tables.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v.rows.length)+'</td></tr>').join('');
+ const fields=Object.keys(data||{}).map(k=>'<span class="pill">'+esc(k)+'</span>').join(' ');
+ const meta=Object.keys(data?.meta||{}).slice(0,80).map(k=>'<span class="pill">'+esc(k)+'</span>').join(' ');
+ const detected=jsonStrings.slice(0,60).map(x=>'<tr><td>'+esc(x.table)+'</td><td>'+x.row+'</td><td>'+x.column+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.keys.join(', '))+'</td></tr>').join('');
+ return '<div class="panel"><div class="section-title"><h2>Universal Save Inspector</h2><span class="pill green">Read-only safe mode</span></div><div class="callout warning">ဒီ Save ကို ဖတ်ရှုနိုင်ပေမဲ့ လက်ရှိ Editor က ဒီ Schema / wrapper အတွက် Edit mapping ကို အတည်မပြုရသေးပါ။ မသေချာတဲ့ Data ကို မပြင်ဘဲ ထိန်းထားပါတယ်။</div><div class="stats"><div class="stat"><b>'+count('gameplayers')+'</b><span>gameplayers rows</span></div><div class="stat"><b>'+count('coaches')+'</b><span>coaches rows</span></div><div class="stat"><b>'+count('squads')+'</b><span>squads rows</span></div><div class="stat"><b>'+tables.length+'</b><span>Tables found</span></div></div><h3>Save Header</h3><div class="hint">Format: '+esc(data?.format??'Unknown')+' · Schema: '+esc(data?.schema??'Unknown')+' · GZIP offset: '+offset+' byte(s)</div><div class="hint" style="margin:8px 0">Root fields: '+fields+'</div><h3>All Tables</h3><div class="table-wrap"><table><thead><tr><th>Table</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="2">Tables မတွေ့ပါ။</td></tr>')+'</tbody></table></div><h3 style="margin-top:16px">Metadata Keys</h3><div class="hint">'+(meta||'Metadata မရှိပါ။')+'</div><h3 style="margin-top:16px">JSON String Cells Detected</h3><div class="hint">ပထမ 250 rows / table ကို စစ်ထားသည်။ JSON အဖြစ်ဖတ်လို့ရသော cell '+jsonStrings.length+' ခု တွေ့သည်။</div><div class="table-wrap"><table><thead><tr><th>Table</th><th>Row</th><th>Column</th><th>Type</th><th>Fields</th></tr></thead><tbody>'+(detected||'<tr><td colspan="5">JSON string cell မတွေ့ပါ။</td></tr>')+'</tbody></table></div><details><summary>Raw JSON Preview (ပထမ 12,000 characters)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;color:#bcd0e4;font-size:11px">'+esc(losslessStringify(data).slice(0,12000))+'</pre></details><div class="callout">ဒီ Mode မှာ Save ကို မပြင်ပါ။ Original Backup ကို ထုတ်ယူနိုင်ပြီး၊ Editor mapping အတည်ပြုပြီးသော Schema တွေမှာသာ တိကျတဲ့ field editing ကို ဖွင့်ပေးမယ်။</div></div>';
+}
+function showGeneric(data,buf,file,offset,reason){
+ root=data;genericMode=true;originalRoot=clone(data);originalBytes=buf.slice(0);fileName=file.name.replace(/\\.imlsave$/i,'')||'save';dirtyActions.clear();
+ $('#welcome').classList.add('hidden');$('#workspace').classList.remove('hidden');
+ $('#tabs').classList.add('hidden');$('#overview').innerHTML='';
+ $('#view').innerHTML=genericInspectPage(data,offset);
+ $('#backupBtn').disabled=false;$('#exportBtn').disabled=true;
+ status('Save ကို ဖတ်နိုင်ပါပြီ။ Universal Inspector Mode · '+reason,'good');
+}
+async function gunzipAny(buf){
+ const bytes=new Uint8Array(buf);let offset=-1;
+ for(let i=0;i<Math.min(bytes.length-2,1024*1024);i++){if(bytes[i]===0x1f&&bytes[i+1]===0x8b&&bytes[i+2]===0x08){offset=i;break;}}
+ if(offset<0)throw Error('ဖိုင်ထဲမှာ GZIP header မတွေ့ပါ။ GZIP မဟုတ်သော သို့မဟုတ် encrypted save ဖြစ်နိုင်ပါတယ်။');
+ const plain=await gunzip(buf.slice(offset));return {plain,offset};
+}
+async function importFile(file){
+ try{
+  status('Save ဖိုင်ကို စစ်ဆေးဖတ်ရှုနေပါတယ်…');
+  const buf=await file.arrayBuffer(),decoded=await gunzipAny(buf),parsed=losslessParse(new TextDecoder().decode(decoded.plain));
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('GZIP အတွင်း JSON Object မတွေ့ပါ။');
+  if(parsed.format==='73ml-save'&&parsed.schema===6&&decoded.offset===0){
+   try{
+    buildData(parsed);
+    const check=validateData(parsed);if(check.errors.length)throw Error(check.errors.join(' / '));
+    genericMode=false;originalRoot=clone(parsed);originalBytes=buf.slice(0);fileName=file.name.replace(/\\.imlsave$/i,'')||'save';dirtyActions.clear();selectedPlayer=0;selectedCoach=0;activeTab='manager';
+    $('#tabs').classList.remove('hidden');status('Edit Mode အောင်မြင်ပါပြီ။ Player '+players.length+' · Coach '+coaches.length+' · Squad '+parsed.tables.squads.rows.length+' ကို ဖတ်နိုင်ပါတယ်။','good');render();return;
+   }catch(editError){showGeneric(parsed,buf,file,decoded.offset,'Schema 6 ဖြစ်သော်လည်း field validation မအောင်မြင်: '+editError.message);return;}
+  }
+  const reason=parsed.format==='73ml-save'?'Schema '+(parsed.schema??'Unknown')+' အတွက် Edit mapping မအတည်ပြုရသေးပါ။':'73ml-save JSON format မတူညီပါ။';
+  showGeneric(parsed,buf,file,decoded.offset,reason);
+ }catch(e){status('ဖိုင်ဖတ်မရပါ: '+e.message,'bad');}
+}
+function downloadBytes(bytes,name,type='application/octet-stream'){
+ const blob=new Blob([bytes],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function backup(){if(!originalBytes)return;downloadBytes(originalBytes,fileName+(genericMode?'_original_copy.imlsave':'_original_backup.imlsave'));status('မူရင်း Save ကို မပြောင်းလဲဘဲ Copy ထုတ်ပေးပြီးပါပြီ။','good');}
+async function exportSave(){
+ if(!root)return;if(genericMode){status('ဒီ Schema အတွက် Edit mapping မအတည်ပြုရသေးပါ။ Original Backup ကိုသာ ထုတ်နိုင်ပါတယ်။','bad');return;}
+ try{
+  const v=validateData();if(v.errors.length)throw Error(v.errors.join(' / '));
+  status('Edited Save ကို GZIP ပြန်ချုံ့ပြီး Re-import စစ်ဆေးနေပါတယ်…');
+  const text=losslessStringify(root),plain=new TextEncoder().encode(text),packed=await gzip(plain);
+  const checkPlain=await gunzip(packed),checkRoot=losslessParse(new TextDecoder().decode(checkPlain)),v2=validateData(checkRoot);
+  if(v2.errors.length)throw Error('Export ပြန်ဖတ်စစ်ဆေးမှု မအောင်မြင်ပါ: '+v2.errors.join(' / '));
+  const name=fileName+'_touchline_edited.imlsave';
+  downloadBytes(packed,name);
+  status('Export ဖိုင်ကို ထုတ်ပေးပြီးပါပြီ။ GZIP ပြန်ဖြည် / JSON ပြန်ဖတ် / Player-Coach-Squad Validation အောင်မြင်ပါတယ်။ Game ထဲက Compatibility ကိုတော့ Game ထဲမှာ စမ်းသပ်ပြီးမှ အတည်ပြုနိုင်ပါမယ်။','good');
+ }catch(e){status('Export မအောင်မြင်ပါ: '+e.message,'bad');}
+}
+function resetToOriginal(){
+ if(!originalRoot)return;
+ if(!confirm('ပြင်ဆင်ထားတဲ့ Pending Changes အားလုံးကို ဖယ်ရှားပြီး မူရင်း Save အတိုင်း ပြန်ထားမလား။'))return;
+ const parsed=clone(originalRoot);buildData(parsed);dirtyActions.clear();selectedPlayer=0;selectedCoach=0;activeTab='manager';status('မူရင်း Save Copy အတိုင်း Reset လုပ်ပြီးပါပြီ။ မူရင်းဖိုင်ကို မထိခိုက်စေပါ။','good');render();
+}function editPlayerField(field,value){
+ const p=players[selectedPlayer],n=Number(value);if(!Number.isFinite(n))return;
+ if(field==='overall')p._overall=n;
+ if(field==='ca'||field==='pa'){p._iml_ca=p._iml_ca||{};p._iml_ca[field]=n;}
+ if(field==='wage'||field==='until'){p._iml_contract=p._iml_contract||{};p._iml_contract[field]=n;}
+ if(field==='level'||field==='level_limit'){p.level_info=p.level_info||{};p.level_info[field]=n;}
+ if(field==='shirt'){
+   p.uniform_number=n;
+   const id=p.gameplayer_id?.id,serial=p.gameplayer_id?.serial;
+   for(const x of (squadObj?.squad_data?.player_list||[]))if(String(x.gameplayer_id?.id)===String(id)&&String(x.gameplayer_id?.serial)===String(serial))x.uniform_number=n;
+   putSquad();
+ }
+ if(field==='value'){
+   const m=playerMarketInfo(p);if(!m){status('ဒီ Player ရဲ့ Market Value ကို world catalogue ထဲမှာ မတွေ့ပါ။','warn');return;}
+   const raw=root.meta[m.metaKey];let doc=typeof raw==='string'?losslessParse(raw):raw;if(!doc?.players?.[m.key]){status('ဒီ Player ရဲ့ Market Value record ကို လုံခြုံစွာမပြင်နိုင်ပါ။','warn');return;}doc.players[m.key].value=n;root.meta[m.metaKey]=typeof raw==='string'?losslessStringify(doc):doc;refreshLookup();
+ }
+ putPlayer(selectedPlayer);setDirty(playerName(p,selectedPlayer)+' · '+field);
+}
+function editStat(index,value){
+ const p=players[selectedPlayer],n=Number(value);if(!Number.isInteger(n)||n<0||n>99)return;
+ if(!Array.isArray(p.parameters)||p.parameters.length!==147){status('ဒီ Player ရဲ့ Attribute data မပြည့်စုံပါ။','bad');return;}
+ p.parameters[index]=n;
+ if(baseSync&&Array.isArray(p._careerplan_base_parameters)&&p._careerplan_base_parameters.length===147)p._careerplan_base_parameters[index]=n;
+ putPlayer(selectedPlayer);setDirty(playerName(p,selectedPlayer)+' · '+(STATS.find(x=>x.i===index)?.n||'Attribute'));
+ status('In-game Attribute ကို Save Copy ထဲမှာ ပြင်ပြီးပါပြီ။','good');
+}
+function addSkill(skill){
+ const p=players[selectedPlayer];if(!skill)return;p._skills=Array.isArray(p._skills)?p._skills:[];
+ if(!p._skills.includes(skill)){p._skills.push(skill);putPlayer(selectedPlayer);setDirty(playerName(p,selectedPlayer)+' · Skill '+skillLabel(skill));}
+ render();
+}
+function doAction(action,el){
+ if(action==='registered-natural'){
+  const p=players[selectedPlayer],code=registeredPositionCode(p),idx=POSITION_CODES.indexOf(code);
+  if(idx<0){status('Registered Position ကို သေချာမသိနိုင်ပါ။ မပြင်ထားပါ။','warn');return;}
+  const changed=updatePositionLevel(selectedPlayer,idx,2);
+  status(changed?code+' ကို Natural level 2 ထားလိုက်ပါပြီ။':'ဒီ Registered Position က Natural level 2 ဖြစ်ပြီးသားပါ။',changed?'good':'');render();return;
+ }
+ if(action==='supersub-one'){addSkill('superSub');return;}
+ if(action==='supersub-all'){
+  if(!confirm('Player '+players.length+' ယောက်လုံးရဲ့ Skills List ထဲ Super-sub ထည့်မလား။ ရှိပြီးသား Skill တွေကို မဖယ်ပါ။'))return;
+  const c=updateSuperSubAll();if(c)setDirty('All Players · Super-sub');status('Super-sub ကို Player အားလုံးအတွက် စစ်ဆေးပြီး '+c+' ယောက်မှာ ထည့်ပေးခဲ့ပါတယ်။','good');render();return;
+ }
+ if(action==='expiry-all'){
+  if(!confirm('Player အားလုံးရဲ့ Contract Expiry ကို မင်းအရင်ရွေးခဲ့တဲ့ 8 အဖြစ် ပြောင်းမလား။'))return;
+  const c=updateExpiryAll(8);if(c)setDirty('All Players · Contract Expiry 8');status('Contract Expiry ကို Player '+players.length+' ယောက်လုံးအတွက် 8 သို့ ပြောင်းပြီးပါပြီ။','good');render();return;
+ }
+ if(action==='manager-90'){
+  if(!confirm('Manager Attributes လေးမျိုးလုံးကို 90 ထားမလား?'))return;
+  managerObj.attributes=managerObj.attributes||{};MANAGER_FIELDS.forEach(([k])=>managerObj.attributes[k]=90);writeMeta('iml_coach_v1',managerObj);setDirty('Manager Attributes = 90');status('Manager Attributes လေးမျိုးလုံး 90 ဖြစ်ပါပြီ။','good');render();return;
+ }
+ if(action==='budget-preset'){
+  if(!confirm('Club Transfer Budget ကို €99,999M ထားမလား?'))return;
+  financeObj.budget=99999;writeMeta('iml_finance_v1',financeObj);setDirty('Transfer Budget = €99,999M');status('Transfer Budget €99,999M ထားပြီးပါပြီ။','good');render();return;
+ }
+ if(action==='skill-add'){addSkill($('#skillSelect')?.value);return;}
+ if(action==='skill-clear'){
+  if(!confirm('ဒီ Player ရဲ့ Skills List ကို အလွတ်ထားမလား။'))return;
+  players[selectedPlayer]._skills=[];putPlayer(selectedPlayer);setDirty(playerName(players[selectedPlayer],selectedPlayer)+' · Clear Skills');render();return;
+ }
+ if(action==='validate'){const v=validateData();status(v.errors.length?v.errors.join(' / '):'Save Structure စစ်ဆေးမှု အောင်မြင်ပါတယ်။'+(v.warnings.length?' သတိပေးချက် '+v.warnings.length+' ခုရှိပါတယ်.':''),v.errors.length?'bad':v.warnings.length?'warn':'good');render();return;}
+ if(action==='export'){exportSave();return;}
+ if(action==='backup'){backup();return;}
+ if(action==='reset'){resetToOriginal();return;}
+}
+document.addEventListener('click',e=>{
+ const tab=e.target.closest('[data-tab]');if(tab){activeTab=tab.dataset.tab;render();return;}
+ const p=e.target.closest('[data-player-select]');if(p){selectedPlayer=Number(p.dataset.playerSelect);render();return;}
+ const c=e.target.closest('[data-coach-select]');if(c){selectedCoach=Number(c.dataset.coachSelect);render();return;}
+ const np=e.target.closest('[data-natural-player]');if(np){selectedPlayer=Number(np.dataset.naturalPlayer);activeTab='players';render();return;}
+ const sr=e.target.closest('[data-skill-remove]');if(sr){const p=players[selectedPlayer];p._skills=(p._skills||[]).filter(x=>x!==sr.dataset.skillRemove);putPlayer(selectedPlayer);setDirty(playerName(p,selectedPlayer)+' · Skill removed');render();return;}
+ const act=e.target.closest('[data-action]');if(act){doAction(act.dataset.action,act);return;}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='playerSearch'){const list=$('#playerList');if(list)list.innerHTML=playerListHtml();return;}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='fileInput')return;
+ if(t.id==='baseSync'){baseSync=t.checked;return;}
+ if(t.dataset.positionLevel!==undefined){updatePositionLevel(selectedPlayer,Number(t.dataset.positionLevel),Number(t.value));status('Position level ကို Browser ရဲ့ Save Copy ထဲမှာသာ ပြောင်းထားပါတယ်။','good');render();return;}
+ if(t.dataset.manager){managerObj.attributes=managerObj.attributes||{};managerObj.attributes[t.dataset.manager]=Number(t.value);writeMeta('iml_coach_v1',managerObj);setDirty('Manager · '+t.dataset.manager);return;}
+ if(t.hasAttribute('data-wallet')){managerObj.wallet=managerObj.wallet||{};managerObj.wallet.balance_eur=Number(t.value);writeMeta('iml_coach_v1',managerObj);setDirty('Manager Wallet');return;}
+ if(t.hasAttribute('data-budget')){financeObj.budget=Number(t.value);writeMeta('iml_finance_v1',financeObj);setDirty('Transfer Budget');return;}
+ if(t.dataset.revenue!==undefined){const i=Number(t.dataset.revenue);financeObj.ledger[i].amount=Number(t.value);writeMeta('iml_finance_v1',financeObj);setDirty('Revenue ledger entry');return;}
+ if(t.dataset.playerField){editPlayerField(t.dataset.playerField,t.value);return;}
+ if(t.dataset.stat!==undefined){editStat(Number(t.dataset.stat),t.value);return;}
+ if(t.dataset.coachField){coaches[selectedCoach][t.dataset.coachField]=Number(t.value);putCoach(selectedCoach);setDirty('Coach Tactical Attribute');return;}
+ if(t.dataset.lineupShirt!==undefined){
+   const i=Number(t.dataset.lineupShirt),entry=squadObj.squad_data.player_list[i],n=Number(t.value);entry.uniform_number=n;
+   const pi=playerByIdSerial(entry.gameplayer_id?.id,entry.gameplayer_id?.serial);if(pi>=0){players[pi].uniform_number=n;putPlayer(pi);}
+   putSquad();setDirty('Squad Lineup · Shirt Number');return;
+ }
+});
+$('#fileInput').addEventListener('change',e=>{const f=e.target.files?.[0];if(f){genericMode=false;$('#tabs').classList.remove('hidden');importFile(f);}});
+$('#backupBtn').addEventListener('click',backup);
+$('#exportBtn').addEventListener('click',exportSave);
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache registration failed',e));}
+</script>
+</body>
+</html>
