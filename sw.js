@@ -1,4 +1,4 @@
-const CACHE_NAME = 'touchline-save-editor-v11';
+const CACHE_NAME = 'touchline-save-editor-v12';
 const CACHE_PREFIX = 'touchline-save-editor-';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', event => {
