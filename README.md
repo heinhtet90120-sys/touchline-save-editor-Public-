@@ -90,3 +90,11 @@ The player screen now exposes named fields in four groups, using the Nico Paz in
 | Physical | Stamina | 40 |
 
 Each named input writes directly to its mapped `parameters[index]` using the existing change handler, validation (integer 0–99), row serialization and dirty-state tracking. The advanced raw 147-slot editor remains available. The mapping is inferred from the screenshot's displayed values and the sample player's raw parameter value sets; a controlled one-stat before/after save pair or game acceptance test is still recommended before treating this as independently verified for every game build.
+
+
+## Engineering hardening (2026-12-15)
+
+- Lossless integer parsing now uses a collision-resistant temporary marker, so ordinary save strings that resemble the old BigInt sentinel are not converted into integers.
+- Natural-position bulk edits preflight every player before writing, and update only the live `parameters[1..13]` position slots. The career-plan baseline array is preserved because its relationship to live position proficiency has not been verified.
+- Regression tests for signed 64-bit values, marker-like strings, nested values, decimals and exponent notation can be run with `node --test tests/lossless-json.test.mjs`.
+- Skill edits remain explicitly unverified in-game. The separate `editor.zip` reference shows a distinct innate/additional skill presentation and a game-side player-detail API, but it does not establish that its numeric skill-card IDs map to the save editor's `_skills` strings or `additional_skill_id` values.
