@@ -96,5 +96,7 @@ test("a rejected import keeps the previously loaded save and undo state", () => 
   assert.ok(importFn.indexOf("assertSavePreflight(candidate,'Imported Save')") < importFn.indexOf("root=candidate"));
   assert.match(importFn, /root=previous\.root;originalBytes=previous\.originalBytes/);
   assert.match(importFn, /previous\.root\?' · လက်ရှိဖွင့်ထားသော Save ကို မပြောင်းထားပါ။':''/);
-  assert.ok(importFn.indexOf("touchlineHistory.reset()") > importFn.indexOf("renderContracts()"));
+  assert.ok(importFn.indexOf("renderPanel('Contracts',renderContracts)") < importFn.indexOf("renderPanel('Undo / Redo History'"));
+  assert.ok(importFn.indexOf("touchlineHistory.reset()") > importFn.indexOf("renderPanel('Contracts',renderContracts)"));
+  assert.match(importFn, /const renderPanel=\(name,fn\)=>\{try\{fn\(\)\}catch\(e\)/);
 });
