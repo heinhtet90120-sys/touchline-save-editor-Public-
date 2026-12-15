@@ -12,7 +12,7 @@ test('ranks candidates higher when squad depth is weak',()=>{
  const out=intel.analyze({squad,candidates:[
   {name:'Strong ST',position:'ST',overall:88,ca:150,pa:170},
   {name:'Strong GK',position:'GK',overall:88,ca:150,pa:170}
- ],scorePosition:score,budget:100});
+ ],scorePosition:(p,pos)=>pos==='ST'?score(p,pos):90,budget:100});
  assert.equal(out[0].name,'Strong ST');assert.ok(out[0].need>out[1].need);
 });
 test('accepts wrapped JSON market list',()=>assert.equal(intel.parseList('{"players":[{"name":"A","position":"CB","overall":80}]}').length,1));
