@@ -98,3 +98,10 @@ Each named input writes directly to its mapped `parameters[index]` using the exi
 - Natural-position bulk edits preflight every player before writing, and update only the live `parameters[1..13]` position slots. The career-plan baseline array is preserved because its relationship to live position proficiency has not been verified.
 - Regression tests for signed 64-bit values, marker-like strings, nested values, decimals and exponent notation can be run with `node --test tests/lossless-json.test.mjs`.
 - Skill edits remain explicitly unverified in-game. The separate `editor.zip` reference shows a distinct innate/additional skill presentation and a game-side player-detail API, but it does not establish that its numeric skill-card IDs map to the save editor's `_skills` strings or `additional_skill_id` values.
+
+
+## 73football reference audit (2026-12-15)
+
+The supplied 73football reference files were inspected and the supported parts were applied: the reference editor's `editor-core.js` explicitly caps additional-skill selections at 10 unique IDs. Touchline now enforces this limit for individual and bulk additions, preflights all selected players before bulk mutation, and preserves existing unknown IDs rather than truncating them.
+
+The reference `editor-util.js` resolves labels through a runtime `schema.skills` catalog, while `editor-pos.js` edits a separate `player.aptitudes` structure. These are not proof of the `.imlsave` skill encoding or of the meaning/order of `parameters[1..13]`. The reference APK's protected Python bytecode also did not expose a verified save skill mapping. Therefore `_skills` remains a tentative save edit path and numeric `additional_skill_id` remains read-only. See [the full reference audit](docs/73football-reference-audit.md).
