@@ -36,6 +36,12 @@ test("AI Transfer Hub and Position Recommender are removed",()=>{
 });
 
 
+test("Additional Positions editor is removed while raw player field remains read-only",()=>{
+ for(const token of ['Additional Positions','id="positions"','id="mappingInput"','id="loadMapping"','renderMappedPositions','renderPositions'])assert.ok(!html.includes(token),"unexpected additional-position editor token: "+token);
+ assert.ok(html.includes("Raw fields / Position (read-only)"));
+ assert.ok(html.includes("additional_position:"));
+});
+
 test("Tactical XI drag state is cleared when Android cancels a pointer",()=>{
  assert.match(appScript,/addEventListener\('pointercancel',\(\)=>\{tacticPointerDrag=null/);
 });
