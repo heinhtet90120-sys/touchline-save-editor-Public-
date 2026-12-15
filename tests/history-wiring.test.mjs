@@ -38,7 +38,9 @@ test("natural position and contract tools snapshot before writing player metadat
 test("coach editor and bulk tools snapshot before direct object mutations", () => {
   const coach = section("function renderCoachEditor()", "function renderBulkPlayers()");
   before(coach, "beginHistoryMutation();o[k]=v", "o[k]=v", "coach fields");
+  assert.match(coach, /r\\[2\\]=stringifyLosslessJSON\\(o\\);queueHistoryCommit\\(\\);dirty=true/);
   before(coach, "beginHistoryMutation();o.ability_id=a", "o.ability_id=a", "coach ability IDs");
+  assert.match(coach, /o\\.ability_id=a;r\\[2\\]=stringifyLosslessJSON\\(o\\);queueHistoryCommit\\(\\)/);
   const bulkSkills = section("function applyBulkSkills(mode)", "function applyBulkPreset()");
   before(bulkSkills, "beginHistoryMutation();for(const {i,next}", "playerMeta[i]._skills=next", "bulk skills");
   const bulkFields = section("function applyBulkFields()", "const SLOT_DB=");
