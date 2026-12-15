@@ -234,32 +234,56 @@ function validateStructure(){const integrity=window.TouchlineIntegrity.validate(
 function showValidation(v){$('validationResults').innerHTML=`<div class="status ${v.errors.length?'bad':'good'}"><b>${v.errors.length?'Validation Failed':'Structural Validation Passed'}</b><br>${v.errors.length?v.errors.map(esc).join('<br>'):'အဓိက Table JSON တွေ မှန်ကန်ပါတယ်။'}</div>${v.warnings.length?'<div class="status warn">'+v.warnings.map(esc).join('<br>')+'</div>':''}<div class="sub">Player ${playerRows.length} · Coach ${coachRows.length} · Squad ${root.tables.squads.rows.length} · Format ${esc(root.format)} · Schema ${esc(root.schema)}</div>`;}
 async function doImport(file){
  const previous={root,originalBytes,playerRows,coachRows,playerMeta,coachMeta,squadRow,selectedPlayer,selectedCoach,dirty};
+ let stage='ဖိုင်ဖတ်ခြင်း',committed=false;
+ const panelWarnings=[];
+ const renderPanel=(name,fn)=>{try{fn()}catch(e){panelWarnings.push(name+': '+(e&&e.message?e.message:String(e)));console.error('Import panel render failed ['+name+']',e)}};
  try{
   setStatus('ဖိုင်ဖွင့်နေသည်…');
+  if(!file||!Number.isFinite(file.size)||file.size===0)throw Error('ရွေးထားသောဖိုင်သည် ဗလာဖြစ်နေသည်။');
+  stage='ဖိုင်ဖတ်ခြင်း';
   const importedBytes=await file.arrayBuffer();
+  if(importedBytes.byteLength<2)throw Error('ဖိုင်အရွယ်အစား မလုံလောက်ပါ။');
+  const magic=new Uint8Array(importedBytes,0,2);
+  if(magic[0]!==0x1f||magic[1]!==0x8b)throw Error('ဒီဖိုင်သည် GZIP .imlsave မဟုတ်ပါ။ မှန်ကန်သော 73ML Save ကိုရွေးပါ။');
+  stage='GZIP ဖြည်ခြင်း';
   const raw=await gunzip(importedBytes);
-  const candidate=parseLosslessJSON(new TextDecoder().decode(raw));
+  stage='UTF-8 / JSON ဖတ်ခြင်း';
+  const candidate=parseLosslessJSON(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+  stage='Save Integrity စစ်ခြင်း';
   assertSavePreflight(candidate,'Imported Save');
+  stage='အဓိက Table ဖတ်ခြင်း';
   root=candidate;originalBytes=importedBytes;
   const wasRestoring=historyRestoring;historyRestoring=true;
   try{parseRows()}finally{historyRestoring=wasRestoring}
   selectedPlayer=0;selectedCoach=0;dirty=false;
-  $('sPlayers').textContent=playerRows.length;$('sCoaches').textContent=coachRows.length;$('sSquads').textContent=root.tables.squads.rows.length;
-  $('saveInfo').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · Schema '+root.schema+' · '+(root.summary?.team_name||'Unknown club')+' · '+(root.summary?.date||'');
-  $('backupBtn').disabled=false;$('exportBtn').disabled=false;$('exportBtn2').disabled=false;$('validateBtn').disabled=false;$('saveSlotBtn').disabled=false;
-  renderManager();renderPlayers();renderBulkPlayers();renderCoaches();renderNaturalPositions();renderContracts();$('naturalAll').disabled=false;
-  const v=validateStructure();showValidation(v);scheduleDraftSave();
-  touchlineHistory.reset();historyPending=null;updateHistoryUI();
-  setStatus('Import အောင်မြင်သည်။ Player '+playerRows.length+' / Coach '+coachRows.length+' / Squad '+root.tables.squads.rows.length+' ကို ဖတ်နိုင်သည်။','good');
+  committed=true;
+  stage='အခြေခံအချက်အလက် ပြသခြင်း';
+  renderPanel('Save Overview',()=>{$('sPlayers').textContent=playerRows.length;$('sCoaches').textContent=coachRows.length;$('sSquads').textContent=root.tables.squads.rows.length;$('saveInfo').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · Schema '+root.schema+' · '+(root.summary?.team_name||'Unknown club')+' · '+(root.summary?.date||'');});
+  renderPanel('Buttons',()=>{$('backupBtn').disabled=false;$('exportBtn').disabled=false;$('exportBtn2').disabled=false;$('validateBtn').disabled=false;$('saveSlotBtn').disabled=false;$('naturalAll').disabled=false;});
+  renderPanel('Manager & Finance',renderManager);
+  renderPanel('Player Editor',renderPlayers);
+  renderPanel('Bulk Editor',renderBulkPlayers);
+  renderPanel('Coach Editor',renderCoaches);
+  renderPanel('Natural Positions',renderNaturalPositions);
+  renderPanel('Contracts',renderContracts);
+  renderPanel('Player Card Studio',renderCardStudio);
+  renderPanel('Validation',()=>showValidation(validateStructure()));
+  renderPanel('Undo / Redo History',()=>{touchlineHistory.reset();historyPending=null;updateHistoryUI()});
+  renderPanel('Auto-save Draft',scheduleDraftSave);
+  const summary='Import အောင်မြင်သည်။ Player '+playerRows.length+' / Coach '+coachRows.length+' / Squad '+root.tables.squads.rows.length+' ကို ဖတ်နိုင်သည်။';
+  if(panelWarnings.length)setStatus(summary+' · UI အပိုင်း '+panelWarnings.length+' ခုတွင် ပြဿနာရှိသည်: '+panelWarnings.join(' | '),'warn');
+  else setStatus(summary,'good');
  }catch(e){
-  root=previous.root;originalBytes=previous.originalBytes;playerRows=previous.playerRows;coachRows=previous.coachRows;playerMeta=previous.playerMeta;coachMeta=previous.coachMeta;squadRow=previous.squadRow;selectedPlayer=previous.selectedPlayer;selectedCoach=previous.selectedCoach;dirty=previous.dirty;
-  if(root){
-   try{$('sPlayers').textContent=playerRows.length;$('sCoaches').textContent=coachRows.length;$('sSquads').textContent=root.tables.squads.rows.length;$('backupBtn').disabled=!originalBytes;$('exportBtn').disabled=false;$('exportBtn2').disabled=false;$('validateBtn').disabled=false;$('saveSlotBtn').disabled=false;$('naturalAll').disabled=false;renderManager();renderPlayers();renderBulkPlayers();renderCoaches();renderNaturalPositions();renderContracts();showValidation(validateStructure())}catch(restoreError){console.error('Previous save UI restore failed',restoreError)}
+  if(!committed){
+   root=previous.root;originalBytes=previous.originalBytes;playerRows=previous.playerRows;coachRows=previous.coachRows;playerMeta=previous.playerMeta;coachMeta=previous.coachMeta;squadRow=previous.squadRow;selectedPlayer=previous.selectedPlayer;selectedCoach=previous.selectedCoach;dirty=previous.dirty;
+   if(root){
+    renderPanel('Previous Save Restore',()=>{$('sPlayers').textContent=playerRows.length;$('sCoaches').textContent=coachRows.length;$('sSquads').textContent=root.tables.squads.rows.length;$('backupBtn').disabled=!originalBytes;$('exportBtn').disabled=false;$('exportBtn2').disabled=false;$('validateBtn').disabled=false;$('saveSlotBtn').disabled=false;$('naturalAll').disabled=false;renderManager();renderPlayers();renderBulkPlayers();renderCoaches();renderNaturalPositions();renderContracts();showValidation(validateStructure())});
+   }else renderPanel('Empty State Restore',()=>{$('backupBtn').disabled=true;$('exportBtn').disabled=true;$('exportBtn2').disabled=true;$('validateBtn').disabled=true;$('naturalAll').disabled=true;$('saveSlotBtn').disabled=true;});
+   setStatus('Import မအောင်မြင်ပါ ['+stage+']: '+(e&&e.message?e.message:String(e))+(previous.root?' · လက်ရှိဖွင့်ထားသော Save ကို မပြောင်းထားပါ။':''),'bad');
   }else{
-   $('backupBtn').disabled=true;$('exportBtn').disabled=true;$('exportBtn2').disabled=true;$('validateBtn').disabled=true;$('naturalAll').disabled=true;$('saveSlotBtn').disabled=true;
+   console.error('Post-import UI error at '+stage,e);
+   setStatus('Save ကို ဖတ်ပြီးပါပြီ၊ သို့သော် UI အပိုင်းတစ်ခုတွင် ပြဿနာရှိသည် ['+stage+']: '+(e&&e.message?e.message:String(e))+' · Save data ကို မပယ်ဖျက်ထားပါ။','warn');
   }
-  setStatus('Import မအောင်မြင်ပါ: '+e.message+(previous.root?' · လက်ရှိဖွင့်ထားသော Save ကို မပြောင်းထားပါ။':''),'bad');
-  console.error(e);
  }
 }
 async function doExport(){if(!root)return;try{let v=validateStructure();showValidation(v);if(v.errors.length)throw Error('Validation မအောင်မြင်ပါ။ Error များကို အရင်ပြင်ပါ။');let jsonBytes=new TextEncoder().encode(stringifyLosslessJSON(root));let zipped=await gzip(jsonBytes);let test=parseLosslessJSON(new TextDecoder().decode(await gunzip(zipped)));if(test.format!=='73ml-save'||test.schema!==root.schema||test.tables.gameplayers.rows.length!==playerRows.length||test.tables.coaches.rows.length!==coachRows.length||stringifyLosslessJSON(test)!==stringifyLosslessJSON(root))throw Error('Export ပြီးနောက် GZIP round-trip validation မအောင်မြင်ပါ။ Data မူရင်းနှင့် မတူပါ။');download(new Blob([zipped],{type:'application/gzip'}),'Touchline-Edited-Save.imlsave');setStatus('Edited Save Export အောင်မြင်သည်။ GZIP ပြန်ဖြည်ပြီး JSON / Table count စစ်ဆေးပြီးပါပြီ။ Game ထဲ Compatibility ကိုတော့ မစမ်းသပ်ရသေးပါ။','good');}catch(e){setStatus('Export မအောင်မြင်ပါ: '+e.message,'bad')}}

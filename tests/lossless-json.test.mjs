@@ -105,3 +105,18 @@ test("skill documentation separates the 73football 10-slot UI from native save a
 test("screenshot-derived rating labels remain explicitly provisional",()=>{
  assert.match(html,/provisional labels များသာ ဖြစ်သည်/);
 });
+
+
+test("save import reports the exact failing stage and keeps a parsed save when a UI panel fails",()=>{
+ const start=html.indexOf("async function doImport(file){");
+ const end=html.indexOf("async function doExport()",start);
+ const source=html.slice(start,end);
+ assert.match(source,/let stage='ဖိုင်ဖတ်ခြင်း',committed=false/);
+ assert.match(source,/stage='GZIP ဖြည်ခြင်း'/);
+ assert.match(source,/stage='UTF-8 \/ JSON ဖတ်ခြင်း'/);
+ assert.match(source,/stage='Save Integrity စစ်ခြင်း'/);
+ assert.match(source,/committed=true/);
+ assert.match(source,/const renderPanel=\(name,fn\)=>\{try\{fn\(\)\}catch\(e\)/);
+ assert.match(source,/if\(!committed\)\{/);
+ assert.match(source,/Save data ကို မပယ်ဖျက်ထားပါ/);
+});
