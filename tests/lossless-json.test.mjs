@@ -64,16 +64,17 @@ const { knownSkills, mergeSkillIds } = new Function(
   skillHelpers + "; return { knownSkills, mergeSkillIds };"
 )();
 
-test("skill helper adds unique known IDs and enforces the 10-skill cap", () => {
-  const current = ["doubleTouch", "oneTouchPass"];
+test("skill helper preserves existing order and supports native arrays over 10 IDs", () => {
+  const current = knownSkills.slice(0, 12);
   assert.deepEqual(
-    mergeSkillIds(current, ["doubleTouch", "throughPassing"], "add"),
-    ["doubleTouch", "oneTouchPass", "throughPassing"]
+    mergeSkillIds(current, [current[0], "accelerationBurst"], "add"),
+    [...current, "accelerationBurst"]
   );
-  assert.throws(
-    () => mergeSkillIds(knownSkills.slice(0, 10), ["superSub"], "add"),
-    /10/
-  );
+});
+test("skill catalog includes observed save IDs absent from the original picker", () => {
+  for (const id of ["aerialForte", "attackingSurge", "fortress", "gkLowPunt", "longReachTackle", "lowScreamer", "rabona", "visionaryPass"]) {
+    assert.ok(knownSkills.includes(id), id);
+  }
 });
 
 test("skill helper removes skills without truncating preserved unknown IDs", () => {
@@ -81,4 +82,33 @@ test("skill helper removes skills without truncating preserved unknown IDs", () 
     mergeSkillIds(["legacySkill", "doubleTouch"], ["doubleTouch"], "remove"),
     ["legacySkill"]
   );
+});
+
+
+const formationStart = html.indexOf("const recommendationFormations=");
+const formationEnd = html.indexOf(";\nconst recommendationRolePositions=", formationStart) + 1;
+assert.notEqual(formationStart, -1, "formation recommendation layouts must exist");
+assert.ok(formationEnd > formationStart, "formation layout declaration must be complete");
+const formations = new Function(html.slice(formationStart, formationEnd) + "; return recommendationFormations;")();
+const roleStart = html.indexOf("const recommendationRolePositions=");
+const roleEnd = html.indexOf(";\nfunction renderPlayerPositionMap", roleStart) + 1;
+assert.notEqual(roleStart, -1, "formation role map must exist");
+const roleMap = new Function(html.slice(roleStart, roleEnd) + "; return recommendationRolePositions;")();
+
+test("each supported formation has exactly 11 recommendation slots", () => {
+  assert.deepEqual(Object.keys(formations).sort(), ["3-5-2", "4-2-3-1", "4-3-3", "4-4-2"]);
+  for (const slots of Object.values(formations)) assert.equal(slots.length, 11);
+});
+test("formation role aliases map to the supported rating models", () => {
+  assert.equal(roleMap.LCB, "CB");
+  assert.equal(roleMap["DM-L"], "DM");
+  assert.equal(roleMap["CF-R"], "CF");
+  assert.equal(roleMap.LWB, "LB");
+  assert.equal(roleMap.RWB, "RB");
+});
+
+test("all inline application scripts parse", () => {
+  const scripts = [...html.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+  assert.ok(scripts.length > 0);
+  for (const source of scripts) assert.doesNotThrow(() => new Function(source));
 });
