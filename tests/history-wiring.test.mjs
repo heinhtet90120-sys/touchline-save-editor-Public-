@@ -61,7 +61,8 @@ test("save validation uses the shared schema, identity and parameter validator",
 
 test("import, manual slots and auto-draft validate a candidate before parsing rows", () => {
   const importFn = section("async function doImport(file)", "async function doExport()");
-  assert.ok(importFn.indexOf("assertSavePreflight(root,'Imported Save')") < importFn.indexOf("parseRows()"));
+  assert.ok(importFn.indexOf("assertSavePreflight(candidate,'Imported Save')") < importFn.indexOf("root=candidate"));
+  assert.ok(importFn.indexOf("root=candidate") < importFn.indexOf("parseRows()"));
   const slot = section("async function loadSlot(n)", "async function deleteSlot(n)");
   assert.ok(slot.indexOf("assertSavePreflight(candidate,'Local Slot')") < slot.indexOf("root=candidate"));
   const draft = section("async function restoreDraft()", "function validateStructure()");
@@ -87,4 +88,13 @@ test("coach edits enforce observed style and age ranges before writing", () => {
   const coach = section("function renderCoachEditor()", "function renderBulkPlayers()");
   assert.match(coach, /Number\.isInteger\(v\)&&v>=0&&v<=100/);
   assert.match(coach, /Number\.isInteger\(v\)&&v>=0&&v<=120/);
+});
+
+test("a rejected import keeps the previously loaded save and undo state", () => {
+  const importFn = section("async function doImport(file)", "async function doExport()");
+  assert.match(importFn, /const previous=\{root,originalBytes,playerRows,coachRows/);
+  assert.ok(importFn.indexOf("assertSavePreflight(candidate,'Imported Save')") < importFn.indexOf("root=candidate"));
+  assert.match(importFn, /root=previous\.root;originalBytes=previous\.originalBytes/);
+  assert.match(importFn, /previous\.root\?' · လက်ရှိဖွင့်ထားသော Save ကို မပြောင်းထားပါ။':''/);
+  assert.ok(importFn.indexOf("touchlineHistory.reset()") > importFn.indexOf("renderContracts()"));
 });
