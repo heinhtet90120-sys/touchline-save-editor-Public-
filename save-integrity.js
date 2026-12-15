@@ -24,7 +24,7 @@ function validate(doc,parseJSON){
   if(p.uniform_number!==undefined&&!isIntegerBetween(p.uniform_number,0,99))fail(label+" uniform_number သည် 0–99 integer ဖြစ်ရမည်။");
   if(p._iml_years!==undefined&&!isNonNegativeNumber(p._iml_years))fail(label+" _iml_years သည် အနုတ်မဟုတ်သော number ဖြစ်ရမည်။");
   if(!Array.isArray(p.parameters)||p.parameters.length!==147)fail(label+" parameters သည် integer 147 slots မဟုတ်ပါ။");
-  else if(p.parameters.some(v=>!Number.isInteger(v)||v<0||v>255))fail(label+" parameters တွင် 0–255 ပြင်ပ integer ပါဝင်နေသည်။");
+  else{const invalid=p.parameters.map((v,i)=>({v,i})).filter(x=>!Number.isSafeInteger(x.v));if(invalid.length)fail(label+" parameters တွင် safe integer မဟုတ်သော value ပါဝင်နေသည် (slot "+invalid.slice(0,8).map(x=>x.i).join(", ")+")။");const unusual=p.parameters.map((v,i)=>({v,i})).filter(x=>Number.isSafeInteger(x.v)&&(x.v<0||x.v>255));if(unusual.length)warn(label+" parameters တွင် ပုံမှန် 0–255 byte range ပြင်ပ integer ရှိသည် (slot "+unusual.slice(0,8).map(x=>x.i).join(", ")+")။ မူရင်းတန်ဖိုးများကို မပြောင်းဘဲ ထိန်းသိမ်းထားသည်။");}
   if(!Array.isArray(p._skills))warn(label+" _skills array မရှိပါ။ မူရင်း field ကို မပြောင်းပါနှင့်။");
   else{if(p._skills.some(v=>typeof v!=="string"||!v))warn(label+" _skills တွင် string မဟုတ်သော / empty ID ရှိသည်။");if(new Set(p._skills).size!==p._skills.length)warn(label+" _skills တွင် duplicate ID ရှိသည်။");}
  }
