@@ -31,7 +31,7 @@ These notes record what was directly supported by the user-supplied files and wh
 - The reference app's ten-choice UI cap is no longer applied to the serialized `_skills` array: archived saves contain players with more than 10 entries (up to 29 in the inspected archive set).
 - Added observed IDs from the user's archived saves to the selectable catalog: `accelerationBurst`, `aerialForte`, `attackingSurge`, `fortress`, `gkLowPunt`, `longReachTackle`, `lowScreamer`, `rabona`, and `visionaryPass`.
 - Existing unknown IDs are preserved and can still be removed; they are not silently truncated.
-- Added regression tests for the cap, duplicate handling, and preservation of unknown IDs.
+- Added regression tests for native arrays over 10 entries, order preservation, duplicate handling, observed IDs, and preservation of unknown IDs.
 
 ## Important limitation
 
