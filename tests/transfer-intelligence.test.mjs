@@ -16,3 +16,12 @@ test('ranks candidates higher when squad depth is weak',()=>{
  assert.equal(out[0].name,'Strong ST');assert.ok(out[0].need>out[1].need);
 });
 test('accepts wrapped JSON market list',()=>assert.equal(intel.parseList('{"players":[{"name":"A","position":"CB","overall":80}]}').length,1));
+
+test('prefers affordable wages relative to squad wage baseline',()=>{
+ const out=intel.analyze({squad:[{overall:70}],candidates:[
+  {name:'Affordable',position:'ST',overall:80,ca:150,pa:170,wage:20},
+  {name:'Expensive',position:'ST',overall:80,ca:150,pa:170,wage:100}
+ ],scorePosition:()=>70,budget:100,wageCap:40});
+ assert.equal(out[0].name,'Affordable');
+ assert.ok(out[0].score>out[1].score);
+});
