@@ -12,7 +12,7 @@ function normalizeCandidate(raw){
  for(const [key,val] of Object.entries({ca,pa,wage,fee,age}))if(val!==null&&val<0)throw Error(name+': '+key+' အနုတ်တန်ဖိုး မဖြစ်ရပါ။');
  return {name,position,overall,ca,pa,wage,fee,age,club:String(raw.club||''),source:String(raw.source||'Imported market list'),ratings:raw.ratings&&typeof raw.ratings==='object'?raw.ratings:{}};
 }
-function analyze({squad,candidates,scorePosition,budget=0}){
+function analyze({squad,candidates,scorePosition,budget=0,wageCap=0}){
  if(!Array.isArray(squad)||!squad.length)return [];
  const depth=POSITIONS.map(position=>{
   const ranked=squad.map(p=>({p,score:scorePosition(p,position)})).filter(x=>Number.isFinite(x.score)).sort((a,b)=>b.score-a.score);
@@ -27,7 +27,7 @@ function analyze({squad,candidates,scorePosition,budget=0}){
   const quality=Math.max(0,Math.min(100,positionRating));
   const potential=c.pa!==null&&c.ca!==null?Math.max(0,Math.min(100,(c.pa-c.ca)*2)):50;
   const affordability=c.fee===null||budget<=0?50:Math.max(0,Math.min(100,100-(c.fee/budget)*100));
-  const wageFit=c.wage===null?50:Math.max(0,Math.min(100,100-(c.wage/Math.max(1,budget))*10));
+  const wageFit=c.wage===null||wageCap<=0?50:Math.max(0,Math.min(100,100-(c.wage/Math.max(1,wageCap))*50));
   const score=n.need*.38+quality*.32+potential*.18+affordability*.08+wageFit*.04;
   const reasons=[];
   if(n.depth<3)reasons.push('ဒီ Position မှာ Squad depth '+n.depth+' ယောက်သာရှိသည်');
