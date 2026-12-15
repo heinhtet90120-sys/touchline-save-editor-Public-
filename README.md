@@ -105,3 +105,11 @@ Each named input writes directly to its mapped `parameters[index]` using the exi
 The supplied 73football reference files were inspected and the supported parts were applied: the reference editor's `editor-core.js` explicitly caps additional-skill selections at 10 unique IDs. Touchline now enforces this limit for individual and bulk additions, preflights all selected players before bulk mutation, and preserves existing unknown IDs rather than truncating them.
 
 The reference `editor-util.js` resolves labels through a runtime `schema.skills` catalog, while `editor-pos.js` edits a separate `player.aptitudes` structure. These are not proof of the `.imlsave` skill encoding or of the meaning/order of `parameters[1..13]`. The reference APK's protected Python bytecode also did not expose a verified save skill mapping. Therefore `_skills` remains a tentative save edit path and numeric `additional_skill_id` remains read-only. See [the full reference audit](docs/73football-reference-audit.md).
+
+
+## Player tools update (2026-12-15)
+
+- Read-only comparison for 2–3 selected players across Overall, CA, PA, wage, contract expiry, level, natural-slot count and additional-skill count.
+- Browser-local favourites and recently viewed players, keyed by team label and player row ID/serial. These do not modify the save file and are device/browser-specific.
+- Player Tools filters support text search, minimum/maximum Overall and All/Favourites/Recent views.
+- Comparison, favourites and filters do not write to `.imlsave`. Training progression, booster, condition, stadium and numeric position/skill mapping remain withheld from save-writing controls until the relevant schema is verified.
