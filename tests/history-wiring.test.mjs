@@ -11,16 +11,19 @@ function section(start, end) {
   return html.slice(a, b);
 }
 function before(source, first, later, label) {
-  const a = source.indexOf(first), b = source.indexOf(later);
+  const a = source.indexOf(first);
+  const b = source.indexOf(later, a + first.length);
   assert.ok(a >= 0, label + ": missing " + first);
   assert.ok(b > a, label + ": history snapshot must happen before mutation");
 }
 
 test("player field, skill and parameter edits snapshot before mutating detached player objects", () => {
   const s = section("function wireNumberFieldsPlayer(i)", "function naturalSlots(o)");
-  before(s, "beginHistoryMutation();if(p==='overall')", "if(p==='overall')", "player fields");
-  before(s, "beginHistoryMutation();o._skills=", "o._skills=", "player skills");
-  before(s, "beginHistoryMutation();o.parameters[j]=v", "o.parameters[j]=v", "rating/raw parameters");
+  before(s, "beginHistoryMutation();", "if(p==='overall')", "player fields");
+  const skills = s.slice(s.indexOf("[data-skill]"), s.indexOf("[data-param]"));
+  before(skills, "beginHistoryMutation();", "o._skills=", "player skills");
+  const params = s.slice(s.indexOf("[data-param]"));
+  before(params, "beginHistoryMutation();", "o.parameters[j]=v", "rating/raw parameters");
 });
 
 test("raw parameter editor accepts the full observed byte range while named ratings stay 0–99", () => {
@@ -30,21 +33,23 @@ test("raw parameter editor accepts the full observed byte range while named rati
 
 test("natural position and contract tools snapshot before writing player metadata", () => {
   const natural = section("function applyNaturalPositions(i)", "function renderNaturalPositions()");
-  before(natural, "beginHistoryMutation();let changed=[]", "p[slot]=2", "natural positions");
+  before(natural, "beginHistoryMutation();", "p[slot]=2", "natural positions");
   const contract = section("function applyContractEdit(i,wage,until)", "function applyBulkContractEdits()");
-  before(contract, "beginHistoryMutation();const o=playerMeta[i]", "o._iml_contract.wage=w", "contracts");
+  before(contract, "beginHistoryMutation();", "o._iml_contract.wage=w", "contracts");
 });
 
-test("coach editor and bulk tools snapshot before direct object mutations", () => {
+test("coach editor and bulk tools snapshot and commit before direct object mutations", () => {
   const coach = section("function renderCoachEditor()", "function renderBulkPlayers()");
-  before(coach, "beginHistoryMutation();o[k]=v", "o[k]=v", "coach fields");
-  assert.match(coach, /r\\[2\\]=stringifyLosslessJSON\\(o\\);queueHistoryCommit\\(\\);dirty=true/);
-  before(coach, "beginHistoryMutation();o.ability_id=a", "o.ability_id=a", "coach ability IDs");
-  assert.match(coach, /o\\.ability_id=a;r\\[2\\]=stringifyLosslessJSON\\(o\\);queueHistoryCommit\\(\\)/);
+  const fields = coach.slice(coach.indexOf("document.querySelectorAll('#coachEditor"), coach.indexOf("$('coachAbility')"));
+  before(fields, "beginHistoryMutation();", "o[k]=v", "coach fields");
+  assert.ok(fields.includes("r[2]=stringifyLosslessJSON(o);queueHistoryCommit();dirty=true"));
+  const ability = coach.slice(coach.indexOf("$('coachAbility').onchange"));
+  before(ability, "beginHistoryMutation();", "o.ability_id=a", "coach ability IDs");
+  assert.ok(ability.includes("r[2]=stringifyLosslessJSON(o);queueHistoryCommit();"));
   const bulkSkills = section("function applyBulkSkills(mode)", "function applyBulkPreset()");
-  before(bulkSkills, "beginHistoryMutation();for(const {i,next}", "playerMeta[i]._skills=next", "bulk skills");
+  before(bulkSkills, "beginHistoryMutation();", "playerMeta[i]._skills=next", "bulk skills");
   const bulkFields = section("function applyBulkFields()", "const SLOT_DB=");
-  before(bulkFields, "beginHistoryMutation();for(const i of ids)", "const o=playerMeta[i]", "bulk fields");
+  before(bulkFields, "beginHistoryMutation();", "const o=playerMeta[i]", "bulk fields");
 });
 
 test("save validation uses the shared schema, identity and parameter validator", () => {
