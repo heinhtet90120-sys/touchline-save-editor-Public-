@@ -22,7 +22,7 @@ test("Player Tools UI exposes comparison, favorites and filters", () => {
   ]) assert.ok(html.includes(id), "missing UI element " + id);
   for (const fn of [
     "function renderPlayerTools()", "function renderComparison()",
-    "function toggleFavorite()", "function recordRecent()"
+    "function toggleFavorite(i)", "function recordRecent(i)"
   ]) assert.ok(appScript.includes(fn), "missing function " + fn);
 });
 
