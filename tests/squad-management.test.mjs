@@ -31,7 +31,10 @@ test("Tactical XI has touch-first draggable player cards and position slots",()=
  assert.match(html,/touchline-xi-v1:/);
 });
 
-test("position recommender is present and read-only",()=>{
- for(const id of ['id="recommendPosition"','id="recommendSearch"','id="recommendList"'])assert.ok(html.includes(id),"missing "+id);
- for(const token of ['positionRecommendationWeights','positionRecommendationScore','renderPositionRecommendations','Natural Position slot အမည် mapping'])assert.ok(appScript.includes(token),"missing "+token);
+
+test("Tactical XI highlights recommended formation slots for a selected player",()=>{
+ for(const id of ['id="tacticRecommendationHint"','id="tacticBoard"'])assert.ok(html.includes(id),"missing "+id);
+ for(const token of ['function tacticCanonicalRole(','function tacticRecommendations(','tactic-recommended','tacticRecommendPulse','tacticSelectedPlayer'])assert.ok(appScript.includes(token),"missing "+token);
+ assert.match(appScript,/GK Attribute mapping ကို မအတည်ပြုရသေး/);
+ assert.doesNotMatch(html,/id="recommendPosition"|id="recommendList"/);
 });
