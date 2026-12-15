@@ -135,3 +135,13 @@ The reference `editor-util.js` resolves labels through a runtime `schema.skills`
 - The three strongest non-goalkeeper roles glow; the next tier is shown separately. Scores are heuristic estimates based on the current attribute-weight model, not the game's official position rating.
 - GK uses Overall as a clearly labelled proxy because a verified goalkeeper-attribute model is not available. LM/RM/LWB/RWB are approximated with nearby supported models and labelled as such.
 - The existing position-ranking list remains available below the formation map. This tool is read-only and does not alter the save.
+
+
+## Transactional Undo / Redo (2026-12-15)
+
+- Save edits keep up to 8 lossless in-memory snapshots per imported/local save session.
+- Undo and Redo buttons are available in the header; Ctrl/Cmd+Z, Ctrl/Cmd+Y and Ctrl/Cmd+Shift+Z are supported outside text-entry fields.
+- Bulk actions are grouped into one history entry instead of one entry per player.
+- A new edit after Undo clears the redo branch. Importing a different save or loading a local slot starts a fresh history session.
+- Undo/Redo restores the full schema-6 save root, reparses player/coach rows, refreshes editor views, and schedules the local draft auto-save. The imported original remains untouched.
+- History is session-local and bounded for Android memory use; the five manual save slots remain the durable backups.
