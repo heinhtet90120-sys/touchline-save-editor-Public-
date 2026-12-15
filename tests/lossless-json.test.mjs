@@ -72,7 +72,8 @@ test("skill helper preserves existing order and supports native arrays over 10 I
   );
 });
 test("skill catalog includes observed save IDs absent from the original picker", () => {
-  for (const id of ["aerialForte", "attackingSurge", "fortress", "gkLowPunt", "longReachTackle", "lowScreamer", "rabona", "visionaryPass"]) {
+  assert.equal(knownSkills.length, 73);
+  for (const id of ["GKHighPunt", "GKLongThrow", "GKLowPunt", "GKPknuckleShot", "GKSaver", "aerialForte", "attackTrigger", "attackingSurge", "blitzCurler", "fortress", "gkLowPunt", "knuckleShot", "longReachTackle", "lowScreamer", "magneticFeet", "mazingRun", "noLookPass", "rabona", "scotchMove", "shadowHunt", "tapTrick", "trickster", "visionaryPass"]) {
     assert.ok(knownSkills.includes(id), id);
   }
 });
