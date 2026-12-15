@@ -37,7 +37,7 @@ The selectable catalogue contains 73 string IDs observed across 28 archived save
 
 ### Player ratings and raw parameters
 
-The named Attack / Passing / Defending / Physical labels are provisional, based on a Nico Paz screenshot and matching save-value sets. The actual parameter index is displayed beside each label. Do not treat every label-to-index mapping as independently verified. The advanced editor exposes all 147 raw slots by index; raw slots accept the observed 0–255 byte range, while the provisional rating controls use 0–99.
+The named Attack / Passing / Defending / Physical labels are provisional, based on a Nico Paz screenshot and matching save-value sets. The actual parameter index is displayed beside each label. Do not treat every label-to-index mapping as independently verified. The advanced editor exposes all 147 raw slots by index. Standard values are 0–255; unusual integer values outside that range are preserved and reported as warnings rather than blocking import. Non-integer or unsafe values remain validation errors. The provisional rating controls use 0–99.
 
 ### Manager and finance fields
 
