@@ -102,9 +102,9 @@ Each named input writes directly to its mapped `parameters[index]` using the exi
 
 ## 73football reference audit (2026-12-15)
 
-The supplied 73football reference files were inspected and the supported parts were applied: the reference editor's `editor-core.js` explicitly caps additional-skill selections at 10 unique IDs. Touchline now enforces this limit for individual and bulk additions, preflights all selected players before bulk mutation, and preserves existing unknown IDs rather than truncating them.
+The supplied 73football reference files were inspected. Its `editor-core.js` limits that app's separate 10-slot skill picker to 10 unique choices; this is not evidence that the `.imlsave` player `_skills` array itself has a 10-item cap. Archived user saves contain native `_skills` arrays longer than 10, so Touchline no longer truncates or rejects those arrays based on the reference UI limit. It preserves existing order, prevents duplicates, and includes additional observed string IDs in the selectable catalog.
 
-The reference `editor-util.js` resolves labels through a runtime `schema.skills` catalog, while `editor-pos.js` edits a separate `player.aptitudes` structure. These are not proof of the `.imlsave` skill encoding or of the meaning/order of `parameters[1..13]`. The reference APK's protected Python bytecode also did not expose a verified save skill mapping. Therefore `_skills` remains a tentative save edit path and numeric `additional_skill_id` remains read-only. See [the full reference audit](docs/73football-reference-audit.md).
+The reference `editor-util.js` resolves labels through a runtime `schema.skills` catalog, while `editor-pos.js` edits a separate `player.aptitudes` structure. The `editor.zip` `R2_SKILL` values are explicitly skill-card IDs from `idl_rogue_draw.SKILL_POOL`, not `.imlsave` string IDs, so they were not copied as a numeric mapping. The APK's protected Python bytecode did not expose a verified `additional_skill_id` mapping. The save editor therefore edits the existing `_skills` string array and keeps numeric `additional_skill_id` read-only. This is a best-supported save-field path from the archived save structure, but in-game effect still needs a controlled game test. See [the full reference audit](docs/73football-reference-audit.md).
 
 
 ## Player tools update (2026-12-15)
@@ -127,3 +127,11 @@ The reference `editor-util.js` resolves labels through a runtime `schema.skills`
 
 - Updated the visual system with a dark glass dashboard, teal/cyan accents, ambient background glow, sticky translucent navigation, animated page transitions, hover lift/glow states, polished form controls, and a pitch-inspired Tactical XI surface.
 - Added responsive layouts for small Android screens and `prefers-reduced-motion` support. The refresh is CSS-only and does not change save parsing or editing logic.
+
+
+## Player-to-formation recommendation map (2026-12-15)
+
+- Select a player and one of four formations (4-3-3, 4-2-3-1, 4-4-2, 3-5-2) to display all 11 role slots on a pitch diagram.
+- The three strongest non-goalkeeper roles glow; the next tier is shown separately. Scores are heuristic estimates based on the current attribute-weight model, not the game's official position rating.
+- GK uses Overall as a clearly labelled proxy because a verified goalkeeper-attribute model is not available. LM/RM/LWB/RWB are approximated with nearby supported models and labelled as such.
+- The existing position-ranking list remains available below the formation map. This tool is read-only and does not alter the save.
