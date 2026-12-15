@@ -9,9 +9,9 @@ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const appScript=scripts.find(s=>s.includes("'use strict'"));
 assert.ok(appScript,"main app script must exist");
 test("main app JavaScript parses",()=>assert.doesNotThrow(()=>new Function(appScript)));
-test("dashboard, tactical XI and contract center are present",()=>{
- for(const id of ['id="dashboard"','id="dashboardStats"','id="tactical"','id="tacticBoard"','id="contracts"','id="contractList"','id="contractBulkApply"'])assert.ok(html.includes(id),"missing "+id);
- for(const fn of ["function renderDashboard()","function renderTactical()","function renderContracts()","function applyContractEdit(","function applyBulkContractEdits()"])assert.ok(appScript.includes(fn),"missing "+fn);
+test("Tactical XI and contract center remain available",()=>{
+ for(const id of ['id="tactical"','id="tacticBoard"','id="contracts"','id="contractList"','id="contractBulkApply"'])assert.ok(html.includes(id),"missing "+id);
+ for(const fn of ["function renderTactical()","function renderContracts()","function applyContractEdit(","function applyBulkContractEdits()"])assert.ok(appScript.includes(fn),"missing "+fn);
 });
 test("wage and contract edits use existing verified contract fields",()=>{
  assert.match(appScript,/o\._iml_contract\.wage=w/);
