@@ -1,0 +1,57 @@
+/* Touchline Stadium UI — additive visual layer; no application logic changes. */
+:root{
+ --tl-lime:#b7ff4a;--tl-cyan:#55e7ff;--tl-violet:#9b8cff;
+ --tl-glass:rgba(9,20,34,.78);--tl-stroke:rgba(148,190,219,.18);
+ --tl-neon:0 0 18px rgba(183,255,74,.16),0 0 42px rgba(85,231,255,.07);
+}
+body{background-color:#050a12;background-image:radial-gradient(ellipse at 50% -18%,rgba(80,255,180,.18),transparent 42%),radial-gradient(ellipse at 100% 38%,rgba(48,143,255,.13),transparent 35%),linear-gradient(160deg,#050a12 0%,#091525 52%,#060d18 100%)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(160,220,255,.08) 4px);mask-image:linear-gradient(to bottom,black,transparent 72%)}
+header{background:linear-gradient(115deg,rgba(7,26,35,.97),rgba(9,19,36,.96) 52%,rgba(12,27,45,.97));border-bottom-color:rgba(183,255,74,.3);box-shadow:0 18px 55px rgba(0,0,0,.38),inset 0 -1px rgba(85,231,255,.12)}
+header .sub{letter-spacing:.09em;text-transform:uppercase;color:#a9c4d5}
+h1{filter:drop-shadow(0 0 16px rgba(103,240,181,.22))}
+.wrap{max-width:1180px}
+#app{position:relative}
+#saveSlots{border-color:rgba(85,231,255,.24)}
+#overview{background:linear-gradient(130deg,rgba(15,43,48,.94),rgba(12,26,43,.94) 55%,rgba(22,28,54,.94));border-color:rgba(183,255,74,.25)}
+#overview:after{content:"";position:absolute;right:-55px;top:-85px;width:230px;height:230px;border:1px solid rgba(183,255,74,.12);border-radius:50%;box-shadow:0 0 0 22px rgba(183,255,74,.025),0 0 0 48px rgba(85,231,255,.025);pointer-events:none}
+#overview .stat{background:linear-gradient(145deg,rgba(18,55,58,.96),rgba(8,24,39,.96))}
+.tabs{border:1px solid rgba(119,165,198,.14);border-radius:15px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.tab{font-weight:750;letter-spacing:.01em}
+.tab.active{background:linear-gradient(125deg,rgba(49,115,81,.95),rgba(24,76,87,.96));border-color:rgba(183,255,74,.6);box-shadow:inset 0 0 18px rgba(183,255,74,.08),0 0 20px rgba(103,240,181,.13)}
+.panel{border-color:var(--tl-stroke);box-shadow:0 16px 42px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.025)}
+.panel h2{display:flex;align-items:center;gap:10px}
+.panel h2:before{content:"";display:inline-block;width:4px;height:19px;border-radius:5px;background:linear-gradient(var(--tl-lime),var(--tl-cyan));box-shadow:0 0 12px rgba(183,255,74,.42)}
+.btn{min-height:42px;letter-spacing:.015em}
+.btn.primary{background:linear-gradient(115deg,#a9f542,#6ff0bd 58%,#6ce6ed);border-color:rgba(210,255,151,.85);box-shadow:0 7px 24px rgba(117,238,135,.2),inset 0 1px rgba(255,255,255,.5)}
+.btn:focus-visible,.tab:focus-visible{outline-color:var(--tl-lime);box-shadow:0 0 0 4px rgba(183,255,74,.13)}
+.field input,.field select,.field textarea{box-shadow:inset 0 1px 4px rgba(0,0,0,.22)}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:rgba(85,231,255,.4)!important}
+.item.sel{border-color:var(--tl-lime);box-shadow:inset 3px 0 var(--tl-lime),0 0 20px rgba(183,255,74,.09)}
+.stat{isolation:isolate}
+.stat b{font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(103,240,181,.14)}
+.pill{font-weight:750;letter-spacing:.025em}
+.status{border-radius:13px}
+.status.good{border-color:rgba(88,239,166,.58);background:linear-gradient(100deg,rgba(21,87,64,.25),rgba(12,29,43,.82))}
+.status.bad{background:linear-gradient(100deg,rgba(111,30,48,.22),rgba(12,25,40,.86))}
+.status.warn{background:linear-gradient(100deg,rgba(112,83,25,.2),rgba(12,25,40,.86))}
+.tactic-grid{border-color:rgba(183,255,74,.27);box-shadow:inset 0 0 55px rgba(0,0,0,.3),0 0 26px rgba(44,211,144,.06)}
+.tactic-slot.occupied{border-color:rgba(183,255,74,.62);box-shadow:0 0 16px rgba(183,255,74,.08)}
+.tactic-player.selected{border-color:var(--tl-lime);box-shadow:0 0 0 2px rgba(183,255,74,.13),0 0 20px rgba(183,255,74,.1)}
+.recommend-visual-panel{box-shadow:inset 0 0 40px rgba(40,190,128,.05)}
+#dashboardStats .stat:first-child{border-color:rgba(183,255,74,.34)}
+#dashboardStats .stat:nth-child(2){border-color:rgba(85,231,255,.26)}
+#dashboardStats .stat:nth-child(3){border-color:rgba(155,140,255,.28)}
+button,.btn,.tab,.item{-webkit-tap-highlight-color:transparent}
+button:active,.item:active{filter:brightness(1.12)}
+@media(hover:hover){.panel:hover{transform:translateY(-1px)}}
+@media(max-width:680px){
+ header{padding-top:calc(18px + env(safe-area-inset-top))}
+ .tabs{border-radius:12px}
+ .tab{flex:0 0 auto}
+ .btn{min-height:44px}
+ #overview:after{width:150px;height:150px;right:-50px;top:-55px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:after{display:none}
+ .panel,.btn,.tab,.item{transition:none!important}
+}
