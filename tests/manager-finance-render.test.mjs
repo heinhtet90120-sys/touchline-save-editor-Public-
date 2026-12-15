@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+
+test("Manager & Finance tab has a real tab page and both render targets", () => {
+  assert.match(html, /<button class="tab" data-tab="manager">Manager & Finance<\/button>/);
+  assert.equal((html.match(/<section id="manager" class="tabpage hide">/g) || []).length, 1);
+  assert.equal((html.match(/id="managerFields"/g) || []).length, 1);
+  assert.equal((html.match(/id="financeFields"/g) || []).length, 1);
+});
+
+test("Manager renderer writes into existing HTML targets", () => {
+  const start = html.indexOf("function renderManager()");
+  const end = html.indexOf("function wireNumberFields()", start);
+  assert.ok(start >= 0 && end > start, "renderManager must exist");
+  const source = html.slice(start, end);
+  assert.match(source, /\$\('managerFields'\)\.innerHTML=/);
+  assert.match(source, /\$\('financeFields'\)\.innerHTML=/);
+});
+
+test("Manager & Finance is rendered after import and when its tab is opened", () => {
+  assert.match(html, /renderPanel\('Manager & Finance',renderManager\)/);
+  assert.match(html, /if\(b\.dataset\.tab==='manager'&&root\)renderManager\(\)/);
+});
+
+test("Manager and Finance inputs remain inside their own panel containers", () => {
+  const manager = html.indexOf('<section id="manager"');
+  const bulk = html.indexOf('<section id="bulk"', manager);
+  assert.ok(manager >= 0 && bulk > manager);
+  const page = html.slice(manager, bulk);
+  assert.ok(page.indexOf('id="managerFields"') < page.indexOf('id="financeFields"'));
+  assert.ok(page.includes("Manager Attributes"));
+  assert.ok(page.includes("Club Finance"));
+});
