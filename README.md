@@ -113,3 +113,11 @@ The reference `editor-util.js` resolves labels through a runtime `schema.skills`
 - Browser-local favourites and recently viewed players, keyed by team label and player row ID/serial. These do not modify the save file and are device/browser-specific.
 - Player Tools filters support text search, minimum/maximum Overall and All/Favourites/Recent views.
 - Comparison, favourites and filters do not write to `.imlsave`. Training progression, booster, condition, stadium and numeric position/skill mapping remain withheld from save-writing controls until the relevant schema is verified.
+
+
+## Squad management tools (2026-12-15)
+
+- Squad Dashboard derives player count, average Overall, total/average/highest recorded wage, and contract coverage from the imported save. It is read-only.
+- Tactical XI Builder supports 4-3-3, 4-2-3-1, 4-4-2 and 3-5-2. Starting XI selections are stored as a browser-local draft keyed by team label; they do not modify the saved squad or formation. The XI list can be exported as plain text.
+- Wage & Contract Center edits only the existing player._iml_contract.wage and player._iml_contract.until fields. It supports per-player and selected-player batch edits with integer range checks (0–65535).
+- The editor uses the same existing wage/contract paths already exposed by Player Editor and Bulk Edit. Values retain the game's native units; the UI does not infer currency or date semantics. Export remains a separate action and the imported original is not overwritten.
