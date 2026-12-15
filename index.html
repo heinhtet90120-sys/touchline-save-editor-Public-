@@ -382,15 +382,15 @@ function renderMappedPositions(){if(!mapping)return;let html=playerRows.map((r,i
 
 /* Transfer Scout: local, explainable recommendations; never mutates save data. */
 const transferEngine=window.TouchlineTransferIntel;
-let transferCandidates=[],transferWindowIsOpen=false;
+let transferCandidates=[],transferWindowIsOpen=false,transferLoadedFor='';
 function transferTeamKey(){return 'touchline-transfer-scout-v2:'+String(root?.summary?.team_name||'unknown-team')}
-function transferLoadLocal(){try{const d=JSON.parse(localStorage.getItem(transferTeamKey())||'{}');transferCandidates=Array.isArray(d.candidates)?d.candidates:[];transferWindowIsOpen=d.windowOpen===true}catch{transferCandidates=[];transferWindowIsOpen=false}}
+function transferLoadLocal(){transferLoadedFor=transferTeamKey();try{const d=JSON.parse(localStorage.getItem(transferLoadedFor)||'{}');transferCandidates=Array.isArray(d.candidates)?d.candidates:[];transferWindowIsOpen=d.windowOpen===true}catch{transferCandidates=[];transferWindowIsOpen=false}}
 function transferSaveLocal(){try{localStorage.setItem(transferTeamKey(),JSON.stringify({candidates:transferCandidates,windowOpen:transferWindowIsOpen}));return true}catch(e){$('transferImportStatus').textContent='Browser storage မလုံလောက်ပါ: '+e.message;return false}}
 function transferBudget(){try{const n=Number(parseMeta('iml_finance_v1').budget);return Number.isFinite(n)&&n>0?n:0}catch{return 0}}
 function transferWageCap(){const a=playerMeta.map(o=>Number(o._iml_contract?.wage)).filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>a-b);return a.length?a[Math.floor(a.length/2)]:0}
 function transferScore(p,pos){return positionRecommendationScore(p,pos).score}
 function transferNeeds(){return transferEngine.POSITIONS.map(position=>{const scores=playerMeta.map(p=>transferScore(p,position)).filter(Number.isFinite).sort((a,b)=>b-a),top=scores.slice(0,3),average=top.length?top.reduce((s,x)=>s+x,0)/top.length:0,need=Math.max(0,Math.min(100,100-average+Math.max(0,3-scores.length)*12));return {position,depth:scores.length,average,need}}).sort((a,b)=>b.need-a.need)}
-function transferRender(){if(!$('transferNeeds'))return;const open=$('transferWindowOpen'),note=$('transferWindowNote');if(open)open.checked=transferWindowIsOpen;$('transferMarketCount').textContent=transferCandidates.length+' market players';
+function transferRender(){if(!$('transferNeeds'))return;if(transferLoadedFor!==transferTeamKey())transferLoadLocal();const open=$('transferWindowOpen'),note=$('transferWindowNote');if(open)open.checked=transferWindowIsOpen;$('transferMarketCount').textContent=transferCandidates.length+' market players';
  if(!root||!playerMeta.length){$('transferNeeds').innerHTML='<div class="studio-empty">Save Import လုပ်ပြီးမှ အသင်းရဲ့ လိုအပ်ချက်ကို စစ်နိုင်ပါမယ်။</div>';$('transferRecommendations').innerHTML='<div class="studio-empty">အရင်ဆုံး Save Import လုပ်ပါ။</div>';if(note)note.textContent='Window status ကို Save ထဲက အတည်ပြုမရသေးပါ။ Game ထဲမှာ ဖွင့်မှသာ ဒီနေရာမှာ ဖွင့်ပါ။';return}
  const budget=transferBudget(),needs=transferNeeds();$('transferNeeds').innerHTML='<div class="transfer-budget-strip"><span>Available transfer budget</span><b>'+(budget?('€'+budget.toLocaleString()+'M'):'Not recorded')+'</b></div><div class="transfer-need-grid">'+needs.map(n=>'<div class="transfer-need"><div><strong>'+n.position+'</strong><span>'+n.depth+' squad players</span></div><div class="transfer-meter"><i style="width:'+n.need+'%"></i></div><b>'+n.need.toFixed(0)+'/100 need</b></div>').join('')+'</div>';
  const filter=$('transferPositionFilter')?.value||'all',market=transferCandidates.filter(c=>filter==='all'||c.position===filter);$('transferMarketList').innerHTML=market.map((c,i)=>'<div class="transfer-market-item"><span><b>'+esc(c.name)+'</b><small>'+esc(c.position)+' · OVR '+esc(c.overall)+(c.club?' · '+esc(c.club):'')+'</small></span><span>Fee '+(c.fee===null?'—':'€'+esc(c.fee)+'M')+'</span></div>').join('')||'<div class="sub">ဒီ Position အတွက် Market Player မရှိသေးပါ။</div>';
@@ -525,7 +525,7 @@ function renderSquadInsights(){
 }
 
 const studioOriginalDashboard=renderDashboard;
-renderDashboard=function(){studioOriginalDashboard();renderCardStudio();renderSquadInsights()};
+renderDashboard=function(){studioOriginalDashboard();renderCardStudio();renderSquadInsights();transferRender()};
 $('studioSearch').oninput=()=>{studioVisible=36;renderCardStudio()};
 $('studioSort').onchange=()=>{studioVisible=36;renderCardStudio()};
 $('studioMore').onclick=()=>{studioVisible+=24;renderCardStudio()};
