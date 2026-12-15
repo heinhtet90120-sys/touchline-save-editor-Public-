@@ -36,9 +36,15 @@ test("rejects malformed JSON and incorrect parameter slot count",()=>{
  const r=validate(s,parse);assert.ok(r.errors.some(x=>x.includes("147 slots")));
  assert.ok(r.errors.some(x=>x.includes("Coach row 1 JSON")));
 });
-test("rejects parameter values outside the observed integer byte range",()=>{
- const s=makeSave(),p=player();p.parameters[40]=256;s.tables.gameplayers.rows[0][2]=JSON.stringify(p);
- assert.ok(validate(s,parse).errors.some(x=>x.includes("0–255")));
+test("preserves unusual integer parameter values without blocking import",()=>{
+ const s=makeSave(),p=player();p.parameters[40]=256;p.parameters[41]=-1;s.tables.gameplayers.rows[0][2]=JSON.stringify(p);
+ const before=s.tables.gameplayers.rows[0][2],r=validate(s,parse);
+ assert.deepEqual(r.errors,[]);assert.ok(r.warnings.some(x=>x.includes("byte range")));
+ assert.equal(s.tables.gameplayers.rows[0][2],before);
+});
+test("rejects non-integer parameter values without coercing them",()=>{
+ const s=makeSave(),p=player();p.parameters[40]=12.5;s.tables.gameplayers.rows[0][2]=JSON.stringify(p);
+ assert.ok(validate(s,parse).errors.some(x=>x.includes("safe integer")));
 });
 test("validates manager attributes, wallet and finance without rewriting metadata",()=>{
  const s=makeSave(),before=s.meta.iml_coach_v1;
