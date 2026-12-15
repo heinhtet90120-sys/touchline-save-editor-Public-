@@ -23,3 +23,10 @@ test("tactical draft is browser-local and separate from save squad",()=>{
  assert.match(appScript,/localStorage\.setItem\('touchline-xi-v1:/);
  assert.match(html,/မူရင်း Squad \/ Save ကို မပြောင်းပါ/);
 });
+
+test("Tactical XI has touch-first draggable player cards and position slots",()=>{ 
+ for(const id of ['id="tacticPlayerSearch"','id="tacticPlayerPool"','id="tacticBoard"'])assert.ok(html.includes(id),"missing "+id);
+ for(const token of ['data-tactic-player','data-tactic-slot','pointerdown','pointerup','tacticAssign','tacticMove','tacticRoleIcons'])assert.ok(html.includes(token),"missing "+token);
+ assert.match(html,/touch-action:none/);
+ assert.match(html,/touchline-xi-v1:/);
+});
