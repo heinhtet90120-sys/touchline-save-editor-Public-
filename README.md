@@ -7,7 +7,7 @@ Mobile-first, local-only Android PWA for editing the supported 73eFootball / 73M
 - **Player Editor:** Overall, CA/PA, wage, contract, years, market value (when mapped), shirt number, level, skill IDs, provisional named rating fields, and all 147 raw parameter slots.
 - **Bulk Edit:** select players and batch-edit Overall, CA, PA, wage, contract, and known skills. Includes role-based skill presets and optional removal of `superSub`.
 - **Wage & Contracts:** individual and selected-player batch editing using the save's existing `_iml_contract.wage` and `_iml_contract.until` fields.
-- **Manager & Finance:** manager attributes, wallet/salary metadata and finance budget metadata where present in the save.
+- **Manager & Finance:** manager attributes, wallet (supports both numeric and balance/salary object forms observed in supplied saves), salary total where present, and budget/start metadata.
 - **Natural Positions:** raises only existing available position slots (1) to Natural (2); locked slots (0) are never unlocked.
 - **Coaches:** inspect coach records, identify the assigned coach using ID + serial, and edit observed style values.
 - **Save Slots:** five browser-local IndexedDB slots plus an auto-save draft.
@@ -23,7 +23,7 @@ The Tactical XI Builder, Squad Dashboard, Formation/Lineup editor, Player Tools,
 - The imported original is never overwritten. Export produces a separate edited file.
 - 64-bit IDs and serials are parsed and serialized losslessly.
 - Unknown JSON fields, unknown tables and untouched rows are retained.
-- The validator checks the observed `73ml-save` v1 / schema 6 structure, table columns, player identities, JSON rows and the 147 parameter slots.
+- The validator checks the observed 73ml-save v1 / schema 6 structure, exact gameplayers / coaches / squads column names (coach_id on the coach table), unique ID+serial pairs, player fields, manager/finance metadata, JSON rows and all 147 parameter slots.
 - GZIP integrity is checked by the browser's decompressor. No separate application-level checksum field has been confirmed in the supplied save.
 - Structural validation does not prove the target game accepts the modified save. Always test an exported duplicate in the game and keep the original.
 
@@ -33,7 +33,7 @@ The inspected saves use GZIP-compressed UTF-8 JSON with root marker `format: "73
 
 ### Skills
 
-The selectable catalogue contains 73 string IDs observed across 28 archived saves (774 player records). The editor changes the existing `_skills` string array, preserves unknown IDs and order, and prevents duplicates. The separate 73football reference's 10-slot UI is not a limit on the native save array. Numeric `additional_skill_id` remains read-only because its mapping is not verified. Whether skill edits take effect in-game still requires a controlled save-and-load test.
+The selectable catalogue contains 73 string IDs observed across 28 archived saves (774 player records). The editor changes the existing `_skills` string array, preserves unknown IDs and order, and prevents duplicates. The separate 73football reference's 10-slot UI is not a limit on the native save array. Numeric additional_skill_id remains read-only because its mapping is not verified. Whether skill edits take effect in-game still requires a controlled save-and-load test. CA and PA are validated independently: supplied saves contain valid records where CA is greater than PA, so the editor does not impose a false CA ≤ PA rule.
 
 ### Player ratings and raw parameters
 
@@ -41,7 +41,7 @@ The named Attack / Passing / Defending / Physical labels are provisional, based 
 
 ### Manager and finance fields
 
-Manager / finance values are edited only in the existing metadata keys used by this editor (`iml_coach_v1` and `iml_finance_v1`). Their presence and meaning can vary by save version; the UI does not infer missing game-side fields.
+Manager / finance values are edited in the existing game metadata keys (iml_coach_v1 and iml_finance_v1). Supplied saves show two real wallet encodings: a numeric wallet balance, and an object containing balance_eur, salary_total_eur and a ledger. The editor preserves the encoding already present and does not convert one shape into the other. Salary total is shown only when that field exists.
 
 ## Android / offline
 
