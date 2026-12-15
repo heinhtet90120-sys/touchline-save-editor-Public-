@@ -31,9 +31,8 @@ test("Tactical XI has touch-first draggable player cards and position slots",()=
  assert.match(html,/touchline-xi-v1:/);
 });
 
-test("position recommender is present and read-only",()=>{
- for(const id of ['id="recommendPosition"','id="recommendSearch"','id="recommendList"'])assert.ok(html.includes(id),"missing "+id);
- for(const token of ['positionRecommendationWeights','positionRecommendationScore','renderPositionRecommendations','Natural Position slot အမည် mapping'])assert.ok(appScript.includes(token),"missing "+token);
+test("AI Transfer Hub and Position Recommender are removed",()=>{
+ for(const token of ['AI Transfer Hub','Position Recommender','id="transfer"','id="recommend"','id="recommendPosition"'])assert.ok(!html.includes(token),"unexpected removed feature token: "+token);
 });
 
 
