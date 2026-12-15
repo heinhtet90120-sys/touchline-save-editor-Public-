@@ -248,8 +248,8 @@ async function doImport(file){
   $('saveInfo').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · Schema '+root.schema+' · '+(root.summary?.team_name||'Unknown club')+' · '+(root.summary?.date||'');
   $('backupBtn').disabled=false;$('exportBtn').disabled=false;$('exportBtn2').disabled=false;$('validateBtn').disabled=false;$('saveSlotBtn').disabled=false;
   renderManager();renderPlayers();renderBulkPlayers();renderCoaches();renderNaturalPositions();renderContracts();$('naturalAll').disabled=false;
-  touchlineHistory.reset();historyPending=null;updateHistoryUI();
   const v=validateStructure();showValidation(v);scheduleDraftSave();
+  touchlineHistory.reset();historyPending=null;updateHistoryUI();
   setStatus('Import အောင်မြင်သည်။ Player '+playerRows.length+' / Coach '+coachRows.length+' / Squad '+root.tables.squads.rows.length+' ကို ဖတ်နိုင်သည်။','good');
  }catch(e){
   root=previous.root;originalBytes=previous.originalBytes;playerRows=previous.playerRows;coachRows=previous.coachRows;playerMeta=previous.playerMeta;coachMeta=previous.coachMeta;squadRow=previous.squadRow;selectedPlayer=previous.selectedPlayer;selectedCoach=previous.selectedCoach;dirty=previous.dirty;
