@@ -2,7 +2,7 @@ name: Touchline Editor Tests
 
 on:
   push:
-    branches: ["main", "engineering/**"]
+    branches: ["main", "engineering/**", "feature/**"]
   pull_request:
     branches: ["main"]
 
