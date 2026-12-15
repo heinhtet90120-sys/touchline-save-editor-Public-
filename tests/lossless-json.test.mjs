@@ -108,7 +108,7 @@ test("formation role aliases map to the supported rating models", () => {
 });
 
 test("all inline application scripts parse", () => {
-  const scripts = [...html.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+  const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
   assert.ok(scripts.length > 0);
   for (const source of scripts) assert.doesNotThrow(() => new Function(source));
 });
