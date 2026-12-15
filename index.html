@@ -434,12 +434,12 @@ function studioBindSettings(){
  $('tlEffects').onchange=()=>{studioStore.effects=$('tlEffects').checked;document.body.classList.toggle('tl-effects',studioStore.effects);try{localStorage.setItem('tl-arena-effects',studioStore.effects?'on':'off')}catch{}};
  $('tlReduce').onchange=()=>{studioStore.reduce=$('tlReduce').checked;document.documentElement.classList.toggle('tl-reduce',studioStore.reduce);try{localStorage.setItem('tl-arena-reduce',studioStore.reduce?'on':'off')}catch{}};
 }
-function studioNum(v){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(99,n)):0}
+function studioNum(v,max=99){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(max,n)):0}
 function studioRing(v){return Math.max(0,Math.min(99,studioNum(v)))}
 function studioCard(i){
- const o=playerMeta[i]||{},name=playerLabel(i),ovr=studioNum(o._overall),ca=studioNum(o._iml_ca?.ca),pa=studioNum(o._iml_ca?.pa),shirt=o.uniform_number??'—',id=playerRows[i]?.[0]??'—';
- const bar=(label,val)=>'<div class="studio-bar-row"><span>'+label+'</span><div class="studio-bar"><i style="--v:'+val+'%"></i></div><b>'+val+'</b></div>';
- return '<button type="button" class="studio-card" data-card-open="'+i+'" style="--ovr:'+studioRing(ovr)+'" aria-label="Open '+esc(name)+' player editor"><div class="studio-card-top"><div class="studio-ovr"><strong>'+esc(o._overall??'—')+'</strong><small>OVERALL</small></div><span class="pill">#'+esc(shirt)+'</span></div><div class="studio-avatar" aria-hidden="true"><span>⚽</span></div><div class="studio-name">'+esc(name)+'</div><div class="studio-meta">PLAYER ID · '+esc(id)+'</div><div class="studio-badges"><span class="studio-badge">CA '+esc(o._iml_ca?.ca??'—')+'</span><span class="studio-badge">POT '+esc(o._iml_ca?.pa??'—')+'</span></div><div class="studio-bars">'+bar('OVR',ovr)+bar('CA',ca)+bar('PA',pa)+'</div><div class="studio-card-foot"><span>TOUCHLINE PLAYER</span><span>OPEN PROFILE ↗</span></div></button>';
+ const o=playerMeta[i]||{},name=playerLabel(i),ovr=studioNum(o._overall),ca=studioNum(o._iml_ca?.ca,200),pa=studioNum(o._iml_ca?.pa,200),shirt=o.uniform_number??'—',id=playerRows[i]?.[0]??'—';
+ const bar=(label,val,max=99)=>'<div class="studio-bar-row"><span>'+label+'</span><div class="studio-bar"><i style="--v:'+Math.min(100,val/max*100)+'%"></i></div><b>'+val+'</b></div>';
+ return '<button type="button" class="studio-card" data-card-open="'+i+'" style="--ovr:'+studioRing(ovr)+'" aria-label="Open '+esc(name)+' player editor"><div class="studio-card-top"><div class="studio-ovr"><strong>'+esc(o._overall??'—')+'</strong><small>OVERALL</small></div><span class="pill">#'+esc(shirt)+'</span></div><div class="studio-avatar" aria-hidden="true"><span>⚽</span></div><div class="studio-name">'+esc(name)+'</div><div class="studio-meta">PLAYER ID · '+esc(id)+'</div><div class="studio-badges"><span class="studio-badge">CA '+esc(o._iml_ca?.ca??'—')+'</span><span class="studio-badge">POT '+esc(o._iml_ca?.pa??'—')+'</span></div><div class="studio-bars">'+bar('OVR',ovr,99)+bar('CA',ca,200)+bar('PA',pa,200)+'</div><div class="studio-card-foot"><span>TOUCHLINE PLAYER</span><span>OPEN PROFILE ↗</span></div></button>';
 }
 function studioOpenPlayer(i){
  if(!Number.isInteger(i)||i<0||i>=playerMeta.length)return;
