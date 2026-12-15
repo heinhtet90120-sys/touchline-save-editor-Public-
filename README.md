@@ -59,3 +59,34 @@ The player skill picker is grouped into Dribbling, Shooting, Passing, Defending,
 ## Grouped Rating Attributes Editor
 
 Added a Player Details rating editor based on the supplied 73ML Nico Paz screenshot/save comparison. It exposes Technical rating slots `14,15,17–28` and Physical rating slots `34–40` as index-labelled numeric controls (0–99). Slot `16` is omitted from this editor because the comparison showed a constant `40` sentinel-like value. Individual stat-name mapping is not claimed; the raw 147-slot editor remains available for advanced inspection. Changes write only to `parameters` and preserve `_careerplan_base_parameters`.
+
+
+## Named player rating editor (2026-12-15)
+
+The player screen now exposes named fields in four groups, using the Nico Paz in-game rating screenshot and the supplied schema-6 sample value sets as the reference. These mappings are applied to every player record, not only Nico Paz:
+
+| Group | Display name | Parameter index |
+|---|---|---:|
+| Attack | Attacking Awareness | 14 |
+| Attack | Ball Carrying | 17 |
+| Attack | Ball Control | 18 |
+| Attack | Close Control | 19 |
+| Attack | Shooting | 20 |
+| Attack | Heading | 23 |
+| Attack | Set Piece Taking | 24 |
+| Attack | Curve | 28 |
+| Passing | Low Pass | 21 |
+| Passing | Lofted Pass | 22 |
+| Defending | Defensive Awareness | 15 |
+| Defending | Ball Winning | 27 |
+| Defending | Aggression | 25 |
+| Defending | Defensive Engagement | 26 |
+| Physical | Pace | 34 |
+| Physical | Acceleration | 38 |
+| Physical | Physical Contact | 35 |
+| Physical | Body Control | 36 |
+| Physical | Kicking Power | 37 |
+| Physical | Jumping | 39 |
+| Physical | Stamina | 40 |
+
+Each named input writes directly to its mapped `parameters[index]` using the existing change handler, validation (integer 0–99), row serialization and dirty-state tracking. The advanced raw 147-slot editor remains available. The mapping is inferred from the screenshot's displayed values and the sample player's raw parameter value sets; a controlled one-stat before/after save pair or game acceptance test is still recommended before treating this as independently verified for every game build.
