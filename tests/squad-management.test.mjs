@@ -45,3 +45,11 @@ test("Additional Positions editor is removed while raw player field remains read
 test("Tactical XI drag state is cleared when Android cancels a pointer",()=>{
  assert.match(appScript,/addEventListener\('pointercancel',\(\)=>\{tacticPointerDrag=null/);
 });
+
+test("Squad Dashboard and Formation / Lineup are removed",()=>{
+ for(const token of ['data-tab="dashboard"','id="dashboard"','id="dashboardStats"','data-tab="lineup"','id="lineup"','id="formationEditor"','function renderDashboard()','function renderLineup()'])assert.ok(!html.includes(token),"unexpected removed UI token: "+token);
+});
+test("Player Tools keeps finder but removes comparison and favorites",()=>{
+ for(const token of ['Player Comparison','compareBtn','comparisonResult','data-compare','data-tool-fav','Favorites only','toggleFavorite','isFavorite','renderComparison','☆ Add Favorite','☆ Favorite'])assert.ok(!html.includes(token),"unexpected removed tool token: "+token);
+ for(const token of ['id="toolsSearch"','id="toolsMinOverall"','id="toolsMaxOverall"','id="toolsPlayerList"','data-tool-open'])assert.ok(html.includes(token),"missing retained finder token: "+token);
+});
