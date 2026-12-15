@@ -122,7 +122,7 @@ summary{padding:3px}
 @media(prefers-reduced-motion:reduce){.recommend-slot.high{animation:none}}
 </style></head>
 <body>
-<header><div class="wrap" style="padding:0 14px"><h1>⚽ Touchline Save Editor</h1><div class="sub">73ml-save · Schema 6 · Android Offline Editor · V4 Natural Positions</div><div class="actions"><label class="btn primary" for="fileInput">မူရင်း .imlsave Import</label><input id="fileInput" type="file" accept=".imlsave,.gz,application/gzip" hidden><button class="btn" id="backupBtn" disabled>Original Backup</button><button class="btn" id="exportBtn" disabled>Edited Save Export</button></div><div id="status" class="status">မူရင်း .imlsave ဖိုင်ကို Import လုပ်ပါ။ မူရင်းဖိုင်ကို အလိုအလျောက် မပြင်ပါ။</div></div></header>
+<header><div class="wrap" style="padding:0 14px"><h1>⚽ Touchline Save Editor</h1><div class="sub">73ml-save · Schema 6 · Android Offline Editor · V4 Natural Positions</div><div class="actions"><label class="btn primary" for="fileInput">မူရင်း .imlsave Import</label><input id="fileInput" type="file" accept=".imlsave,.gz,application/gzip" hidden><button class="btn" id="backupBtn" disabled>Original Backup</button><button class="btn" id="exportBtn" disabled>Edited Save Export</button><button class="btn" id="undoBtn" disabled aria-label="Undo last save edit">↶ Undo</button><button class="btn" id="redoBtn" disabled aria-label="Redo save edit">↷ Redo</button><span id="historyStatus" class="sub" aria-live="polite">History: 0/8 · Ctrl+Z / Ctrl+Y</span></div><div id="status" class="status">မူရင်း .imlsave ဖိုင်ကို Import လုပ်ပါ။ မူရင်းဖိုင်ကို အလိုအလျောက် မပြင်ပါ။</div></div></header>
 <main class="wrap" id="app" aria-live="polite">
 <section id="saveSlots" class="panel"><h2>Local Save Slots & Auto-save</h2><p class="sub">Browser ထဲမှာသာ သိမ်းမယ်။ Game Save ကို အလိုအလျောက် overwrite မလုပ်ပါ။ Slot ၅ ခုနှင့် Draft Auto-save ကို အသုံးပြုနိုင်သည်။</p><div class="actions"><button class="btn" id="saveSlotBtn" disabled>လက်ရှိ Save ကို Slot ထဲသိမ်းရန်</button><button class="btn" id="restoreDraftBtn" disabled>Auto-save Draft ပြန်ဖွင့်ရန်</button></div><div id="slotList" class="grid"><div class="sub">Slot အခြေအနေ ဖတ်နေသည်…</div></div><div id="slotStatus" class="status">ဒီ Browser / Device ထဲမှာသာ သိမ်းဆည်းထားမည်။ Browser Data ရှင်းလျှင် ပျောက်နိုင်သည်။</div></section><div id="overview" class="panel"><h2>စတင်ရန်</h2><p class="sub">ဒီ App က ဖိုင်ကို ဖုန်း Browser ထဲမှာပဲ ဖတ်/ပြင်/Export လုပ်ပါတယ်။ Internet မလိုပါ။ Chrome အသစ်တွင် GZIP API လိုအပ်ပါတယ်။</p><div class="statgrid"><div class="stat"><b id="sPlayers">—</b><span>Players</span></div><div class="stat"><b id="sCoaches">—</b><span>Coaches</span></div><div class="stat"><b id="sSquads">—</b><span>Squads</span></div></div><p id="saveInfo" class="mono">No save loaded</p></div>
 <nav class="tabs"><button class="tab active" data-tab="dashboard">Squad Dashboard</button><button class="tab" data-tab="tactical">Tactical XI</button><button class="tab" data-tab="contracts">Wage & Contracts</button><button class="tab" data-tab="manager">Manager & Finance</button><button class="tab" data-tab="players">Players</button><button class="tab" data-tab="recommend">Position Recommender</button><button class="tab" data-tab="bulk">Bulk Edit</button><button class="tab" data-tab="natural">Natural Positions</button><button class="tab" data-tab="coaches">Coaches</button><button class="tab" data-tab="lineup">Formation / Lineup</button><button class="tab" data-tab="positions">Additional Positions</button><button class="tab" data-tab="tools">Player Tools</button><button class="tab" data-tab="export">Validation</button></nav>
@@ -137,6 +137,7 @@ summary{padding:3px}
 <section id="positions" class="tabpage hide"><div class="panel"><h2>Additional Positions</h2><p>ဒီ Save ထဲက Player 26 ယောက်လုံးမှာ <code>additional_position</code> က Empty Array ဖြစ်နေပါတယ်။ Position ID ↔ နာမည် Mapping ကို Save ထဲမှာ မတွေ့ရသေးတဲ့အတွက် ID ကို မခန့်မှန်းပါ။</p><div class="status warn">Mapping JSON တစ်ခု ရှိမှ နာမည်ရွေးပြီး ID ကို မှန်ကန်စွာရေးနိုင်မယ်။ Mapping မရှိသေးလျှင် ဒီ Feature ကို Read-only ထားပါတယ်။</div><div class="field"><label>အတည်ပြုပြီးသား Position Mapping JSON ထည့်ရန် (optional)</label><textarea id="mappingInput" placeholder='{"positions":[{"name":"GK","id":123} ]}'></textarea></div><div class="actions"><button class="btn" id="loadMapping">Mapping စစ်ဆေးပြီး အသုံးပြုရန်</button></div><div id="mappingStatus" class="sub">Mapping မတင်ရသေးပါ။</div><div id="positionPlayerList"></div></div></section>
 <section id="export" class="tabpage hide"><div class="panel"><h2>Save Validation</h2><div id="validationResults" class="sub">Import ပြီးမှ စစ်ဆေးနိုင်ပါမယ်။</div><div class="actions"><button class="btn" id="validateBtn" disabled>ပြန်လည်စစ်ဆေးရန်</button><button class="btn" id="exportBtn2" disabled>Edited Save Export</button></div><p class="notice">Export မလုပ်မီ GZIP ပြန်ဖြည်ပြီး JSON / Table count / Player / Coach / Squad structure ကို ထပ်စစ်ပါမယ်။ Game ထဲ Compatibility ကို Browser က အတည်မပြုနိုင်ပါ။</p></div></section>
 <div class="footer">Touchline Save Editor · Local-only processing · Keep your original save backup</div></main>
+<script src="./history-core.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);let originalBytes=null,root=null,bulkSelected=new Set(),playerRows=[],coachRows=[],squadRow=null,playerMeta=[],coachMeta=[],selectedPlayer=0,selectedCoach=0,mapping=null,dirty=false;
@@ -361,5 +362,60 @@ $('tacticFormation').onchange=()=>{const old=tacticCurrentPicks();writeTacticDra
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hide',x.id!==b.dataset.tab));if(b.dataset.tab==='players')renderPlayers();if(b.dataset.tab==='recommend')renderPositionRecommendations();if(b.dataset.tab==='bulk')renderBulkPlayers();if(b.dataset.tab==='natural')renderNaturalPositions();if(b.dataset.tab==='coaches')renderCoaches();if(b.dataset.tab==='lineup')renderLineup();if(b.dataset.tab==='positions')renderPositions();if(b.dataset.tab==='tools')renderPlayerTools();if(b.dataset.tab==='dashboard')renderDashboard();if(b.dataset.tab==='tactical')renderTactical();if(b.dataset.tab==='contracts')renderContracts()});
 $('loadMapping').onclick=()=>{try{let x=parseLosslessJSON($('mappingInput').value);if(!Array.isArray(x.positions)||!x.positions.length||!x.positions.every(p=>typeof p.name==='string'&&Number.isInteger(p.id)))throw Error('positions array ထဲတွင် {name:string,id:integer} များလိုအပ်သည်။');let ids=x.positions.map(p=>p.id);if(new Set(ids).size!==ids.length)throw Error('Position ID ထပ်နေသည်။');mapping=x.positions;$('mappingStatus').textContent='Mapping ဖတ်နိုင်သည်။ '+mapping.length+' positions။ သို့သော် ID မှန်ကန်မှုကို ဒီ App က အတည်မပြုနိုင်ပါ။ မူရင်း Game data က အတည်ပြုပေးထားသော Mapping ဖြစ်မှသာ အသုံးပြုပါ။';renderMappedPositions();}catch(e){mapping=null;$('mappingStatus').textContent='Mapping JSON မမှန်ပါ: '+e.message}};
 function renderMappedPositions(){if(!mapping)return;let html=playerRows.map((r,i)=>`<details><summary>${esc(playerLabel(i))}</summary><div class="skillgrid">${mapping.map(p=>`<label class="skill"><input type="checkbox" data-pos="${i}|${p.id}" ${(playerMeta[i].additional_position||[]).includes(p.id)?'checked':''}>${esc(p.name)} <small>#${p.id}</small></label>`).join('')}</div></details>`).join('');$('positionPlayerList').innerHTML=html;document.querySelectorAll('[data-pos]').forEach(el=>el.onchange=()=>{let [i,id]=el.dataset.pos.split('|').map(Number),o=playerMeta[i];let a=new Set(o.additional_position||[]);el.checked?a.add(id):a.delete(id);o.additional_position=[...a];putRow(playerRows[i],o,2);dirty=true;setStatus('Additional Position ID '+id+' ကို Player ထဲသိမ်းထားသည်။ Mapping ကို Game ထဲက စမ်းသပ်ရန် လိုအပ်သည်။','warn')})}
+
+/* Transactional edit history: one lossless snapshot per synchronous user action. */
+const touchlineHistory=window.TouchlineHistory.createHistory({limit:8});
+let historyPending=null,historyRestoring=false,historyCommitQueued=false;
+function updateHistoryUI(){
+ const u=$('undoBtn'),r=$('redoBtn'),s=$('historyStatus');
+ if(u)u.disabled=!root||!touchlineHistory.canUndo;
+ if(r)r.disabled=!root||!touchlineHistory.canRedo;
+ if(s)s.textContent='History: '+touchlineHistory.undoCount+'/8 · '+touchlineHistory.redoCount+' redo';
+}
+function beginHistoryMutation(){if(!root||historyRestoring||historyPending!==null)return;historyPending=stringifyLosslessJSON(root)}
+function commitHistoryMutation(){
+ historyCommitQueued=false;if(historyPending===null)return;
+ const before=historyPending;historyPending=null;
+ if(!root||historyRestoring){updateHistoryUI();return}
+ if(touchlineHistory.commit(before,stringifyLosslessJSON(root))){
+  updateHistoryUI();if(typeof scheduleDraftSave==='function')scheduleDraftSave();
+ }
+}
+function queueHistoryCommit(){
+ if(historyCommitQueued)return;historyCommitQueued=true;
+ if(typeof queueMicrotask==='function')queueMicrotask(commitHistoryMutation);else Promise.resolve().then(commitHistoryMutation);
+}
+const originalPutRow=putRow;
+putRow=function(...args){beginHistoryMutation();const out=originalPutRow(...args);queueHistoryCommit();return out};
+const originalSaveMeta=saveMeta;
+saveMeta=function(...args){beginHistoryMutation();const out=originalSaveMeta(...args);queueHistoryCommit();return out};
+const originalParseRows=parseRows;
+parseRows=function(...args){const out=originalParseRows(...args);if(!historyRestoring){touchlineHistory.reset();historyPending=null;updateHistoryUI()}return out};
+function renderAfterHistoryRestore(){
+ renderManager();renderPlayers();renderPlayerTools();renderBulkPlayers();renderCoaches();
+ renderLineup();renderPositions();renderNaturalPositions();renderDashboard();renderTactical();renderContracts();
+ showValidation(validateStructure());
+ $('sPlayers').textContent=playerRows.length;$('sCoaches').textContent=coachRows.length;$('sSquads').textContent=root.tables.squads.rows.length;
+ $('exportBtn').disabled=false;$('exportBtn2').disabled=false;$('validateBtn').disabled=false;$('naturalAll').disabled=false;
+}
+function applyHistorySnapshot(snapshot,label){
+ if(!root||!snapshot)return;
+ historyRestoring=true;
+ try{root=parseLosslessJSON(snapshot);parseRows();dirty=true;renderAfterHistoryRestore();scheduleDraftSave();setStatus(label+' ပြီးပါပြီ။ Validation ပြန်စစ်ပြီး Export လုပ်နိုင်ပါတယ်။','good')}
+ catch(e){setStatus('History ပြန်ဖွင့်မရပါ: '+e.message,'bad')}
+ finally{historyRestoring=false;updateHistoryUI()}
+}
+function undoSaveEdit(){if(!root||!touchlineHistory.canUndo)return;applyHistorySnapshot(touchlineHistory.undo(stringifyLosslessJSON(root)),'Undo')}
+function redoSaveEdit(){if(!root||!touchlineHistory.canRedo)return;applyHistorySnapshot(touchlineHistory.redo(stringifyLosslessJSON(root)),'Redo')}
+$('undoBtn').onclick=undoSaveEdit;$('redoBtn').onclick=redoSaveEdit;
+document.addEventListener('keydown',e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ if(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+ const k=e.key.toLowerCase();
+ if(k==='z'){e.preventDefault();e.shiftKey?redoSaveEdit():undoSaveEdit()}
+ else if(k==='y'){e.preventDefault();redoSaveEdit()}
+});
+updateHistoryUI();
+
 })();
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body></html>
