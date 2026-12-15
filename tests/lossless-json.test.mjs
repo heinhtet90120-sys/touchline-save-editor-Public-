@@ -86,26 +86,8 @@ test("skill helper removes skills without truncating preserved unknown IDs", () 
 });
 
 
-const formationStart = html.indexOf("const recommendationFormations=");
-const formationEnd = html.indexOf(";\nconst recommendationRolePositions=", formationStart) + 1;
-assert.notEqual(formationStart, -1, "formation recommendation layouts must exist");
-assert.ok(formationEnd > formationStart, "formation layout declaration must be complete");
-const formations = new Function(html.slice(formationStart, formationEnd) + "; return recommendationFormations;")();
-const roleStart = html.indexOf("const recommendationRolePositions=");
-const roleEnd = html.indexOf(";\nfunction renderPlayerPositionMap", roleStart) + 1;
-assert.notEqual(roleStart, -1, "formation role map must exist");
-const roleMap = new Function(html.slice(roleStart, roleEnd) + "; return recommendationRolePositions;")();
-
-test("each supported formation has exactly 11 recommendation slots", () => {
-  assert.deepEqual(Object.keys(formations).sort(), ["3-5-2", "4-2-3-1", "4-3-3", "4-4-2"]);
-  for (const slots of Object.values(formations)) assert.equal(slots.length, 11);
-});
-test("formation role aliases map to the supported rating models", () => {
-  assert.equal(roleMap.LCB, "CB");
-  assert.equal(roleMap["DM-L"], "DM");
-  assert.equal(roleMap["CF-R"], "CF");
-  assert.equal(roleMap.LWB, "LB");
-  assert.equal(roleMap.RWB, "RB");
+test("Position Recommender and formation recommendation code are absent",()=>{
+ for(const token of ["recommendationFormations","recommendationRolePositions","positionRecommendationWeights","positionRecommendationScore","renderPositionRecommendations","renderPlayerPositionMap"])assert.ok(!html.includes(token),"stale position recommendation token: "+token);
 });
 
 test("all inline application scripts parse", () => {
