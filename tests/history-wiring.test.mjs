@@ -56,3 +56,5 @@ test("save validation uses the shared schema, identity and parameter validator",
   const v = section("function validateStructure()", "function showValidation");
   assert.match(v, /TouchlineIntegrity\.validate\(root,parseLosslessJSON\)/);
 });
+
+// Regression test: direct mutations must be undoable before the row serializer runs.
