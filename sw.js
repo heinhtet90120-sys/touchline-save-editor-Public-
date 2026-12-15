@@ -1,4 +1,4 @@
-const CACHE_NAME = 'touchline-save-editor-v31';
+const CACHE_NAME = 'touchline-save-editor-v32';
 const CACHE_PREFIX = 'touchline-save-editor-';
 const SHELL = ['./', './index.html', './history-core.js', './save-integrity.js', './stadium-ui.css', './player-card-studio.css', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', event => {
