@@ -145,3 +145,13 @@ The reference `editor-util.js` resolves labels through a runtime `schema.skills`
 - A new edit after Undo clears the redo branch. Importing a different save or loading a local slot starts a fresh history session.
 - Undo/Redo restores the full schema-6 save root, reparses player/coach rows, refreshes editor views, and schedules the local draft auto-save. The imported original remains untouched.
 - History is session-local and bounded for Android memory use; the five manual save slots remain the durable backups.
+
+## Integrity validation and Android memory budget (2026-12-15)
+
+- Import preflight checks the supported root markers (`73ml-save`, v1, schema 6), the table column order used by the editor, signed 64-bit player IDs/serials, JSON object rows, and 147 integer parameter slots (0–255). Malformed required structures are rejected before row editing begins. Suspicious skill arrays and unexpected squad counts are reported as warnings.
+- Unknown tables and player fields are not rewritten by the validator. They remain in the save root and are preserved by the lossless export path.
+- Undo/Redo is bounded by both 8 actions and an estimated 32 MiB of UTF-16 snapshot payload, whichever limit is reached first. This is a conservative payload estimate, not an exact browser heap measurement. Older history is evicted first; an oversized snapshot clears history instead of allowing unbounded memory growth.
+- The Skill picker contains 73 string IDs observed across archived saves. The separate 73football app's 10-slot picker is not applied as a limit to the `.imlsave` `_skills` array. Numeric `additional_skill_id` remains read-only because its mapping is not verified.
+- Rating labels for parameter slots 14–28 and 34–40 are provisional. Screenshot/value-set comparison supports the ranges, but duplicate values prevent every displayed label from being uniquely tied to an index. The bracketed numeric slot is the actual write target. A controlled one-stat in-game before/after save pair is required to verify individual labels.
+- Tactical XI clears drag state on `pointercancel`, preventing an interrupted Android gesture from leaving stale drag state.
+- Automated checks validate the observed schema shape; they do not replace loading an edited duplicate in the target game. Game-level acceptance is not claimed.

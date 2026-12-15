@@ -35,3 +35,8 @@ test("position recommender is present and read-only",()=>{
  for(const id of ['id="recommendPosition"','id="recommendSearch"','id="recommendList"'])assert.ok(html.includes(id),"missing "+id);
  for(const token of ['positionRecommendationWeights','positionRecommendationScore','renderPositionRecommendations','Natural Position slot အမည် mapping'])assert.ok(appScript.includes(token),"missing "+token);
 });
+
+
+test("Tactical XI drag state is cleared when Android cancels a pointer",()=>{
+ assert.match(appScript,/addEventListener\('pointercancel',\(\)=>\{tacticPointerDrag=null/);
+});

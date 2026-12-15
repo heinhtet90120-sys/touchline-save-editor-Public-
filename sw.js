@@ -1,6 +1,6 @@
-const CACHE_NAME = 'touchline-save-editor-v21';
+const CACHE_NAME = 'touchline-save-editor-v22';
 const CACHE_PREFIX = 'touchline-save-editor-';
-const SHELL = ['./', './index.html', './history-core.js', './manifest.webmanifest', './icon.svg'];
+const SHELL = ['./', './index.html', './history-core.js', './save-integrity.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)));
   self.skipWaiting();
