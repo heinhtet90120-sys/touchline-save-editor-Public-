@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = await readFile(resolve(here, "../index.html"), "utf8");
-const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map((m) => m[1]);
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 const appScript = scripts.find((s) => s.includes("'use strict'"));
 assert.ok(appScript, "main app script must exist");
 
@@ -27,8 +27,8 @@ test("Player Tools UI exposes comparison, favorites and filters", () => {
 });
 
 test("comparison and favorites are local/read-only tools", () => {
-  assert.match(appScript, /localStorage\\.getItem\\(playerToolKey\\(\\)\\)/);
-  assert.match(appScript, /localStorage\\.setItem\\(playerToolKey\\(\\),JSON\\.stringify\\(data\\)\\)/);
-  assert.match(appScript, /function renderComparison\\(\\)/);
-  assert.match(html, /Favorites \\/ Recent ကို Browser ထဲတွင်သာ သိမ်းသည်/);
+  assert.match(appScript, /localStorage\.getItem\(playerToolKey\(\)\)/);
+  assert.match(appScript, /localStorage\.setItem\(playerToolKey\(\),JSON\.stringify\(data\)\)/);
+  assert.match(appScript, /function renderComparison\(\)/);
+  assert.match(html, /Favorites \/ Recent ကို Browser ထဲတွင်သာ သိမ်းသည်/);
 });
