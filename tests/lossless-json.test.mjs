@@ -53,3 +53,32 @@ test("preserves decimals and exponent-form numbers", () => {
   assert.equal(value.b, 1000);
   assert.equal(value.c, -0.0001);
 });
+
+
+const skillStart = html.indexOf("const knownSkills=");
+const skillEnd = html.indexOf("const esc=", skillStart);
+assert.notEqual(skillStart, -1, "known skill catalog must exist");
+assert.notEqual(skillEnd, -1, "skill helper block must end before esc");
+const skillHelpers = html.slice(skillStart, skillEnd);
+const { knownSkills, mergeSkillIds } = new Function(
+  skillHelpers + "; return { knownSkills, mergeSkillIds };"
+)();
+
+test("skill helper adds unique known IDs and enforces the 10-skill cap", () => {
+  const current = ["doubleTouch", "oneTouchPass"];
+  assert.deepEqual(
+    mergeSkillIds(current, ["doubleTouch", "throughPassing"], "add"),
+    ["doubleTouch", "oneTouchPass", "throughPassing"]
+  );
+  assert.throws(
+    () => mergeSkillIds(knownSkills.slice(0, 10), ["superSub"], "add"),
+    /10/
+  );
+});
+
+test("skill helper removes skills without truncating preserved unknown IDs", () => {
+  assert.deepEqual(
+    mergeSkillIds(["legacySkill", "doubleTouch"], ["doubleTouch"], "remove"),
+    ["legacySkill"]
+  );
+});
