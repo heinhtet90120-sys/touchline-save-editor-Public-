@@ -24,16 +24,31 @@
 const $=id=>document.getElementById(id);let originalBytes=null,root=null,bulkSelected=new Set(),playerRows=[],coachRows=[],squadRow=null,playerMeta=[],coachMeta=[],selectedPlayer=0,selectedCoach=0,mapping=null,dirty=false;
 const knownSkills=['acrobaticClear','acrobaticFinishing','aerialSuperiority','blocker','bulletHeader','captaincy','chipShotControl','crossOverTurn','cutBehindTurn','dippingShot','doubleTouch','earlyCross','edgedCrossing','fightingSpirit','firstTimeShot','flipFlap','gamesmanship','gkDirectDefending','gkHighPunt','gkLongThrow','gkPenaltySaver','headingSkill','hellTrick','incisiveRun','interception','longBallExpert','longRangeDrive','longRangeShooting','longThrow','lowLoftedPass','manMarking','marseilleTurn','momentumDribbling','oneTouchPass','outsideCurler','penaltySpecialist','phenomenalFinishing','phenomenalPassing','pinpointCrossing','risingShots','scissorsFeint','slidingTackle','sombrero','stepOnSkillControl','superSub','throughPassing','trackBack','weightedPass','willPower'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function containsText(value,needle,seen=new WeakSet()){
+  if(typeof value==='string')return value.includes(needle);
+  if(!value||typeof value!=='object')return false;
+  if(seen.has(value))return false;
+  seen.add(value);
+  for(const key of Object.keys(value)){
+    if(key.includes(needle)||containsText(value[key],needle,seen))return true;
+  }
+  return false;
+}
+function losslessMarker(sourceOrValue,isText=false){
+  let marker='__TL_BIGINT__';
+  while(isText?sourceOrValue.includes(marker):containsText(sourceOrValue,marker))marker+='_';
+  return marker;
+}
 function parseLosslessJSON(source){
-  const marker='__TL_BIGINT__', close='__';
+  const marker=losslessMarker(source,true),close='__';
   let out='',inString=false,escaped=false;
   for(let i=0;i<source.length;){
     const ch=source[i];
-    if(inString){out+=ch;if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"')inString=false;i++;continue;}
+    if(inString){out+=ch;if(escaped)escaped=false;else if(ch==='\\\\')escaped=true;else if(ch==='"')inString=false;i++;continue;}
     if(ch==='"'){inString=true;out+=ch;i++;continue;}
     if(ch==='-'||(ch>='0'&&ch<='9')){
-      const m=source.slice(i).match(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/);
-      if(m){const token=m[0];if(!/[.eE]/.test(token)){try{const n=BigInt(token);if(n>BigInt(Number.MAX_SAFE_INTEGER)||n<BigInt(Number.MIN_SAFE_INTEGER)){out+=stringifyLosslessJSON(marker+token+close);i+=token.length;continue;}}catch(e){}}
+      const m=source.slice(i).match(/^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?/);
+      if(m){const token=m[0];if(!/[.eE]/.test(token)){try{const n=BigInt(token);if(n>BigInt(Number.MAX_SAFE_INTEGER)||n<BigInt(Number.MIN_SAFE_INTEGER)){out+=JSON.stringify(marker+token+close);i+=token.length;continue;}}catch(e){}}
         out+=token;i+=token.length;continue;}
     }
     out+=ch;i++;
@@ -42,7 +57,7 @@ function parseLosslessJSON(source){
   const revive=v=>{
     if(typeof v==='string'&&v.startsWith(marker)&&v.endsWith(close)){
       const digits=v.slice(marker.length,-close.length);
-      if(/^-?\d+$/.test(digits))return BigInt(digits);
+      if(/^-?\\d+$/.test(digits))return BigInt(digits);
     }
     if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=revive(v[i]);}
     else if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=revive(v[k]);}
@@ -51,8 +66,9 @@ function parseLosslessJSON(source){
   return revive(value);
 }
 function stringifyLosslessJSON(value){
-  return JSON.stringify(value,(key,v)=>typeof v==='bigint'?'__TL_BIGINT__'+v.toString()+'__':v)
-    .replace(/"__TL_BIGINT__(-?\d+)__"/g,'$1');
+  const marker=losslessMarker(value),close='__';
+  const encoded=JSON.stringify(value,(key,v)=>typeof v==='bigint'?marker+v.toString()+close:v);
+  return encoded.replace(new RegExp('"'+marker+'(-?\\\\d+)'+close+'"','g'),'$1');
 }
 
 function setStatus(msg,type=''){ $('status').className='status '+type;$('status').textContent=msg; }
@@ -76,9 +92,9 @@ function renderPlayerEditor(){if(!playerMeta.length)return;let i=selectedPlayer,
 function wireNumberFieldsPlayer(i){let o=playerMeta[i],r=playerRows[i];let np=$('naturalThisPlayer');if(np)np.onclick=()=>{try{let n=applyNaturalPositions(i);dirty=dirty||n>0;renderNaturalPositions();renderPlayerEditor();setStatus(n?`${playerLabel(i)} အတွက် ${n} ခုကို Natural (2) ပြောင်းပြီးပါပြီ။`:'ပြောင်းရန်လိုသော position မရှိပါ။','good')}catch(e){setStatus(e.message,'bad')}};document.querySelectorAll('#playerEditor [data-path^="p."]').forEach(el=>el.onchange=()=>{let v=Number(el.value),p=el.dataset.path.split('.')[1];if(!Number.isFinite(v))return; if(p==='overall')o._overall=v;else if(p==='ca'||p==='pa'){o._iml_ca=o._iml_ca||{};o._iml_ca[p]=v}else if(p==='wage'||p==='until'){o._iml_contract=o._iml_contract||{};o._iml_contract[p]=v}else if(p==='years')o._iml_years=v;else if(p==='shirt')o.uniform_number=v;else if(p==='level'||p==='levelLimit'){if(!Number.isInteger(v)||v<0||v>255){setStatus('Player Level / Level Limit သည် 0–255 integer ဖြစ်ရမည်။','bad');return;}o.level_info=o.level_info||{};if(p==='level'&&o.level_info.level_limit!=null&&v>o.level_info.level_limit){setStatus('Player Level သည် Level Limit ထက် မကျော်ရပါ။','bad');return;}if(p==='levelLimit'&&o.level_info.level!=null&&v<o.level_info.level){setStatus('Level Limit သည် လက်ရှိ Player Level ထက် မနိမ့်ရပါ။','bad');return;}o.level_info[p==='level'?'level':'level_limit']=v;}else if(p==='value'){if(!updateWorldValue(r,v)){setStatus('ဒီ Player ရဲ့ Market Value mapping ကို မတွေ့ပါ။','bad');return;}}dirty=true;putRow(r,o,2);setStatus('Player ပြင်ဆင်ချက် သိမ်းထားသည်။ Export မလုပ်မီ Validation ပြန်စစ်မည်။','good');});document.querySelectorAll('#playerEditor [data-skill]').forEach(el=>el.onchange=()=>{let a=new Set(o._skills||[]);el.checked?a.add(el.dataset.skill):a.delete(el.dataset.skill);o._skills=[...a].sort();putRow(r,o,2);dirty=true;setStatus('Player Skills ပြင်ဆင်ပြီးပါပြီ။','good')});document.querySelectorAll('#playerEditor [data-param],#playerEditor [data-rating-param]').forEach(el=>el.onchange=()=>{let j=+(el.dataset.param??el.dataset.ratingParam),v=Number(el.value);if(Number.isInteger(v)&&v>=0&&v<=99&&j>=0&&j<o.parameters.length){o.parameters[j]=v;putRow(r,o,2);dirty=true;setStatus('Rating Parameter ['+j+'] ပြင်ဆင်ပြီးပါပြီ။','good')}else{setStatus('Rating တန်ဖိုးသည် 0–99 integer ဖြစ်ရမည်။','bad')}})}
 function naturalSlots(o){let a=Array.isArray(o.parameters)?o.parameters:[];return a.slice(1,14)}
 function naturalCounts(o){let a=naturalSlots(o);return {eligible:a.filter(v=>v===1).length,natural:a.filter(v=>v===2).length,locked:a.filter(v=>v===0).length,valid:a.length===13&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=2)}}
-function applyNaturalPositions(i){let o=playerMeta[i],r=playerRows[i],p=o.parameters;if(!Array.isArray(p)||p.length<14)throw Error('Player '+(i+1)+' parameters 13 position slots မပြည့်စုံပါ။');let changed=[];for(let slot=1;slot<=13;slot++){if(p[slot]===1){p[slot]=2;changed.push(slot);}}if(Array.isArray(o._careerplan_base_parameters)&&o._careerplan_base_parameters.length>=14){for(let slot=1;slot<=13;slot++){if(o._careerplan_base_parameters[slot]===1)o._careerplan_base_parameters[slot]=2;}}putRow(r,o,2);return changed.length;}
+function applyNaturalPositions(i){let o=playerMeta[i],r=playerRows[i],p=o.parameters;if(!Array.isArray(p)||p.length<14)throw Error('Player '+(i+1)+' parameters 13 position slots မပြည့်စုံပါ။');let slots=p.slice(1,14);if(slots.length!==13||slots.some(v=>!Number.isInteger(v)||v<0||v>2))throw Error('Player '+(i+1)+' position slot data မမှန်ပါ။');let changed=[];for(let slot=1;slot<=13;slot++){if(p[slot]===1){p[slot]=2;changed.push(slot);}}putRow(r,o,2);return changed.length;}
 function renderNaturalPositions(){if(!root)return;let totalEligible=0,totalNatural=0,totalLocked=0;let cards=playerMeta.map((o,i)=>{let c=naturalCounts(o);totalEligible+=c.eligible;totalNatural+=c.natural;totalLocked+=c.locked;return `<div class="item"><div style="min-width:0;flex:1"><strong>${esc(playerLabel(i))}</strong><small>Natural ${c.natural} · သက်ဆိုင်ရာ/အသုံးပြုနိုင် ${c.eligible} · Locked ${c.locked} · ${c.valid?'13 slots OK':'Slot data စစ်ရန်လို'}</small><div class="sub" style="margin-top:5px">${naturalSlots(o).map((v,j)=>`<span class="pill">${j+1}: ${v===0?'Locked':v===1?'Available':v===2?'Natural':'?'+v}</span>`).join(' ')}</div></div><button class="btn smallbtn" data-natural-one="${i}" ${c.valid&&c.eligible?'':'disabled'}>Natural လုပ်ရန်</button></div>`}).join('');$('naturalSummary').textContent=`Players ${playerMeta.length} · သက်ဆိုင်ရာ position slot ${totalEligible} ခု · Natural ဖြစ်ပြီး ${totalNatural} ခု · Locked ${totalLocked} ခု။ Slot 1–13 ကို အမည်မခန့်မှန်းဘဲ ပြထားသည်။`;$('naturalPlayerList').innerHTML=cards;$('naturalAll').disabled=!playerMeta.length||!playerMeta.every(o=>naturalCounts(o).valid)||!playerMeta.some(o=>naturalCounts(o).eligible>0);document.querySelectorAll('[data-natural-one]').forEach(b=>b.onclick=()=>{let i=+b.dataset.naturalOne;try{let n=applyNaturalPositions(i);dirty=dirty||n>0;renderNaturalPositions();renderPlayerEditor();setStatus(n?`${playerLabel(i)} အတွက် ${n} ခုကို Natural (2) ပြောင်းပြီးပါပြီ။ Locked position များ မပြောင်းပါ။`:'ပြောင်းရန်လိုသော position မရှိပါ။','good')}catch(e){setStatus(e.message,'bad')}})}
-function applyNaturalToAll(){if(!root)return;let changed=0;try{for(let i=0;i<playerMeta.length;i++)changed+=applyNaturalPositions(i);dirty=dirty||changed>0;renderNaturalPositions();renderPlayers();setStatus(`သက်ဆိုင်ရာ Natural Position ${changed} ခုကို Player ${playerMeta.length} ယောက်အတွက် ပြောင်းပြီးပါပြီ။ Locked (0) များကို မပြောင်းထားပါ။`,'good')}catch(e){setStatus('Natural Position ပြင်ဆင်မှု ရပ်ဆိုင်းသည်: '+e.message,'bad')}}
+function applyNaturalToAll(){if(!root)return;let changed=0;try{for(let i=0;i<playerMeta.length;i++){if(!naturalCounts(playerMeta[i]).valid)throw Error(playerLabel(i)+' ၏ position slot data မမှန်ပါ။ ပြင်ဆင်မှု မစတင်ပါ။');}for(let i=0;i<playerMeta.length;i++)changed+=applyNaturalPositions(i);dirty=dirty||changed>0;renderNaturalPositions();renderPlayers();setStatus(`သက်ဆိုင်ရာ Natural Position ${changed} ခုကို Player ${playerMeta.length} ယောက်အတွက် ပြောင်းပြီးပါပြီ။ Locked (0) များကို မပြောင်းထားပါ။`,'good')}catch(e){setStatus('Natural Position ပြင်ဆင်မှု ရပ်ဆိုင်းသည်: '+e.message,'bad')}}
 function activeCoachRef(){let sq=parseLosslessJSON(squadRow[1]);let c=sq?.squad_data?.coach?.[0]?.coach_id;return c||null}
 function renderCoaches(){if(!root)return;$('coachCount').textContent=coachRows.length+' coaches';let ref=activeCoachRef();let ix=coachMeta.findIndex(c=>ref&&c.coach_id?.id===ref.id&&c.coach_id?.serial===ref.serial);$('activeCoach').textContent=ix>=0?'Active Coach ကို ID + Serial နှစ်ခုလုံးနဲ့ Match လုပ်တွေ့ရှိသည်။ Coach Row #'+(ix+1)+' · ID '+ref.id+' · Serial '+ref.serial:'Active Coach ကို Match မတွေ့ပါ။';$('coachList').innerHTML=coachMeta.map((o,i)=>`<button class="item ${i===selectedCoach?'sel':''}" data-coach="${i}"><span><strong>Coach #${i+1}</strong><small>ID ${esc(o.coach_id?.id)} · Age ${esc(o.age)}</small></span><span class="pill">${ix===i?'ACTIVE':'Coach'}</span></button>`).join('');document.querySelectorAll('[data-coach]').forEach(b=>b.onclick=()=>{selectedCoach=+b.dataset.coach;renderCoaches();renderCoachEditor()});renderCoachEditor();}
 function renderCoachEditor(){if(!coachMeta.length)return;let o=coachMeta[selectedCoach],r=coachRows[selectedCoach];let fields=['possession','short_counter','long_ball','long_counter','side_attack','overload'];$('coachEditor').innerHTML=`<h2>Coach #${selectedCoach+1} ${selectedCoach===coachMeta.findIndex(c=>{let x=activeCoachRef();return x&&c.coach_id?.id===x.id&&c.coach_id?.serial===x.serial})?'<span class="pill">ACTIVE</span>':''}</h2><div class="sub">ID ${esc(o.coach_id?.id)} · Serial ${esc(o.coach_id?.serial)} · Age ${esc(o.age)} · Compatibility ${esc(o.compability)}</div><div class="grid" style="margin-top:12px">${fields.map(k=>numField(k.replace('_',' ').toUpperCase(),'coach.'+k,o[k],1,'0–100')).join('')}${numField('Age','coach.age',o.age,1,'years')}</div><div class="field" style="margin-top:10px"><label>Ability IDs (မူရင်း numeric array)</label><input id="coachAbility" value="${esc(stringifyLosslessJSON(o.ability_id||[]))}"></div>`;document.querySelectorAll('#coachEditor [data-path]').forEach(el=>el.onchange=()=>{let k=el.dataset.path.split('.')[1],v=Number(el.value);if(Number.isFinite(v)){o[k]=v;r[2]=stringifyLosslessJSON(o);dirty=true;setStatus('Coach ပြင်ဆင်ချက် သိမ်းထားသည်။','good')}});$('coachAbility').onchange=()=>{try{let a=parseLosslessJSON($('coachAbility').value);if(!Array.isArray(a)||!a.every(Number.isInteger))throw 0;o.ability_id=a;r[2]=stringifyLosslessJSON(o);dirty=true;setStatus('Coach Ability IDs သိမ်းထားသည်။','good')}catch(e){setStatus('Ability IDs သည် Integer Array JSON ဖြစ်ရမည်။','bad')}};}
