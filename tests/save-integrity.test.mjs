@@ -8,7 +8,7 @@ const makeSave=(wallet=9000000)=>({format:"73ml-save",v:1,schema:6,meta:{
  iml_finance_v1:JSON.stringify({budget:2000,start:147.8})
 },tables:{
  gameplayers:{cols:["id","serial","json","source","acquired_at"],rows:[[9007199254740993n,7n,JSON.stringify(player()),"owned",0]]},
- coaches:{cols:["coach_id","serial","json"],rows:[[10,2032804921000000001n,JSON.stringify({coach_id:{id:10,serial:2032804921000000001n},age:45,possession:70,ability_id:[1,2,3,4]})]]},
+ coaches:{cols:["coach_id","serial","json"],rows:[[10,2032804921000000001n,JSON.stringify({coach_id:{id:10,serial:1},age:45,possession:70,ability_id:[1,2,3,4]})]]},
  squads:{cols:["squad_id","json"],rows:[[1,JSON.stringify({squad_data:{}})]]},
  careerplan:{cols:["id","serial","category","points","at"],rows:[]}
 }});
