@@ -29,13 +29,13 @@ These notes record what was directly supported by the user-supplied files and wh
 - Added a shared `mergeSkillIds` helper to the app.
 - Individual and bulk changes prevent duplicate string IDs and preserve the existing array order.
 - The reference app's ten-choice UI cap is no longer applied to the serialized `_skills` array: archived saves contain players with more than 10 entries (up to 29 in the inspected archive set).
-- Added observed IDs from the user's archived saves to the selectable catalog: `accelerationBurst`, `aerialForte`, `attackingSurge`, `fortress`, `gkLowPunt`, `longReachTackle`, `lowScreamer`, `rabona`, and `visionaryPass`.
+- Scanned 28 archived `.imlsave` files covering 774 player records. The combined observed `_skills` catalog contains 73 distinct string IDs, including legacy/case-sensitive goalkeeper IDs and additional styles such as `attackTrigger`, `blitzCurler`, `magneticFeet`, `noLookPass`, `scotchMove`, `shadowHunt`, `tapTrick`, and `trickster`. All 73 observed IDs are now selectable.
 - Existing unknown IDs are preserved and can still be removed; they are not silently truncated.
 - Added regression tests for native arrays over 10 entries, order preservation, duplicate handling, observed IDs, and preservation of unknown IDs.
 
 ## Important limitation
 
-The current app edits the save's existing `_skills` string-ID array. The archived 2026-12-12 Atlético save contains 49 distinct `_skills` strings across 26 players, while the archived Spurs save set contains additional legacy/custom strings and arrays longer than 10. In the inspected Atlético sample, every player's `additional_skill_id` array was empty. A previous generated Spurs edited copy changed `_skills` for 28 players while leaving `additional_skill_id` unchanged; that comparison confirms only what the editor wrote, not that the game accepted the change. The numeric `additional_skill_id` mapping remains unverified and read-only. A controlled before/after save created by changing one skill in-game is still the definitive test of game-side effect.
+The current app edits the save's existing `_skills` string-ID array. The archived 2026-12-12 Atlético save contains 49 distinct `_skills` strings across 26 players. Across all 28 archived saves, 774 player records yielded 73 distinct `_skills` strings; some arrays contain up to 29 entries. Every `additional_skill_id` array was empty across those 774 records. A previous generated Spurs edited copy changed `_skills` for 28 players while leaving `additional_skill_id` unchanged; that comparison confirms only what the editor wrote, not that the game accepted the change. The numeric `additional_skill_id` mapping remains unverified and read-only. A controlled before/after save created by changing one skill in-game is still the definitive test of game-side effect.
 
 
 ## Formation recommendation UI
