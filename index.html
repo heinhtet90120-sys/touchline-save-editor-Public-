@@ -451,7 +451,6 @@ function renderCardStudio(){
  if(!root||!playerMeta.length){$('studioCount').textContent='Waiting for save';$('studioSpotlight').innerHTML='';$('studioCards').innerHTML='<div class="studio-empty">Import a save to build your player collection.</div>';return}
  const q=($('studioSearch').value||'').trim().toLowerCase(),sort=$('studioSort').value||'ovr';
  let list=playerMeta.map((o,i)=>({i,o,name:playerLabel(i)})).filter(x=>(x.name+' '+playerRows[x.i][0]+' '+(x.o.uniform_number??'')).toLowerCase().includes(q));
- list.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):Number(b.o[sort==='ca'?'_iml_ca' : sort==='pa'?'_iml_ca':'_overall']?.[sort==='ca'?'ca':sort==='pa'?'pa':undefined]??(sort==='ovr'?b.o._overall:0))-Number(a.o[sort==='ca'?'_iml_ca':sort==='pa'?'_iml_ca':'_overall']?.[sort==='ca'?'ca':sort==='pa'?'pa':undefined]??(sort==='ovr'?a.o._overall:0)));
  // Stable explicit numeric sort avoids assumptions about absent ability fields.
  if(sort!=='name')list.sort((a,b)=>{const val=x=>sort==='ovr'?Number(x.o._overall??-1):Number(x.o._iml_ca?.[sort]??-1);return val(b)-val(a)||a.name.localeCompare(b.name)});
  const best=[...playerMeta.keys()].sort((a,b)=>Number(playerMeta[b]._overall??-1)-Number(playerMeta[a]._overall??-1))[0];
