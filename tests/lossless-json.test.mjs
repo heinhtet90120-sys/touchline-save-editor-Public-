@@ -113,3 +113,13 @@ test("all inline application scripts parse", () => {
   assert.ok(scripts.length > 0);
   for (const source of scripts) assert.doesNotThrow(() => new Function(source));
 });
+
+
+test("skill documentation separates the 73football 10-slot UI from native save arrays",()=>{
+ assert.match(html,/native _skills array ကို 10 ခုမကန့်သတ်ပါ/);
+ assert.doesNotMatch(html,/Additional Skills ကို unique ID 10 ခုအထိသာ ရွေးနိုင်သည်/);
+});
+
+test("screenshot-derived rating labels remain explicitly provisional",()=>{
+ assert.match(html,/provisional labels များသာ ဖြစ်သည်/);
+});
