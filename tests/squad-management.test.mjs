@@ -38,3 +38,9 @@ test("Squad Dashboard and Formation / Lineup are removed",()=>{
 test("Tactical XI Builder and Player Tools are fully removed",()=>{
  for(const token of ["data-tab=\"tactical\"","id=\"tactical\"","id=\"tacticBoard\"","data-tab=\"tools\"","id=\"tools\"","function renderTactical()","function renderPlayerTools()","tacticPointerDrag","tacticShapes","playerToolKey"])assert.ok(!html.includes(token),"unexpected removed feature token: "+token);
 });
+
+test("Bulk CA and PA are independent fields, matching supplied schema-6 saves",()=>{
+ const a=appScript.slice(appScript.indexOf("function applyBulkFields()"),appScript.indexOf("const SLOT_DB="));
+ assert.doesNotMatch(a,/nextCA>nextPA|CA သည် PA ထက် မကျော်/);
+ assert.match(a,/c\.CA!==undefined/);assert.match(a,/c\.PA!==undefined/);
+});
