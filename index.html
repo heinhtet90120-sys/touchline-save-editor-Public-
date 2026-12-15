@@ -262,9 +262,9 @@ function positionRecommendationScore(o,position){
  const overall=Number(o?._overall);
  if(position==='GK')return {score:Number.isFinite(overall)?overall:null,used:0,total:1,proxy:true};
  const weights=positionRecommendationWeights[position]||positionRecommendationWeights.CM,p=Array.isArray(o?.parameters)?o.parameters:[];
- let total=0,weight=0,used=0;
- for(const [index,w] of weights){const v=Number(p[index]);if(Number.isFinite(v)&&v>=0&&v<=99){total+=v*w;weight+=w;used++;}}
- return {score:weight?total/weight:null,used,total:weights.length,proxy:false};
+ let weightedSum=0,weight=0,used=0;
+ for(const [index,w] of weights){const v=Number(p[index]);if(Number.isFinite(v)&&v>=0&&v<=99){weightedSum+=v*w;weight+=w;used++;}}
+ return {score:weight?weightedSum/weight:null,used,available:weights.length,proxy:false};
 }
 function renderPositionRecommendations(){
  if(!root)return;
@@ -276,7 +276,7 @@ function renderPositionRecommendations(){
  ?'GK သီးသန့် Attribute index mapping ကို ဒီ Save အတွက် မအတည်ပြုရသေးပါ။ လက်ရှိ GK စာရင်းကို Overall အခြေခံ Proxy အဖြစ်သာ စီထားသည်။'
  :'Rating Parameters ထဲက အတည်ပြုထားသော Attribute index များကို Position အလိုက် အလေးချိန်ပေးထားသည်။ Natural Position slot အမည် mapping မရှိသေးသဖြင့် Natural/Locked status ကို အမှတ်မပေးပါ။';
  $('recommendSummary').textContent=rows.length+' ယောက်ကို စစ်ပြီး · '+position+' အတွက် အကောင်းဆုံး ၁၀ ယောက်ကို ပြထားသည်။ Score သည် ခန့်မှန်းသင့်တော်မှု (0–99) ဖြစ်ပြီး Game ထဲက official position rating မဟုတ်ပါ။';
- $('recommendList').innerHTML=rows.slice(0,10).map((x,n)=>'<div class="item"><div style="min-width:0;flex:1"><strong>#'+(n+1)+' · '+esc(x.name)+'</strong><small>Shirt '+esc(x.o.uniform_number??'—')+' · Overall '+esc(x.o._overall??'—')+(x.proxy?' · OVR proxy':' · Attributes '+x.used+'/'+x.total)+'</small></div><span class="pill">'+x.score.toFixed(1)+'</span></div>').join('')||'<div class="sub">ဒီ Position အတွက် တွက်ချက်နိုင်တဲ့ Player မရှိပါ။</div>';
+ $('recommendList').innerHTML=rows.slice(0,10).map((x,n)=>'<div class="item"><div style="min-width:0;flex:1"><strong>#'+(n+1)+' · '+esc(x.name)+'</strong><small>Shirt '+esc(x.o.uniform_number??'—')+' · Overall '+esc(x.o._overall??'—')+(x.proxy?' · OVR proxy':' · Attributes '+x.used+'/'+x.available)+'</small></div><span class="pill">'+x.score.toFixed(1)+'</span></div>').join('')||'<div class="sub">ဒီ Position အတွက် တွက်ချက်နိုင်တဲ့ Player မရှိပါ။</div>';
 }
 function renderTactical(){if(!root)return;const d=readTacticDraft(),formation=tacticShapes[d.formation]?d.formation:'4-3-3';$('tacticFormation').value=formation;const picks=Array.isArray(d.players)?d.players:[];const roles=tacticShapes[formation];$('tacticBoard').innerHTML=roles.map((role,slot)=>{const player=picks[slot],valid=Number.isInteger(player)&&player>=0&&player<playerMeta.length;return '<div class="tactic-slot'+(valid?' occupied':' empty')+'" data-tactic-slot="'+slot+'" data-player-index="'+(valid?player:'')+'"><div class="tactic-slot-head"><span>'+esc(String(slot+1)+'. '+role)+'</span><span class="tactic-role-icon">'+(tacticRoleIcons[role]||'⚽')+'</span></div>'+(valid?tacticPlayerCard(player,tacticSelectedPlayer===player)+'<button type="button" class="tactic-remove" data-tactic-remove="'+slot+'" aria-label="Remove player">×</button>':'<div class="tactic-drop-hint">＋ Drop / tap player here</div>')+'</div>'}).join('');const q=($('tacticPlayerSearch')?.value||'').trim().toLowerCase(),used=new Set(picks.filter(x=>Number.isInteger(x)));$('tacticPlayerPool').innerHTML=playerMeta.map((o,i)=>({o,i})).filter(x=>!used.has(x.i)&&(playerLabel(x.i)+' '+playerRows[x.i][0]+' '+(x.o.uniform_number??'')).toLowerCase().includes(q)).map(x=>tacticPlayerCard(x.i,tacticSelectedPlayer===x.i)).join('')||'<div class="sub tactic-empty">ဒီရှာဖွေမှုနဲ့ ကိုက်ညီတဲ့ အလွတ် Player မရှိပါ။</div>';updateTacticCount();$('tacticCount').textContent=picks.filter(x=>Number.isInteger(x)&&x>=0&&x<playerMeta.length).length+' / 11 selected'}
 function updateTacticCount(){const n=[...document.querySelectorAll('[data-tactic-slot]')].filter(x=>x.dataset.playerIndex!=='').length;$('tacticCount').textContent=n+' / 11 selected'}
