@@ -201,64 +201,6 @@ function naturalCounts(o){let a=naturalSlots(o);return {eligible:a.filter(v=>v==
 function applyNaturalPositions(i){let o=playerMeta[i],r=playerRows[i],p=o.parameters;if(!Array.isArray(p)||p.length<14)throw Error('Player '+(i+1)+' parameters 13 position slots မပြည့်စုံပါ။');let slots=p.slice(1,14);if(slots.length!==13||slots.some(v=>!Number.isInteger(v)||v<0||v>2))throw Error('Player '+(i+1)+' position slot data မမှန်ပါ။');beginHistoryMutation();let changed=[];for(let slot=1;slot<=13;slot++){if(p[slot]===1){p[slot]=2;changed.push(slot);}}putRow(r,o,2);return changed.length;}
 function renderNaturalPositions(){if(!root)return;let totalEligible=0,totalNatural=0,totalLocked=0;let cards=playerMeta.map((o,i)=>{let c=naturalCounts(o);totalEligible+=c.eligible;totalNatural+=c.natural;totalLocked+=c.locked;return `<div class="item"><div style="min-width:0;flex:1"><strong>${esc(playerLabel(i))}</strong><small>Natural ${c.natural} · သက်ဆိုင်ရာ/အသုံးပြုနိုင် ${c.eligible} · Locked ${c.locked} · ${c.valid?'13 slots OK':'Slot data စစ်ရန်လို'}</small><div class="sub" style="margin-top:5px">${naturalSlots(o).map((v,j)=>`<span class="pill">${j+1}: ${v===0?'Locked':v===1?'Available':v===2?'Natural':'?'+v}</span>`).join(' ')}</div></div><button class="btn smallbtn" data-natural-one="${i}" ${c.valid&&c.eligible?'':'disabled'}>Natural လုပ်ရန်</button></div>`}).join('');$('naturalSummary').textContent=`Players ${playerMeta.length} · သက်ဆိုင်ရာ position slot ${totalEligible} ခု · Natural ဖြစ်ပြီး ${totalNatural} ခု · Locked ${totalLocked} ခု။ Slot 1–13 ကို အမည်မခန့်မှန်းဘဲ ပြထားသည်။`;$('naturalPlayerList').innerHTML=cards;$('naturalAll').disabled=!playerMeta.length||!playerMeta.every(o=>naturalCounts(o).valid)||!playerMeta.some(o=>naturalCounts(o).eligible>0);document.querySelectorAll('[data-natural-one]').forEach(b=>b.onclick=()=>{let i=+b.dataset.naturalOne;try{let n=applyNaturalPositions(i);dirty=dirty||n>0;renderNaturalPositions();renderPlayerEditor();setStatus(n?`${playerLabel(i)} အတွက် ${n} ခုကို Natural (2) ပြောင်းပြီးပါပြီ။ Locked position များ မပြောင်းပါ။`:'ပြောင်းရန်လိုသော position မရှိပါ။','good')}catch(e){setStatus(e.message,'bad')}})}
 function applyNaturalToAll(){if(!root)return;let changed=0;try{for(let i=0;i<playerMeta.length;i++){if(!naturalCounts(playerMeta[i]).valid)throw Error(playerLabel(i)+' ၏ position slot data မမှန်ပါ။ ပြင်ဆင်မှု မစတင်ပါ။');}for(let i=0;i<playerMeta.length;i++)changed+=applyNaturalPositions(i);dirty=dirty||changed>0;renderNaturalPositions();renderPlayers();setStatus(`သက်ဆိုင်ရာ Natural Position ${changed} ခုကို Player ${playerMeta.length} ယောက်အတွက် ပြောင်းပြီးပါပြီ။ Locked (0) များကို မပြောင်းထားပါ။`,'good')}catch(e){setStatus('Natural Position ပြင်ဆင်မှု ရပ်ဆိုင်းသည်: '+e.message,'bad')}}
-const positionRecommendationWeights={
- ST:[[14,1.4],[20,1.4],[17,1.1],[18,1],[19,.8],[34,.8],[38,.7],[37,.7],[23,.5],[35,.4],[39,.3]],
- CF:[[14,1.3],[20,1.2],[18,1.2],[21,1],[22,1],[17,.9],[19,.8],[23,.7],[34,.5],[37,.5]],
- LW:[[34,1.3],[38,1.2],[17,1.2],[18,1.1],[19,1],[20,.9],[28,.9],[21,.6],[22,.6],[14,.7],[40,.5]],
- RW:[[34,1.3],[38,1.2],[17,1.2],[18,1.1],[19,1],[20,.9],[28,.9],[21,.6],[22,.6],[14,.7],[40,.5]],
- AM:[[14,1.2],[18,1.3],[19,1.2],[21,1.2],[22,1.1],[17,1],[20,.8],[28,.8],[24,.4],[40,.5]],
- CM:[[21,1.3],[22,1.2],[18,1.1],[17,1],[40,1],[26,.9],[15,.8],[27,.8],[14,.7],[25,.5],[34,.5]],
- DM:[[15,1.4],[27,1.3],[26,1.2],[25,.9],[40,1.1],[21,.9],[22,.8],[35,.8],[39,.6],[34,.4]],
- CB:[[15,1.5],[27,1.3],[35,1.3],[39,1.1],[23,.9],[34,.7],[40,.8],[25,.7],[26,.8]],
- LB:[[34,1.2],[38,1.1],[15,1],[27,.9],[40,1],[21,.9],[22,.8],[17,.7],[35,.6]],
- RB:[[34,1.2],[38,1.1],[15,1],[27,.9],[40,1],[21,.9],[22,.8],[17,.7],[35,.6]]
-};
-function positionRecommendationScore(o,position){
- const overall=Number(o?._overall);
- if(position==='GK')return {score:Number.isFinite(overall)?overall:null,used:0,total:1,proxy:true};
- const weights=positionRecommendationWeights[position]||positionRecommendationWeights.CM,p=Array.isArray(o?.parameters)?o.parameters:[];
- let weightedSum=0,weight=0,used=0;
- for(const [index,w] of weights){const v=Number(p[index]);if(Number.isFinite(v)&&v>=0&&v<=99){weightedSum+=v*w;weight+=w;used++;}}
- return {score:weight?weightedSum/weight:null,used,available:weights.length,proxy:false};
-}
-function renderPositionRecommendations(){
- if(!root)return;
- const position=$('recommendPosition').value,q=($('recommendSearch').value||'').trim().toLowerCase();
- const rows=playerMeta.map((o,i)=>({i,o,name:playerLabel(i),...positionRecommendationScore(o,position)}))
- .filter(x=>(x.name+' '+playerRows[x.i][0]+' '+(x.o.uniform_number??'')).toLowerCase().includes(q)&&x.score!==null)
- .sort((a,b)=>b.score-a.score||Number(b.o._overall||0)-Number(a.o._overall||0));
- $('recommendNotice').textContent=position==='GK'
- ?'GK သီးသန့် Attribute index mapping ကို ဒီ Save အတွက် မအတည်ပြုရသေးပါ။ လက်ရှိ GK စာရင်းကို Overall အခြေခံ Proxy အဖြစ်သာ စီထားသည်။'
- :'Screenshot/save နှိုင်းယှဉ်ချက်မှရသော provisional parameter slots ကို Position အလိုက် heuristic အလေးချိန်ပေးထားသည်။ ဒီ Score သည် Game ၏ official rating မဟုတ်ပါ။ Natural Position slot အမည် mapping မရှိသေးသဖြင့် Natural/Locked status ကို အမှတ်မပေးပါ။';
- $('recommendSummary').textContent=rows.length+' ယောက်ကို စစ်ပြီး · '+position+' အတွက် အကောင်းဆုံး ၁၀ ယောက်ကို ပြထားသည်။ Score သည် ခန့်မှန်းသင့်တော်မှု (0–99) ဖြစ်ပြီး Game ထဲက official position rating မဟုတ်ပါ။';
- $('recommendList').innerHTML=rows.slice(0,10).map((x,n)=>'<div class="item"><div style="min-width:0;flex:1"><strong>#'+(n+1)+' · '+esc(x.name)+'</strong><small>Shirt '+esc(x.o.uniform_number??'—')+' · Overall '+esc(x.o._overall??'—')+(x.proxy?' · OVR proxy':' · Attributes '+x.used+'/'+x.available)+'</small></div><span class="pill">'+x.score.toFixed(1)+'</span></div>').join('')||'<div class="sub">ဒီ Position အတွက် တွက်ချက်နိုင်တဲ့ Player မရှိပါ။</div>';
- renderPlayerPositionMap();
-}
-const recommendationFormations={
- "4-3-3":[["GK",50,91],["LB",14,72],["LCB",38,72],["RCB",62,72],["RB",86,72],["DM",50,56],["LCM",34,43],["RCM",66,43],["LW",16,20],["CF",50,13],["RW",84,20]],
- "4-2-3-1":[["GK",50,91],["LB",14,72],["LCB",38,72],["RCB",62,72],["RB",86,72],["DM-L",39,58],["DM-R",61,58],["AM",50,39],["LW",16,20],["CF",50,13],["RW",84,20]],
- "4-4-2":[["GK",50,91],["LB",14,72],["LCB",38,72],["RCB",62,72],["RB",86,72],["LM",14,47],["LCM",38,47],["RCM",62,47],["RM",86,47],["CF-L",40,20],["CF-R",60,20]],
- "3-5-2":[["GK",50,91],["LCB",25,72],["CB",50,72],["RCB",75,72],["LWB",10,47],["LCM",30,47],["CM",50,47],["RCM",70,47],["RWB",90,47],["CF-L",40,20],["CF-R",60,20]]
-};
-const recommendationRolePositions={GK:"GK",LB:"LB",LCB:"CB",RCB:"CB",RB:"RB",CB:"CB",DM:"DM","DM-L":"DM","DM-R":"DM",LCM:"CM",RCM:"CM",CM:"CM",LM:"LW",RM:"RW",LW:"LW",RW:"RW",AM:"AM",CF:"CF","CF-L":"CF","CF-R":"CF",LWB:"LB",RWB:"RB"};
-function renderPlayerPositionMap(){
- if(!root)return;
- const select=$("recommendPlayer"),formation=$("recommendFormation"),board=$("recommendPitchBoard");
- if(!select||!formation||!board)return;
- const previous=select.value;
- select.innerHTML=playerMeta.map((o,i)=>'<option value="'+i+'">'+esc(playerLabel(i))+' · #'+esc(o.uniform_number??'—')+'</option>').join('');
- const keep=previous!==''&&Number.isInteger(Number(previous))&&Number(previous)>=0&&Number(previous)<playerMeta.length;
- select.value=keep?previous:(playerMeta.length?'0':'');
- if(!playerMeta.length){board.textContent='Player မရှိပါ။';return;}
- const i=Number(select.value),o=playerMeta[i],shape=recommendationFormations[formation.value]||recommendationFormations["4-3-3"];
- const slots=shape.map(([role,x,y])=>{const pos=recommendationRolePositions[role]||"CM";return {role,x,y,...positionRecommendationScore(o,pos),pos};}).filter(x=>x.score!==null);
- const ranked=slots.filter(x=>!x.proxy).slice().sort((a,b)=>b.score-a.score);
- const high=new Set(ranked.slice(0,3).map(x=>x.role)),mid=new Set(ranked.slice(3,6).map(x=>x.role));
- board.innerHTML=slots.map(x=>{const cls=x.proxy?'proxy':high.has(x.role)?'high':mid.has(x.role)?'mid':'low';return '<div class="recommend-slot '+cls+'" style="left:'+x.x+'%;top:'+x.y+'%"><strong>'+esc(x.role)+'</strong><small>'+x.score.toFixed(1)+(x.proxy?' · OVR':'')+'</small></div>';}).join('')||'<div class="sub">ဒီ Player ရဲ့ Attribute data မလုံလောက်ပါ။</div>';
- const best=ranked.slice(0,3).map(x=>x.role+' '+x.score.toFixed(1)).join(' · ')||'တွက်ချက်ရန် Data မလုံလောက်ပါ';
- $("recommendPitchSummary").textContent=playerLabel(i)+' · '+formation.value+' · အကောင်းဆုံး ၃ နေရာ: '+best;
- $("recommendPositionDetails").innerHTML=slots.slice().sort((a,b)=>b.score-a.score).map(x=>'<div class="item"><strong>'+esc(x.role)+' · '+x.score.toFixed(1)+'</strong><small>'+esc(x.pos)+(x.proxy?' · Overall Proxy':' · Attribute model')+'</small></div>').join('');
-}
 function renderContracts(){if(!root)return;const q=($('contractSearch').value||'').trim().toLowerCase();const rows=playerMeta.map((o,i)=>({i,o,n:playerLabel(i)})).filter(x=>(x.n+' '+playerRows[x.i][0]+' '+(x.o.uniform_number??'')).toLowerCase().includes(q));$('contractList').innerHTML=rows.map(x=>'<div class="item"><label class="skill"><input type="checkbox" data-contract-select="'+x.i+'"><span><strong>'+esc(x.n)+'</strong><small>OVR '+esc(x.o._overall??'—')+' · ID '+esc(playerRows[x.i][0])+'</small></span></label><div class="grid" style="flex:1;min-width:130px;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><label>Wage</label><input type="number" min="0" max="65535" step="1" data-contract-wage="'+x.i+'" value="'+esc(x.o._iml_contract?.wage??'')+'"></div><div class="field"><label>Until</label><input type="number" min="0" max="65535" step="1" data-contract-until="'+x.i+'" value="'+esc(x.o._iml_contract?.until??'')+'"></div></div><button class="btn smallbtn" data-contract-save="'+x.i+'">Save</button></div>').join('')||'<div class="sub">Player မတွေ့ပါ။</div>';$('contractSelectedCount').textContent=document.querySelectorAll('[data-contract-select]:checked').length+' selected';document.querySelectorAll('[data-contract-save]').forEach(b=>b.onclick=()=>{try{applyContractEdit(Number(b.dataset.contractSave),$('contractList').querySelector('[data-contract-wage="'+b.dataset.contractSave+'"]').value,$('contractList').querySelector('[data-contract-until="'+b.dataset.contractSave+'"]').value);setStatus('Wage / Contract ပြင်ဆင်ပြီးပါပြီ။ Export လုပ်မှ Save အသစ်ထွက်ပါမယ်။','good')}catch(e){setStatus(e.message,'bad')}});document.querySelectorAll('[data-contract-select]').forEach(el=>el.onchange=()=>$('contractSelectedCount').textContent=document.querySelectorAll('[data-contract-select]:checked').length+' selected');}
 function applyContractEdit(i,wage,until){const parse=(v,label)=>{if(v===''||v===null)return null;const n=Number(v);if(!Number.isInteger(n)||n<0||n>65535)throw Error(label+' သည် 0–65535 Integer ဖြစ်ရမည်။');return n;};const w=parse(wage,'Wage'),u=parse(until,'Contract Until');beginHistoryMutation();const o=playerMeta[i];o._iml_contract=o._iml_contract||{};if(w!==null)o._iml_contract.wage=w;if(u!==null)o._iml_contract.until=u;putRow(playerRows[i],o,2);dirty=true;scheduleDraftSave();}
 function applyBulkContractEdits(){const ids=[...document.querySelectorAll('[data-contract-select]:checked')].map(x=>Number(x.dataset.contractSelect));if(!ids.length)throw Error('Player အနည်းဆုံး တစ်ယောက် ရွေးပါ။');const wage=$('contractBulkWage').value,until=$('contractBulkUntil').value;if(wage===''&&until==='')throw Error('ပြောင်းမည့် Wage သို့မဟုတ် Contract Until ထည့်ပါ။');ids.forEach(i=>{const parse=(v,label)=>{if(v==='')return null;const n=Number(v);if(!Number.isInteger(n)||n<0||n>65535)throw Error(label+' သည် 0–65535 Integer ဖြစ်ရမည်။');return n;};parse(wage,'Wage');parse(until,'Contract Until');});for(const i of ids)applyContractEdit(i,wage,until);renderContracts();setStatus(ids.length+' ယောက်ရဲ့ Wage / Contract ကို ပြင်ပြီးပါပြီ။','good');}

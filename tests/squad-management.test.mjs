@@ -44,3 +44,7 @@ test("Bulk CA and PA are independent fields, matching supplied schema-6 saves",(
  assert.doesNotMatch(a,/nextCA>nextPA|CA သည် PA ထက် မကျော်/);
  assert.match(a,/c\.CA!==undefined/);assert.match(a,/c\.PA!==undefined/);
 });
+
+test("Position Recommender code is fully removed, not merely hidden",()=>{
+ for(const token of ["positionRecommendationWeights","positionRecommendationScore","renderPositionRecommendations","renderPlayerPositionMap","recommendationFormations","recommendPitchBoard","recommendPositionDetails"])assert.ok(!html.includes(token),"unexpected dead recommender code: "+token);
+});
