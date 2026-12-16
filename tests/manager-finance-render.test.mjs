@@ -34,3 +34,15 @@ test("Manager and Finance inputs remain inside their own panel containers", () =
   assert.ok(page.includes("Manager Attributes"));
   assert.ok(page.includes("Club Finance"));
 });
+
+test("Finance renderer exposes TV and shirt revenue only when matching native numeric keys exist", () => {
+  const start = html.indexOf("function renderManager()");
+  const end = html.indexOf("function wireNumberFields()", start);
+  const source = html.slice(start, end);
+  assert.match(source, /tv\|television\|broadcast\|shirt\|jersey\|kit\|merch/i);
+  assert.match(source, /TV Revenue/);
+  assert.match(source, /Shirt Revenue \/ Fees/);
+  assert.match(source, /finance\.extra\./);
+  assert.match(source, /Object\.keys\(f\)/);
+  assert.match(html, /if\(key==='extra'\)/);
+});
