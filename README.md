@@ -7,7 +7,7 @@ Mobile-first, local-only Android PWA for editing the supported 73eFootball / 73M
 - **Player Editor:** Overall, CA/PA, wage, contract, years, market value (when mapped), shirt number, level, skill IDs, provisional named rating fields, and all 147 raw parameter slots.
 - **Bulk Edit:** select players and batch-edit Overall, CA, PA, wage, contract, and known skills. Includes role-based skill presets and optional removal of `superSub`.
 - **Wage & Contracts:** individual and selected-player batch editing using the save's existing `_iml_contract.wage` and `_iml_contract.until` fields.
-- **Manager & Finance:** manager attributes, wallet (supports both numeric and balance/salary object forms observed in supplied saves), salary total where present, and budget/start metadata.
+- **Manager & Finance:** manager attributes, wallet (supports both numeric and balance/salary object forms observed in supplied saves), salary total where present, transfer/starting budget, and detected TV/broadcast plus shirt/jersey/kit/merch revenue fields when those numeric keys exist in the save's finance metadata. Unknown or absent keys are not invented.
 - **Natural Positions:** raises only existing available position slots (1) to Natural (2); locked slots (0) are never unlocked.
 - **Coaches:** inspect coach records, identify the assigned coach using ID + serial, and edit observed style values.
 - **Save Slots:** five browser-local IndexedDB slots plus an auto-save draft.
