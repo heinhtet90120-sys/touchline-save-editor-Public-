@@ -46,3 +46,14 @@ test("Finance renderer exposes TV and shirt revenue only when matching native nu
   assert.match(source, /Object\.keys\(f\)/);
   assert.match(html, /if\(key==='extra'\)/);
 });
+
+test("Finance ledger editor exposes only existing numeric records and writes back to the original ledger amount", () => {
+  assert.match(html, /function renderFinanceLedgerPanel\(finance\)/);
+  assert.match(html, /Array\.isArray\(finance\.ledger\)/);
+  assert.match(html, /typeof x\.entry\.amount==='number'/);
+  assert.match(html, /function wireFinanceLedgerEditor\(\)/);
+  assert.match(html, /finance\.ledger\?\.\[i\]/);
+  assert.match(html, /entry\.amount=v;saveMeta\('iml_finance_v1',finance\)/);
+  assert.match(html, /renderFinanceLedgerPanel\(f\);wireNumberFields\(\);wireFinanceLedgerEditor\(\)/);
+  assert.match(html, /Record အသစ်မဖန်တီးပါ/);
+});
