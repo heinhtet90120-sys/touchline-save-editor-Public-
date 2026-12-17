@@ -11,8 +11,11 @@ test("player editor exposes all 13 position proficiency slots with native 0/1/2 
   assert.match(html, /2 · Natural/);
 });
 
-test("position slot changes write to the exact parameter index and schedule draft save", () => {
-  assert.match(html, /o\.parameters\[j\]=v;putRow\(r,o,2\);dirty=true;scheduleDraftSave\(\)/);
+test("position edits validate enum values and synchronize career-plan slots", () => {
+  assert.match(html, /function validatePositionSlotEdit\(o,j,v\)/);
+  assert.match(html, /function setPositionSlot\(o,j,v\)/);
+  assert.match(html, /setPositionSlot\(o,j,v\);putRow\(r,o,2\);dirty=true;scheduleDraftSave\(\)/);
+  assert.match(html, /o\._careerplan_base_parameters\[j\]=v/);
   assert.match(html, /j<1\|\|j>13/);
 });
 
