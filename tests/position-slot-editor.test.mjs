@@ -5,7 +5,8 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
 test("player editor exposes all 13 position proficiency slots with native 0/1/2 states", () => {
   assert.match(html, /Position Slot Editor · parameters\[1–13\]/);
-  assert.match(html, /data-position-slot="\$\{j\+1\}"/);
+  assert.match(html, /data-position-slot="1"/);
+  assert.match(html, /data-position-slot="13"/);
   assert.match(html, /0 · Locked/);
   assert.match(html, /1 · Available/);
   assert.match(html, /2 · Natural/);
