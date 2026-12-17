@@ -33,7 +33,7 @@ test("raw parameter editor accepts the full observed byte range while named rati
 
 test("natural position and contract tools snapshot before writing player metadata", () => {
   const natural = section("function applyNaturalPositions(i)", "function renderNaturalPositions()");
-  before(natural, "beginHistoryMutation();", "p[slot]=2", "natural positions");
+  before(natural, "beginHistoryMutation();", "setPositionSlot(o,slot,2)", "natural positions");
   const contract = section("function applyContractEdit(i,wage,until)", "function applyBulkContractEdits()");
   before(contract, "beginHistoryMutation();", "o._iml_contract.wage=w", "contracts");
 });
