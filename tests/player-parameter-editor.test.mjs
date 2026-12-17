@@ -22,7 +22,7 @@ test("raw parameter and skill edits schedule local draft autosave", () => {
   assert.ok(start >= 0 && end > start);
   const source = html.slice(start, end);
   assert.match(source, /setPositionSlot\(o,j,v\)/);
-  assert.match(source, /putRow\\(r,o,2\\);dirty=true;scheduleDraftSave\\(\\);setStatus/);
+  assert.match(source, /putRow\(r,o,2\);dirty=true;scheduleDraftSave\(\);setStatus/);
 });
 
 test("rating controls retain the documented 0–99 validation boundary", () => {
