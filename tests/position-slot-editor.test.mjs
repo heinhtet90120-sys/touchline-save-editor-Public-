@@ -22,7 +22,7 @@ test("position edits validate enum values and synchronize career-plan slots", ()
 
 test("position slot labels use the supplied discovered mapping", () => {
   for (const [slot, name] of [[1,"CF"],[2,"SS"],[3,"LW"],[4,"AMF"],[5,"RW"],[6,"LWF"],[7,"RW"],[8,"LM"],[9,"RM"],[10,"CB"],[11,"LB"],[12,"RB"],[13,"GK"]]) {
-    assert.match(html, new RegExp("Position Slot " + slot + " · " + name + " · parameters\\\\[" + slot + "\\\\]"));
+    assert.ok(html.includes(`Position Slot ${slot} · ${name} · parameters[${slot}]`));
   }
   assert.match(html, /Slot 5 နဲ့ 7 နှစ်ခုလုံး RW/);
 });
