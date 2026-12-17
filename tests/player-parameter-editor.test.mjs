@@ -9,10 +9,11 @@ test("147-parameter editor preserves expanded details after a player editor rere
   assert.match(html, /document\.querySelectorAll\('#playerEditor details'\)\.forEach\(\(d,j\)=>\{if\(openDetailStates\[j\]!==undefined\)d\.open=openDetailStates\[j\];\}\)/);
 });
 
-test("raw parameter editor does not impose an unverified 0–255 editing cap", () => {
-  assert.match(html, /Number\.isSafeInteger\(v\)/);
-  assert.doesNotMatch(html, /data-param="\$\{j\}" value="\$\{esc\(v\)\}" min="0" max="255"/);
-  assert.match(html, /Parameter \[\$\{j\}\].*Height \(cm\).*sample-confirmed/);
+test("raw parameter editor enforces byte values and stricter position-slot values", () => {
+  assert.match(html, /Number\.isSafeInteger\(v\)&&v>=0&&v<=255/);
+  assert.match(html, /data-param="\$\{j\}" value="\$\{esc\(v\)\}" min="0" max="255"/);
+  assert.match(html, /position=raw&&j>=1&&j<=13/);
+  assert.match(html, /!\(position\|\|v<=2\)/);
 });
 
 test("raw parameter and skill edits schedule local draft autosave", () => {
@@ -20,7 +21,7 @@ test("raw parameter and skill edits schedule local draft autosave", () => {
   const end = html.indexOf("function naturalSlots", start);
   assert.ok(start >= 0 && end > start);
   const source = html.slice(start, end);
-  assert.match(source, /o\.parameters\[j\]=v;putRow\(r,o,2\);dirty=true;scheduleDraftSave\(\)/);
+  assert.match(source, /setPositionSlot\(o,j,v\)/);
   assert.match(source, /putRow\(r,o,2\);dirty=true;scheduleDraftSave\(\);renderPlayers\(\)/);
 });
 
