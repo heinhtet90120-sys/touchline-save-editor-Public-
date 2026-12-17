@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "../save-integrity.js";
 const validate=globalThis.TouchlineIntegrity.validate;
-const player=(overrides={})=>({_overall:82,_skills:["doubleTouch","throughPassing"],parameters:Array(147).fill(60),_iml_ca:{ca:165,pa:155},_iml_contract:{wage:45,until:8},level_info:{level:36,level_limit:36},uniform_number:9,...overrides});
+const player=(overrides={})=>({_overall:82,_skills:["doubleTouch","throughPassing"],parameters:Array.from({length:147},(_,i)=>i>=1&&i<=13?2:60),_iml_ca:{ca:165,pa:155},_iml_contract:{wage:45,until:8},level_info:{level:36,level_limit:36},uniform_number:9,...overrides});
 const makeSave=(wallet=9000000)=>({format:"73ml-save",v:1,schema:6,meta:{
  iml_coach_v1:JSON.stringify({attributes:{coaching:90,negotiation:90,youth:90,management:90},wallet}),
  iml_finance_v1:JSON.stringify({budget:2000,start:147.8})
@@ -60,4 +60,9 @@ test("warns about duplicate skill IDs and extra squad rows without rewriting pla
  const before=s.tables.gameplayers.rows[0][2],r=validate(s,parse);
  assert.deepEqual(r.errors,[]);assert.ok(r.warnings.some(x=>x.includes("duplicate ID")));
  assert.ok(r.warnings.some(x=>x.includes("Squad row")));assert.equal(s.tables.gameplayers.rows[0][2],before);
+});
+
+test("warns when existing position proficiency slots are outside the observed 0/1/2 enum",()=>{
+ const s=makeSave(),p=player();p.parameters[7]=9;s.tables.gameplayers.rows[0][2]=JSON.stringify(p);
+ const r=validate(s,parse);assert.deepEqual(r.errors,[]);assert.ok(r.warnings.some(x=>x.includes("position slots 1–13")&&x.includes("7")));
 });
