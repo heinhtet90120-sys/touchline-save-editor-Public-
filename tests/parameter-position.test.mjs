@@ -65,3 +65,8 @@ test("raw parameter UI limits edits and treats position slots separately", () =>
   assert.match(source, /v<=2/);
   assert.match(source, /v>=0&&v<=255/);
 });
+
+test("bulk natural-position edits preflight every player and skip no-op history snapshots", () => {
+  assert.match(source, /validatePositionSlotEdit\(playerMeta\[i\],1,playerMeta\[i\]\.parameters\[1\]\)/);
+  assert.match(source, /if\(!changed\.length\)return 0;beginHistoryMutation\(\)/);
+});
