@@ -37,7 +37,7 @@ The selectable catalogue contains 73 string IDs observed across 28 archived save
 
 ### Player ratings and raw parameters
 
-The named Attack / Passing / Defending / Physical labels are provisional, based on a Nico Paz screenshot and matching save-value sets. The actual parameter index is displayed beside each label. Do not treat every label-to-index mapping as independently verified. The advanced editor exposes all 147 raw slots by index. Standard values are 0–255; unusual integer values outside that range are preserved and reported as warnings rather than blocking import. Non-integer or unsafe values remain validation errors. The provisional rating controls use 0–99.
+The named Attack / Passing / Defending / Physical labels are provisional, based on a Nico Paz screenshot and matching save-value sets. The actual parameter index is displayed beside each label. Do not treat every label-to-index mapping as independently verified. The advanced editor exposes all 147 raw slots by index. Raw editing accepts safe integers without forcing an unverified 0–255 cap; unusual values remain preserved and the integrity validator warns when they are outside the commonly observed 0–255 range. Non-integer or unsafe values remain validation errors. Parameter edits and skill edits schedule a local draft save. The editor also preserves expanded/collapsed details when a player panel is re-rendered. Index 47 is annotated as Height (cm) based on a matching before/after in-game sample; other raw indexes remain unmapped until independently verified. The provisional rating controls use 0–99.
 
 ### Manager and finance fields
 
