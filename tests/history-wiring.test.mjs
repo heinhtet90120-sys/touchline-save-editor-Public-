@@ -27,8 +27,8 @@ test("player field, skill and parameter edits snapshot before mutating detached 
 });
 
 test("raw parameter editor accepts the full observed byte range while named ratings stay 0–99", () => {
-  assert.match(html, /max=raw\?255:99/);
-  assert.match(html, /Raw Parameter တန်ဖိုးသည် 0–255/);
+  assert.match(html, /Number\.isSafeInteger\(v\)&&v>=0&&v<=255/);
+  assert.match(html, /Raw Parameter သည် 0–255 Safe Integer/);
 });
 
 test("natural position and contract tools snapshot before writing player metadata", () => {
