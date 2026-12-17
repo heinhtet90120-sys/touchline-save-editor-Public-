@@ -28,3 +28,7 @@ test("raw parameter and skill edits schedule local draft autosave", () => {
 test("rating controls retain the documented 0–99 validation boundary", () => {
   assert.match(html, /Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
+
+test("skill UI does not claim an unverified parameter-index mapping", () => {
+  assert.match(html, /_skills ID ↔ parameters index mapping ကို သက်သေမပြည့်စုံသေး/);
+});
