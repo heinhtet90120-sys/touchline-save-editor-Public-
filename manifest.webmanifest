@@ -1,7 +1,7 @@
 {
-  "name": "Touchline Save Editor",
-  "short_name": "Touchline Editor",
-  "description": "Offline 73eFootball Schema 6 save inspector and editor",
+  "name": "73 Save Editor by Hein",
+  "short_name": "73 Save Editor",
+  "description": "73eFootball Independent Master League save editor by Coach Hein",
   "lang": "my",
   "start_url": "./",
   "scope": "./",
@@ -9,6 +9,11 @@
   "background_color": "#07111f",
   "theme_color": "#081321",
   "icons": [
-    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
