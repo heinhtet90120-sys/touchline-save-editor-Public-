@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
- <rect width="512" height="512" rx="110" fill="#0b1d31"/>
- <path d="M256 62 392 140 392 300 256 386 120 300 120 140Z" fill="#0f3e52" stroke="#49d9a1" stroke-width="16"/>
- <circle cx="256" cy="224" r="112" fill="#f1f7fb"/>
- <path d="m256 152 49 36-18 58h-62l-18-58Zm-49 36-49-6-17 51 42 32 43-19m129-64 49-6 17 51-42 32-43-19m-112 58-16 52 49 32 49-32-16-52" fill="#0c2236" stroke="#0c2236" stroke-width="8" stroke-linejoin="round"/>
- <text x="256" y="455" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="800" fill="#49d9a1">TL</text>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172e52"/><stop offset="1" stop-color="#050d1b"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff3a0"/><stop offset=".48" stop-color="#ffd22e"/><stop offset="1" stop-color="#e58b00"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect width="512" height="512" rx="112" fill="url(#g)"/>
+<path d="M65 150 97 66l68 51 91-82 91 82 68-51 32 84-50 43H115Z" fill="url(#gold)" stroke="#fff0a0" stroke-width="8" stroke-linejoin="round"/>
+<path d="M118 183h276" stroke="#f5c52b" stroke-width="8" stroke-linecap="round"/>
+<text x="256" y="294" text-anchor="middle" font-family="Arial,sans-serif" font-size="146" font-weight="900" font-style="italic" fill="url(#gold)" stroke="#120e12" stroke-width="8" paint-order="stroke">73</text>
+<text x="256" y="355" text-anchor="middle" font-family="Arial,sans-serif" font-size="39" font-weight="900" fill="#fff">SAVE EDITOR</text>
+<path d="M110 377h292" stroke="#f6c92d" stroke-width="5" stroke-linecap="round"/>
+<text x="256" y="430" text-anchor="middle" font-family="cursive" font-size="52" font-style="italic" font-weight="bold" fill="#ffd52d">by Hein</text>
 </svg>
