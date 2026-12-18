@@ -9,13 +9,12 @@ test("147-parameter editor preserves expanded details after a player editor rere
   assert.match(html, /document\.querySelectorAll\('#playerEditor details'\)\.forEach\(\(d,j\)=>\{if\(openDetailStates\[j\]!==undefined\)d\.open=openDetailStates\[j\];\}\)/);
 });
 
-test("raw parameter editor enforces byte values and stricter position-slot values", () => {
-  assert.match(html, /Number\.isSafeInteger\(v\)&&v>=0&&v<=255/);
+test("raw parameter editor accepts observed byte values in every index, including position slots", () => {
+  assert.match(html, /valid=raw\?Number\.isSafeInteger\(v\)&&v>=0&&v<=255:Number\.isInteger\(v\)&&v>=0&&v<=99/);
   assert.match(html, /data-param="\$\{j\}" value="\$\{esc\(v\)\}" min="0" max="255"/);
-  assert.match(html, /position=raw&&j>=1&&j<=13/);
-  assert.match(html, /\(!position\|\|v<=2\)/);
+  assert.match(html, /beginHistoryMutation\(\);o\.parameters\[j\]=v/);
+  assert.doesNotMatch(html, /position=raw&&j>=1&&j<=13/);
 });
-
 test("raw parameter and skill edits schedule local draft autosave", () => {
   const start = html.indexOf("document.querySelectorAll('#playerEditor [data-param],#playerEditor [data-rating-param]')");
   const end = html.indexOf("function naturalSlots", start);
