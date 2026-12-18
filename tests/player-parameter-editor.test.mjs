@@ -11,7 +11,7 @@ test("147-parameter editor preserves expanded details after a player editor rere
 
 test("raw parameter editor accepts observed byte values in every index, including position slots", () => {
   assert.match(html, /valid=raw\?Number\.isSafeInteger\(v\)&&v>=0&&v<=255:Number\.isInteger\(v\)&&v>=0&&v<=99/);
-  assert.match(html, /data-param="\$\{j\}" value="\$\{esc\(v\)\}" min="0" max="255"/);
+  assert.match(html, /data-param="\$\{j\}" value="\$\{esc\(v\)\}" min="0" max="255" step="1"/);
   assert.match(html, /beginHistoryMutation\(\);o\.parameters\[j\]=v/);
   assert.doesNotMatch(html, /position=raw&&j>=1&&j<=13/);
 });
@@ -34,7 +34,7 @@ test("skill UI does not claim an unverified parameter-index mapping", () => {
 });
 
 test("named attribute controls use 21 unique, non-position parameter slots", () => {
-  const indices = [...html.matchAll(/data-rating-param="(\\d+)"/g)].map(match => Number(match[1]));
+  const indices = [...html.matchAll(/data-rating-param="(\d+)"/g)].map(match => Number(match[1]));
   assert.equal(indices.length, 21);
   assert.equal(new Set(indices).size, indices.length);
   assert.deepEqual([...indices].sort((a, b) => a - b), [
@@ -42,10 +42,10 @@ test("named attribute controls use 21 unique, non-position parameter slots", () 
     34, 35, 36, 37, 38, 39, 40
   ]);
   assert.ok(indices.every(index => index >= 14 && index <= 40));
-  assert.match(html, /data-rating-param="\\$\\{j\\}" value="\\$\\{esc\\(v\\)\\}" min="0" max="99" step="1"/);
+  assert.match(html, /data-rating-param="14" value="\$\{esc\(\(o\.parameters\|\|\[\]\)\[14\]\)\}" min="0" max="99" step="1"/);
 });
 
 test("raw editor remains byte-safe and separate from 0–99 named rating controls", () => {
-  assert.match(html, /data-param="\\$\\{j\\}" value="\\$\\{esc\\(v\\)\\}" min="0" max="255" step="1"/);
-  assert.match(html, /valid=raw\\?Number\\.isSafeInteger\\(v\\)&&v>=0&&v<=255:Number\\.isInteger\\(v\\)&&v>=0&&v<=99/);
+  assert.match(html, /data-param="\$\{j\}" value="\$\{esc\(v\)\}" min="0" max="255" step="1"/);
+  assert.match(html, /valid=raw\?Number\.isSafeInteger\(v\)&&v>=0&&v<=255:Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
