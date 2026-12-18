@@ -10,10 +10,10 @@
   "theme_color": "#081321",
   "icons": [
     {
-      "src": "./assets/73-save-editor-icon.jpg",
-      "sizes": "128x128",
-      "type": "image/jpeg",
-      "purpose": "any"
+      "src": "./icon.svg?v=43",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
