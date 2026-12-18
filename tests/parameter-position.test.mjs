@@ -58,13 +58,13 @@ test("players without a career-plan base array remain editable without inventing
   assert.equal("_careerplan_base_parameters" in p, false);
 });
 
-test("raw parameter UI limits edits and treats position slots separately", () => {
+test("raw parameter UI accepts full byte values, while the separate proficiency editor remains 0/1/2", () => {
   assert.match(source, /data-param="\$\{j\}" value="\$\{esc\(v\)\}" min="0" max="255" step="1"/);
-  assert.match(source, /position=raw&&j>=1&&j<=13/);
-  assert.match(source, /v<=2/);
-  assert.match(source, /v>=0&&v<=255/);
+  assert.doesNotMatch(source, /position=raw&&j>=1&&j<=13/);
+  assert.match(source, /Number\.isSafeInteger\(v\)&&v>=0&&v<=255/);
+  assert.match(source, /data-position-slot/);
+  assert.match(source, /\[0,1,2\]\.includes\(v\)/);
 });
-
 test("bulk natural-position edits preflight every player and skip no-op history snapshots", () => {
   assert.match(source, /validatePositionSlotEdit\(playerMeta\[i\],1,playerMeta\[i\]\.parameters\[1\]\)/);
   assert.match(source, /if\(!changed\.length\)return 0;beginHistoryMutation\(\)/);
