@@ -47,7 +47,8 @@ test("coach editor and bulk tools snapshot and commit before direct object mutat
   before(ability, "beginHistoryMutation();", "o.ability_id=a", "coach ability IDs");
   assert.ok(ability.includes("r[2]=stringifyLosslessJSON(o);queueHistoryCommit();"));
   const bulkSkills = section("function applyBulkSkills(mode)", "function applyBulkPreset()");
-  before(bulkSkills, "beginHistoryMutation();", "playerMeta[i]._skills=next", "bulk skills");
+  before(bulkSkills, "beginHistoryMutation();", "o._skills=next", "bulk skills");
+  assert.ok(bulkSkills.includes("putRow(playerRows[i],o,2)"), "bulk skills must serialize the updated player row");
   const bulkFields = section("function applyBulkFields()", "const SLOT_DB=");
   before(bulkFields, "beginHistoryMutation();", "const o=playerMeta[i]", "bulk fields");
 });
