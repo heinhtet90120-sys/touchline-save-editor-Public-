@@ -21,8 +21,8 @@ test("position edits validate enum values and synchronize career-plan slots", ()
 });
 
 test("position slot labels use the supplied discovered mapping", () => {
-  for (const [slot, name] of [[1,"CF"],[2,"SS"],[3,"LW"],[4,"AMF"],[5,"AMF"],[6,"CMF"],[7,"DMF"],[8,"LM"],[9,"RM"],[10,"CB"],[11,"LB"],[12,"RB"],[13,"GK"]]) {
+  for (const [slot, name] of [[1,"CF"],[2,"SS"],[3,"LW"],[4,"RW"],[5,"AMF"],[6,"CMF"],[7,"DMF"],[8,"LM"],[9,"RM"],[10,"CB"],[11,"LB"],[12,"RB"],[13,"GK"]]) {
     assert.ok(html.includes(`Position Slot ${slot} · ${name} · parameters[${slot}]`));
   }
-  assert.match(html, /1=CF · 2=SS · 3=LW · 4=AMF · 5=AMF · 6=CMF · 7=DMF · 8=LM · 9=RM · 10=CB · 11=LB · 12=RB · 13=GK/);
+  assert.match(html, /1=CF · 2=SS · 3=LW · 4=RW · 5=AMF · 6=CMF · 7=DMF · 8=LM · 9=RM · 10=CB · 11=LB · 12=RB · 13=GK/);
 });
