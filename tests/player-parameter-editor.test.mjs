@@ -32,3 +32,20 @@ test("skill UI does not claim an unverified parameter-index mapping", () => {
   assert.match(html, /အရင်ယူဆထားသော Parameter Mapping များကို အခြား Save နှိုင်းယှဉ်ရာတွင် မကိုက်ညီမှုတွေ့ရသောကြောင့် Parameter များကို မထိပါ/);
   assert.match(html, /Game ထဲ Skill ပေါ်\/မပေါ်ကို Export ပြီး In-game စမ်းသပ်မှသာ အတည်ပြုနိုင်သည်/);
 });
+
+test("named attribute controls use 21 unique, non-position parameter slots", () => {
+  const indices = [...html.matchAll(/data-rating-param="(\\d+)"/g)].map(match => Number(match[1]));
+  assert.equal(indices.length, 21);
+  assert.equal(new Set(indices).size, indices.length);
+  assert.deepEqual([...indices].sort((a, b) => a - b), [
+    14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+    34, 35, 36, 37, 38, 39, 40
+  ]);
+  assert.ok(indices.every(index => index >= 14 && index <= 40));
+  assert.match(html, /data-rating-param="\\$\\{j\\}" value="\\$\\{esc\\(v\\)\\}" min="0" max="99" step="1"/);
+});
+
+test("raw editor remains byte-safe and separate from 0–99 named rating controls", () => {
+  assert.match(html, /data-param="\\$\\{j\\}" value="\\$\\{esc\\(v\\)\\}" min="0" max="255" step="1"/);
+  assert.match(html, /valid=raw\\?Number\\.isSafeInteger\\(v\\)&&v>=0&&v<=255:Number\\.isInteger\\(v\\)&&v>=0&&v<=99/);
+});
