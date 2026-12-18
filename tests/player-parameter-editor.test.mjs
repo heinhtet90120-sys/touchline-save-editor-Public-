@@ -20,7 +20,7 @@ test("raw parameter and skill edits schedule local draft autosave", () => {
   const end = html.indexOf("function naturalSlots", start);
   assert.ok(start >= 0 && end > start);
   const source = html.slice(start, end);
-  assert.match(source, /setPositionSlot\(o,j,v\)/);
+  assert.match(source, /o\.parameters\[j\]=v/);
   assert.match(source, /putRow\(r,o,2\);dirty=true;scheduleDraftSave\(\);setStatus/);
 });
 
