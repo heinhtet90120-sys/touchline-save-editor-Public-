@@ -10,9 +10,9 @@
   "theme_color": "#081321",
   "icons": [
     {
-      "src": "./icon.svg?v=43",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./assets/73-save-editor-by-hein-icon.jpg?v=44",
+      "sizes": "256x256",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
