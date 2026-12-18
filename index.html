@@ -136,20 +136,14 @@ summary{padding:3px}
 (()=>{'use strict';
 const $=id=>document.getElementById(id);let originalBytes=null,root=null,bulkSelected=new Set(),playerRows=[],coachRows=[],squadRow=null,playerMeta=[],coachMeta=[],selectedPlayer=0,selectedCoach=0,dirty=false;
 const knownSkills=['acrobaticClear','acrobaticFinishing','aerialSuperiority','blocker','bulletHeader','captaincy','chipShotControl','crossOverTurn','cutBehindTurn','dippingShot','doubleTouch','earlyCross','edgedCrossing','fightingSpirit','firstTimeShot','flipFlap','gamesmanship','gkDirectDefending','gkHighPunt','gkLongThrow','gkPenaltySaver','headingSkill','hellTrick','incisiveRun','interception','longBallExpert','longRangeDrive','longRangeShooting','longThrow','lowLoftedPass','manMarking','marseilleTurn','momentumDribbling','oneTouchPass','outsideCurler','penaltySpecialist','phenomenalFinishing','phenomenalPassing','pinpointCrossing','risingShots','scissorsFeint','slidingTackle','sombrero','stepOnSkillControl','superSub','throughPassing','trackBack','weightedPass','willPower','accelerationBurst','aerialForte','attackingSurge','fortress','gkLowPunt','longReachTackle','lowScreamer','rabona','visionaryPass','GKHighPunt','GKLongThrow','GKLowPunt','GKPknuckleShot','GKSaver','attackTrigger','blitzCurler','knuckleShot','magneticFeet','mazingRun','noLookPass','scotchMove','shadowHunt','tapTrick','trickster'];
-// Empirical skill flags: exact _skills ↔ parameters[index] matches across 65 players
-// from three independent original schema-6 saves. Only mappings with >=3 matching
-// players and no mismatches are enabled; all other skill IDs remain array-only.
+// Conservative empirical skill flags checked against the currently available
+// Touchline save (26 players). Enable only mappings with >=2 players carrying
+// the skill, >=2 without it, and a perfect 1/0 match in this sample.
+// Other IDs remain _skills-only until independent before/after saves confirm them.
 const skillParameterIndex=Object.freeze({
- acrobaticClear:94, acrobaticFinishing:79, aerialSuperiority:112, blocker:111,
- bulletHeader:121, captaincy:95, crossOverTurn:108, cutBehindTurn:74,
- dippingShot:103, doubleTouch:107, firstTimeShot:81, flipFlap:71,
- fortress:115, gamesmanship:91, gkHighPunt:105, gkLowPunt:88,
- gkPenaltySaver:100, headingSkill:76, hellTrick:80, interception:106,
- longRangeDrive:77, longRangeShooting:109, lowLoftedPass:87, manMarking:92,
- marseilleTurn:72, oneTouchPass:82, penaltySpecialist:99, phenomenalPassing:122,
- pinpointCrossing:84, risingShots:104, scissorsFeint:70, slidingTackle:113,
- stepOnSkillControl:102, superSub:96, throughPassing:110, trackBack:93,
- weightedPass:83
+ acrobaticFinishing:79, blocker:111, captaincy:95, cutBehindTurn:74,
+ dippingShot:103, firstTimeShot:81, gamesmanship:91, gkLowPunt:88,
+ longRangeDrive:77, lowLoftedPass:87, superSub:96
 });
 function validateSkillParameterSync(o,ids){
  const mapped=ids.filter(id=>Number.isInteger(skillParameterIndex[id]));
