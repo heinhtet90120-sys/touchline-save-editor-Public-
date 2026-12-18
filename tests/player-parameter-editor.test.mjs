@@ -30,5 +30,6 @@ test("rating controls retain the documented 0–99 validation boundary", () => {
 });
 
 test("skill UI does not claim an unverified parameter-index mapping", () => {
-  assert.match(html, /_skills ID ↔ parameters index mapping ကို သက်သေမပြည့်စုံသေး/);
+  assert.match(html, /အရင်ယူဆထားသော Parameter Mapping များကို အခြား Save နှိုင်းယှဉ်ရာတွင် မကိုက်ညီမှုတွေ့ရသောကြောင့် Parameter များကို မထိပါ/);
+  assert.match(html, /Game ထဲ Skill ပေါ်\/မပေါ်ကို Export ပြီး In-game စမ်းသပ်မှသာ အတည်ပြုနိုင်သည်/);
 });
