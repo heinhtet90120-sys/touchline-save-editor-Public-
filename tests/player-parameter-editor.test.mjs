@@ -54,5 +54,5 @@ test("external native skill mappings remain research-only until IML proof exists
   assert.match(html, /const skillParameterIndex=Object\.freeze\(\{\}\)/);
   assert.match(html, /No parameter index is currently safe to write/);
   assert.match(html, /o\._skills=next/);
-  assert.match(html, /parameters\[0–146\] ကိုလည်း မထိပါ/);
+  assert.match(html, /parameters\\[0–146\\] ကိုလည်း မထိပါ/);
 });
