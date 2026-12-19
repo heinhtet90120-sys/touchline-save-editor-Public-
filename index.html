@@ -328,8 +328,18 @@ function wireAbilityAdvisor(playerIndex){
  apply.onclick=()=>{
   if(!pendingAbilityRecommendation){document.getElementById('advisorResult').textContent='အရင် Calculate လုပ်ပါ။';return;}
   const {ovr,ca,pa}=pendingAbilityRecommendation;
-  const vals={'p.overall':ovr,'p.ca':ca,'p.pa':pa};
-  for(const [path,value] of Object.entries(vals)){const el=document.querySelector('#playerEditor [data-path="'+path+'"]');if(el){el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));}}
+  const row=playerRows[playerIndex],o=playerMeta[playerIndex];
+  if(!row||!o){setStatus('Player row မတွေ့ပါ။','bad');return;}
+  beginHistoryMutation();
+  o._overall=ovr;
+  o._iml_ca=o._iml_ca||{};
+  o._iml_ca.ca=ca;
+  o._iml_ca.pa=pa;
+  putRow(row,o,2);
+  dirty=true;
+  scheduleDraftSave();
+  renderPlayers();
+  setStatus('Game field Overall ('+ovr+') နှင့် CA ('+ca+') / PA ('+pa+') ကို Player save data ထဲ တိုက်ရိုက်သိမ်းပြီးပါပြီ။ Export လုပ်မှ Save file အသစ်ထွက်ပါမယ်။','good');
  };
 }
 
