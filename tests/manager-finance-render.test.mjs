@@ -61,6 +61,7 @@ test("Finance ledger editor exposes only existing numeric records and writes bac
 test("Finance ledger shows category totals from existing entries without inventing records", () => {
   assert.match(html, /const kinds=\[\['TV \/ Broadcast','tv'\]/);
   assert.match(html, /rows\.reduce\(\(sum,x\)=>sum\+x\.entry\.amount,0\)/);
+  assert.match(html, /Coach Wages/);
   assert.match(html, /Category total သည် Save ထဲရှိ ledger entries ကိုသာ တွက်ထားသည်/);
   assert.match(html, /Record အသစ်မဖန်တီးပါ/);
 });
