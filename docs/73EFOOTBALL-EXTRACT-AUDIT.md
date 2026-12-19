@@ -80,6 +80,39 @@ The decoded mobile `Player.bin` passes these checks:
 
 These checks show that the mobile database has a strong structural match to the public 400-byte Player.bin layout. They do **not** prove every PC-derived bit offset or conversion rule is identical on mobile. The public study explicitly says it was performed on Steam/PC, not mobile. The mobile candidate offsets therefore remain reference hypotheses until checked against a known mobile in-game player sample or a trusted mobile-specific source.
 
+Candidate ability fields from the public PC study were also read across all 24,203 mobile records. Every candidate returned a plausible 40–99 range, but this is a consistency check, not a mobile-specific proof:
+
+| Ability | Candidate bit offset | Observed decoded range |
+|---|---:|---:|
+| Speed | 434 | 40–99 |
+| Acceleration | 486 | 40–99 |
+| Finishing | 530 | 44–99 |
+| Dribbling | 492 | 40–99 |
+| Low Pass | 524 | 40–99 |
+| Lofted Pass | 448 | 40–99 |
+| Defensive Awareness | 390 | 40–99 |
+| Physical Contact | 518 | 43–99 |
+| Offensive Awareness | 498 | 40–99 |
+| Ball Control | 396 | 41–99 |
+| Tight Possession | 550 | 40–99 |
+| Heading | 402 | 40–99 |
+| Set Piece Taking | 368 | 40–99 |
+| Curl | 428 | 40–99 |
+| Tackling | 454 | 40–99 |
+| Aggression | 512 | 40–99 |
+| Defensive Engagement | 544 | 40–99 |
+| Kicking Power | 384 | 45–99 |
+| Jumping | 408 | 40–99 |
+| Balance | 504 | 40–99 |
+| Stamina | 480 | 40–99 |
+| GK Awareness | 472 | 44–99 |
+| GK Catching | 416 | 40–99 |
+| GK Reflexes | 460 | 40–99 |
+| GK Parrying | 466 | 40–99 |
+| GK Reach | 422 | 40–99 |
+
+This confirms that the candidate 26-field extraction is internally plausible on the supplied mobile build. It does not establish whether regular-card display scaling is identical, nor does it establish any mapping to the IML career-save parameter array.
+
 ### PlayerSkill.bin and Playstyle.bin
 
 - `PlayerSkill.bin` decodes to 74 32-bit integers.
