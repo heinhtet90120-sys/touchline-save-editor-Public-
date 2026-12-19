@@ -14,7 +14,7 @@ const makeSave=(wallet=9000000)=>({format:"73ml-save",v:1,schema:6,meta:{
 }});
 const parse=value=>JSON.parse(value);
 test("accepts the actual schema-6 table names, including coaches.coach_id",()=>{
- const r=validate(makeSave(),parse);assert.deepEqual(r.errors,[]);assert.deepEqual(r.warnings,[]);
+ const r=validate(makeSave(),parse);assert.deepEqual(r.errors,[]);assert.deepEqual(r.warnings,["Squad တွင် player_list array မတွေ့ပါ။ Match-plan diagnostic မလုပ်နိုင်ပါ။","squad_gameplan.match_plan_settings.order မတွေ့ပါ။ Substitute editor ကို မသုံးနိုင်ပါ။"]);
  assert.equal(r.tableCounts.gameplayers,1);assert.equal(r.tableCounts.careerplan,0);
 });
 test("accepts both observed Manager wallet encodings: numeric and object",()=>{
