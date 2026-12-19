@@ -28,9 +28,11 @@ test("rating controls retain the documented 0–99 validation boundary", () => {
   assert.match(html, /Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
 
-test("skill UI does not claim an unverified parameter-index mapping", () => {
-  assert.match(html, /ဒီ Player ရဲ့ native _skills array ကိုသာ ON \/ OFF ပြောင်းသည်[\s\S]*?parameters\[0–146\] ကိုလည်း မထိပါ/);
-  assert.match(html, /Game ထဲ Skill ပေါ်\/မပေါ်ကို Export ပြီး In-game စမ်းသပ်မှသာ အတည်ပြုနိုင်သည်/);
+test("skill UI only syncs parameter indexes supported by archived IML backups", () => {
+  assert.match(html, /unmodified 23-player and 30-player Backup/);
+  assert.match(html, /skillParameterIndex\[id\]/);
+  assert.match(html, /parameters\[0–146\]/);
+  assert.match(html, /Game ထဲမှာ အကျိုးသက်ရောက်မှုကို စမ်းသပ်ရန် လိုသေးသည်/);
 });
 
 test("named attribute controls use 21 unique, non-position parameter slots", () => {
@@ -50,9 +52,11 @@ test("raw editor remains byte-safe and separate from 0–99 named rating control
   assert.match(html, /valid=raw\?Number\.isSafeInteger\(v\)&&v>=0&&v<=255:Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
 
-test("external native skill mappings remain research-only until IML proof exists", () => {
-  assert.match(html, /const skillParameterIndex=Object\.freeze\(\{\}\)/);
-  assert.match(html, /No parameter index is currently safe to write/);
+test("verified IML skill mappings sync native flags while ambiguous IDs remain ID-only", () => {
+  assert.match(html, /crossOverTurn:108/);
+  assert.match(html, /doubleTouch:107/);
+  assert.match(html, /const skillParameterIndex=Object\.freeze\(\{/);
+  assert.match(html, /function setSkillParameterFlags/);
+  assert.match(html, /SAVE ID/);
   assert.match(html, /o\._skills=next/);
-  assert.match(html, /parameters\[0–146\] ကိုလည်း မထိပါ/);
 });
