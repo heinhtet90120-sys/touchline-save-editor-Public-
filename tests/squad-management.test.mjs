@@ -32,8 +32,10 @@ test("Additional Positions editor is removed while raw player field remains read
 
 
 
-test("Squad Dashboard and Formation / Lineup are removed",()=>{
- for(const token of ['data-tab="dashboard"','id="dashboard"','id="dashboardStats"','data-tab="lineup"','id="lineup"','id="formationEditor"','function renderDashboard()','function renderLineup()'])assert.ok(!html.includes(token),"unexpected removed UI token: "+token);
+test("Squad Dashboard is available while unverified Formation / Lineup editing stays absent",()=>{
+ for(const token of ['data-tab="lineup"','id="lineup"','id="formationEditor"','function renderDashboard()','function renderLineup()'])assert.ok(!html.includes(token),"unexpected unverified UI token: "+token);
+ for(const token of ['data-tab="dashboard"','id="dashboard"','id="squadInsights"'])assert.ok(html.includes(token),"missing Squad Dashboard token: "+token);
+ assert.ok(appScript.includes("function renderSquadInsights()"));
 });
 
 
