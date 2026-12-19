@@ -1,55 +1,101 @@
-# 73efootball Extract Audit (2026-12-19)
+# 73efootball / eFootball Game-Data Extract Audit (2026-12-19)
 
 ## Inputs inspected
 
-- `Efootball edit.7z` — 10 files: `app.js`, `ml.js`, `ml.css`, `cards.js`, `globe.js`, `kickoff3d.js`, `land.js`, `mpeg1.js`, `index.html`, `nav.json`.
-- `arm64.7z` — 17 Android ARM64 shared libraries, including a 161,955,840-byte `libUE4.so`.
+- `Efootball edit.7z` — web frontend files including `app.js`, `ml.js`, `ml.css`, `index.html`, and supporting assets.
+- `arm64.7z` — ARM64 Android shared libraries, including `libUE4.so` (about 162 MB).
+- `chaquopy.zip` — Chaquopy Python runtime/app payload.
+- `pak+dt200.zip` — Unreal IoStore/Pak resources and a `dt200_mobile_all.cpk` game database archive.
 
-Both archives were successfully listed and extracted for inspection.
+This document distinguishes what is directly visible in the supplied files from independent public format research. No unverified raw-index mapping has been added to Touchline.
 
-## What the web source establishes
+## 1. 73efootball frontend contract
 
-### Current entry point
+The supplied `index.html` loads `ml.js`, `ml.css`, and `mpeg1.js`; it does not load the legacy `app.js` player editor. The current `ml.js` UI communicates with a local host through endpoints including `/api/state`, `/api/history`, `/api/fixture/<id>`, `/api/team/<id>`, and `/api/season/options`.
 
-The supplied `index.html` loads `/ml.css`, `/mpeg1.js`, and `/ml.js`. It does **not** load `app.js`. The `ml.js` header identifies it as the newer Independent Master League UI and says it talks to a local host through endpoints such as `/api/state`, `/api/history`, `/api/fixture/<id>`, `/api/team/<id>`, and `/api/season/options`.
+The legacy `app.js` frontend shows:
+- 26 named abilities grouped into Attack, Passing, Dribbling, Defense, Body, and Goalkeeper.
+- Main position and position aptitudes are separate.
+- Skill selection is a separate 67-item list supplied by the backend.
+- Save requests separate ability, potential, age, position, aptitude, and skill patches.
 
-### Legacy Player Editor UI in app.js
+This is useful UI/API evidence, but does not prove which of Touchline's 147 raw IML save parameters map to those attributes.
 
-The supplied `app.js` contains a detailed player-edit interface, but it is a legacy frontend file and is not referenced by the supplied `index.html`.
+## 2. Chaquopy payload findings
 
-Its frontend contract shows:
-- 26 named ability keys: `OffAware`, `BallCtrl`, `Dribble`, `TightPoss`, `LowPass`, `LoftPass`, `Finish`, `Header`, `SetPiece`, `Curl`, `DefAware`, `Tackle`, `Aggress`, `DefEngage`, `GKAware`, `GKCatch`, `GKReflex`, `GKParry`, `GKReach`, `Speed`, `Accel`, `KickPow`, `Jump`, `Physical`, `Balance`, `Stamina`.
-- Six ability groups are named Attack, Passing, Dribbling, Defense, Body, and Goalkeeper.
-- Ability sliders are displayed with a frontend range of 40–103; potential is 40–99. This is the editor's UI range, not proof of the raw save-byte range.
-- Main position is edited separately from position aptitudes. The UI renders the position list supplied by `/api/edit/enums`; each aptitude uses levels 0, 1, 2. A source comment says goalkeeper aptitude is retained in the backend but skipped when writing to the game.
-- The UI enumerates 67 skills from `/api/edit/enums`; the list itself is not embedded in the supplied frontend.
-- Save changes are sent to `POST /api/player/edit` as separate patch groups: `ab` (abilities), `pot`, `age`, `pos`, `ap` (aptitudes), `sk` (skill names/IDs), and other profile/style/motion/contract fields.
-- The player page obtains data from `/api/player/<pid>`.
+The supplied `chaquopy.zip` contains a Python 3.12 runtime payload:
+- `chaquopy/app.imy`: 188 entries, including 186 `.pyc` modules.
+- `player_editor_names.json.gz`: 652,277 compressed bytes; expands to 2,182,896 bytes of JSON with 46,465 player-ID keys.
+- The names index is a useful ID/name reference, but is not itself a raw save-parameter map.
+- Many application modules are tiny protected stubs (roughly 239–265 bytes). `_protected_overlay.pyc` is a large protected payload. The plain `_protected_runtime.py` boot shim says the full frozen runtime is loaded from `efr/python/_protected_runtime.pyc` under the app files directory; that full runtime was not included in this ZIP.
+- Visible module names include `player_editor`, `player_bin`, `iml_player`, `iml_ability`, `iml_finance`, `iml_market`, `iml_saves`, `diy_iostore`, and `diy_native_reader`. These names are leads, not readable implementation source.
 
-These are useful editor/API design clues, but they do not reveal which of Touchline's 147 raw parameter indices correspond to each named ability.
+The supplied Chaquopy payload therefore gives us a substantial module map and a player-name index, but not the protected backend implementation.
 
-## What the ARM64 native library establishes
+## 3. Native library findings
 
-`libUE4.so` is an ARM64 Android ELF shared library. Its strings include game-native symbols and data names such as:
-- `ECareerPlanParameterType` with `CAREERPLAN_PARAMTER_SHOOT`, `PASS`, `DRIBLE`, `QUICKNESS`, `STRENGTH`, `AERIAL`, `DEFENCE`, `GK1`, `GK2`, and `GK3`.
+Strings in the supplied ARM64 `libUE4.so` include game-side identifiers such as:
+- `CAREERPLAN_PARAMTER_SHOOT`, `PASS`, `DRIBLE`, `QUICKNESS`, `STRENGTH`, `AERIAL`, `DEFENCE`, `GK1`, `GK2`, and `GK3`.
 - `ECareerPlanType::CAREERPLAN_POSITION`, `CAREERPLAN_SKILL`, and `CAREERPLAN_PARAMETER`.
-- `GetPositionAptitude`, `m_positionAptitude`, `ADD_POSITION_APTITUDE`, and `CreatePlayerAptitudeInfoList`.
-- `CheckPlayerSkillId` and the resource name `PlayerSkill.bin`.
+- `GetPositionAptitude`, `m_positionAptitude`, `CheckPlayerSkillId`, and `PlayerSkill.bin`.
 
-This is strong evidence that the native game contains distinct career-plan, position-aptitude, and player-skill systems. It does **not** expose the full enum numeric values, PlayerSkill.bin contents, or a verified mapping to Touchline's 147-byte player parameter array. Do not hardcode a mapping from symbol names alone.
+These support the existence of separate career-plan, aptitude, and skill systems. Symbol strings alone do not reveal numeric enum values or save-array offsets.
 
-The library is stripped and contains many engine/audio symbols. A strings hit is a lead for further analysis, not proof of the game's serialization layout.
+## 4. dt200_mobile_all.cpk findings
 
-## Important missing material
+The supplied `pak+dt200.zip` includes Unreal IoStore containers and a CRI CPK archive named `dt200_mobile_all.cpk` (4,355,584 bytes in the inspected listing).
 
-The two archives do not contain the Python/local-host backend referenced by the frontend, nor the data resources referenced by the native library. In particular, the following were not present:
-- `server.py`, `iml_player.py`, `iml_ui.py`, `iml_host` backend source/modules.
-- `PlayerSkill.bin`, player database files, `dt200`, game data/Pak files, or the full Android APK/DEX and complete assets tree.
+The CPK header/TOC was parsed. Observed metadata:
+- CPK format version 7, revision 2.
+- Alignment: 512 bytes.
+- TOC file entries: 3,110.
+- One group; one attribute.
+- The CPK tool string identifies `PES CPK TOOL by StpN_17, DLL3.11.05`.
 
-## Next evidence needed
+Relevant TOC paths under `common/etc/pesdb` include:
+- `Player.bin` — 2,289,863 bytes.
+- `PlayerAssignment.bin` — 195,243 bytes.
+- `PlayerSkill.bin` — 175 bytes.
+- `PlayerVariationDetail.bin` — 9,677 bytes.
+- `PlayerVariationPrSkill.bin` — 1,025 bytes.
+- `PlayerWeekly.bin` — 2,797 bytes.
+- `Playstyle.bin` — 95 bytes.
+- `Team.bin` — 108,195 bytes.
+- `PlayerBooster.bin` — 1,654 bytes.
+- `CategoryTeamList.bin` — 10,871 bytes.
+- `GameDefine.bin` — 1,865 bytes.
+- `PlayerAppearance.bin` and `Coach.bin` are also present.
 
-If available, provide the original full 73 app APK (including base and split APKs if applicable), the complete app extraction including `assets/`, `classes.dex`, and all `lib/arm64-v8a/` files, plus the app's local-host Python source/modules. Most valuable are the actual `PlayerSkill.bin`, player database/config files, and a before/after save pair where only one known in-game attribute or skill was changed.
+The extracted table entries are wrapped in WESYS containers. For the inspected `Player.bin` entry, the 16-byte header begins `FF 22 83 57 45 53 59 53` (`WESYS` at bytes 3–7), with a compressed payload size of 2,289,847 and declared decompressed size of 9,684,272 bytes. `PlayerSkill.bin` has the same WESYS signature, a 159-byte payload, and declared decompressed size of 296 bytes.
 
-## Touchline implementation rule
+The CPK TOC/file listing is confirmed. The WESYS payloads have **not yet been successfully decoded and validated** in this audit, so no contents of `Player.bin` or `PlayerSkill.bin` are claimed.
 
-Use the 73 frontend contract and native symbols as research leads only. Keep Touchline's existing save parser and confirmed mappings unchanged until a controlled save comparison or decoded game resource proves the raw field/index relationship. Never infer that the 26 UI abilities map one-to-one to 26 raw parameter slots.
+## 5. Independent public format research
+
+The independent study guide [Reading eFootball's Player.bin From Scratch](https://jiahao.uk/en/blog/efootball-player-bin-study-guide/) describes a 400-byte fixed-record Player.bin layout for the author's eFootball 2027 **Steam/PC** database, plus 26 bit-packed abilities, 67 skill flags, two playing-style fields, and 12 position aptitudes. The author explicitly says their analysis was not performed on mobile.
+
+The public [eFootball Database Decoder](https://github.com/WelsonLiong/eFootball-Database-Decoder) documents a WESYS container with:
+- A 16-byte header.
+- Compression and encryption flags.
+- A 32-bit xorshift128 XOR keystream.
+- Key variants selected from the header, with executable-based key extraction supported by that project.
+
+The supplied mobile CPK's WESYS header indicates variant 2 and both compression/encryption flags. This is a promising decoding route, but a successful decode plus structural validation is still required before applying the PC 400-byte layout or any PC bit offsets to this mobile database.
+
+## 6. What this means for Touchline
+
+The new files materially improve our research:
+1. We now know the 73 app includes a 46,465-entry player-ID/name index.
+2. We have identified the mobile CPK tables needed for player attributes, skills, playstyles, squad assignments, and appearances.
+3. We have a concrete WESYS decoding route to investigate.
+4. The native symbols independently confirm distinct career-plan, aptitude, and skill subsystems.
+
+However, eFootball's offline database (`dt200_mobile_all.cpk`) and an IML career save (`.imlsave`) are different data layers. A field or bit offset in `Player.bin` must not be copied directly into Touchline's 147-parameter IML save array.
+
+Keep current confirmed Touchline attribute mappings unchanged. Do not automatically sync skills to raw parameter slots. Only add a mapping after the mobile WESYS table is decoded and a controlled save/in-game comparison proves the corresponding IML field.
+
+## 7. Next required artifact
+
+The most useful next file is the standalone `dt200_mobile_all.cpk` (about 4.36 MB), extracted directly from the supplied archive. This avoids another large archive upload and lets us finish WESYS decoding and inspect `PlayerSkill.bin`, `Player.bin`, and the related tables.
+
+If available, the complete external runtime resource `efr/python/_protected_runtime.pyc` may help explain 73's protected backend, but it is not required to continue the CPK/database investigation.
