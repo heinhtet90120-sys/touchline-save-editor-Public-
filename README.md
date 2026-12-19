@@ -17,6 +17,10 @@ Mobile-first, local-only Android PWA for editing the supported 73eFootball / 73M
 
 The Tactical XI Builder, Squad Dashboard, Formation/Lineup editor, Player Tools, Player Comparison/Favorites, Additional Positions editor, AI Transfer Hub and Position Recommender were removed at the user's request. They are not part of the current navigation.
 
+## Finance field research
+
+See [Finance Ledger Audit](docs/FINANCE-LEDGER-AUDIT.md) for the fields and ledger categories directly observed in a supplied save, including the fields that remain unverified and are therefore not fabricated by the editor.
+
 ## Data safety
 
 - Save processing stays in the browser; no save contents are uploaded.
