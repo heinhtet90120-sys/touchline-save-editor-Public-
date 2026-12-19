@@ -18,8 +18,10 @@ test("skill checkbox writes the player row, autosaves, and refreshes selection c
   assert.ok(html.includes('data-skill="${esc(s)}"'));
 });
 
-test("numeric learned-skill IDs and parameter flags remain read-only until mapped", () => {
-  assert.match(html, /const skillParameterIndex=Object\.freeze\(\{\}\)/);
-  assert.match(html, /additional_skill_id.*?read-only/);
-  assert.match(html, /parameters\[0–146\].*?မထိပါ/);
+test("verified native parameter flags sync with IML string skill IDs", () => {
+  assert.match(html, /crossOverTurn:108/);
+  assert.match(html, /doubleTouch:107/);
+  assert.match(html, /function setSkillParameterFlags/);
+  assert.match(html, /additional_skill_id/);
+  assert.match(html, /SAVE ID/);
 });
