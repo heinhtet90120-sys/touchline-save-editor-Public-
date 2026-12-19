@@ -13,10 +13,11 @@ Mobile-first, local-only Android PWA for editing the supported 73eFootball / 73M
 - **Coaches:** inspect coach records, identify the assigned coach using ID + serial, and edit observed style values.
 - **Save Slots:** five browser-local IndexedDB slots plus an auto-save draft.
 - **Undo / Redo:** up to eight lossless snapshots, bounded by an estimated 32 MiB payload budget.
-- **Player Card Studio:** read-only player cards and local appearance settings.
+- **Squad Dashboard:** read-only squad overview with overall distribution, CA/PA development headroom, data coverage and recorded wage concentration.
+- **Player Card Studio:** searchable, sortable read-only player cards with squad MVP / top-potential spotlights and local appearance settings.
 - **Validation / Export:** structural validation and GZIP round-trip comparison before exporting a separate `.imlsave` copy.
 
-The Tactical XI Builder, Squad Dashboard, Formation/Lineup editor, Player Tools, Player Comparison/Favorites, Additional Positions editor and AI Transfer Hub remain outside the current navigation.
+The Tactical XI Builder, Formation/Lineup editor, Player Tools, Player Comparison/Favorites, Additional Positions editor and AI Transfer Hub remain outside the current navigation. The dashboard and Player Card Studio are now exposed in the main navigation.
 
 ## Native skill research
 
