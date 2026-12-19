@@ -99,3 +99,12 @@ Therefore the external mapping is useful for prioritizing future comparisons and
 - 147-slot parameter layout: `gateway/work/tools/player_parameters.py`
 - Skill compatibility evidence: `docs/skills-compatibility.md`
 - Touchline Sato experiment: [SATO-SAVE-12-13-REVERSE-ENGINEERING.md](SATO-SAVE-12-13-REVERSE-ENGINEERING.md)
+
+
+## Additional supplied IML Backup → Edited comparison (30-player save)
+
+A separate supplied pair, `73ML-spurlatest-S3-20261202-backup.imlsave` and `73ML-spurlatest-S3-20261202-edited.imlsave`, was decompressed and matched by `(gameplayer row ID, serial)`. All 30 player identities matched. Twenty-eight player records had `_skills` changes; each changed record retained the same number of entries or added entries without any corresponding `parameters` index changes. Across the pair, no player's `additional_skill_id` changed, and no player's `parameters` array changed. This is stronger IML-format evidence that the checkbox target should remain `_skills`, not the external fork's numeric learned-skill IDs or parameter flags. It still does not prove that the target game activates every modified skill after loading.
+
+## UI contract clarification
+
+The Player Skills checkboxes now label each item `SAVE ID` rather than `ID-only`. They toggle the player's `_skills` string-ID list and schedule the local draft save. The UI notice records the 30-player comparison and explains that `PlayerSkill.bin` numeric IDs are not mapped into the IML string catalogue. The numeric `additional_skill_id` field and `parameters[0..146]` remain untouched by skill toggles. Do not remove this guard unless a controlled IML sample or matching game build establishes the exact mapping.
