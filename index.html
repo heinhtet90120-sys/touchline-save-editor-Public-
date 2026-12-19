@@ -147,7 +147,7 @@ summary{padding:3px}
  <div class="panel">
   <h3>Substitute Bench · Current order</h3>
   <div id="gameplanBenchList" class="playerlist"></div>
-  <p class="notice">Gameplan order ရဲ့ ပထမ 11 နေရာကို Starting XI အဖြစ် မပြောင်းဘဲ ထားမယ်။ နောက်ထပ်နေရာတွေကို လက်ရှိ Squad ထဲက Player များဖြင့် ဖြည့်ပြီး ကျန်တဲ့နေရာတွေမှာ 255 (Unused) ကို ထားမယ်။</p>
+  <p class="notice">ဒီလုပ်ဆောင်ချက်သည် Save ထဲရှိ match_plan_settings.order ကိုသာ ပြင်သည်။ Game ထဲက လူစားလဲခွင့်အရေအတွက် (in-match substitution allowance) ကို ပြောင်းပေးကြောင်း မသက်သေပြရသေးပါ။ Export မလုပ်မီ Backup ထားပြီး duplicate save ဖြင့် စမ်းသပ်ပါ။</p>
  </div>
 </section>
 <section id="export" class="tabpage hide"><div class="panel"><h2>Save Validation</h2><div id="validationResults" class="sub">Import ပြီးမှ စစ်ဆေးနိုင်ပါမယ်။</div><div class="actions"><button class="btn" id="validateBtn" disabled>ပြန်လည်စစ်ဆေးရန်</button><button class="btn" id="exportBtn2" disabled>Edited Save Export</button></div><p class="notice">Export မလုပ်မီ GZIP ပြန်ဖြည်ပြီး JSON / Table count / Player / Coach / Squad structure ကို ထပ်စစ်ပါမယ်။ Game ထဲ Compatibility ကို Browser က အတည်မပြုနိုင်ပါ။</p></div></section>
@@ -616,12 +616,12 @@ function renderGameplanBenchEditor(){
  if(!root){info.textContent='Save Import လုပ်ပါ။';apply.disabled=true;return}
  try{
   const st=getGameplanBenchState(),active=st.order.slice(11).filter(x=>x!==255);
-  summary.innerHTML='<div class="stat"><b>'+active.length+'</b><span>Current Bench</span></div><div class="stat"><b>'+st.maxBench+'</b><span>Maximum Bench Available</span></div><div class="stat"><b>'+st.players.length+'</b><span>Total Squad · Unchanged</span></div>';
+  summary.innerHTML='<div class="stat"><b>'+active.length+'</b><span>Current Bench</span></div><div class="stat"><b>'+st.maxBench+'</b><span>Maximum Save Slots</span></div><div class="stat"><b>'+st.players.length+'</b><span>Total Squad · Unchanged</span></div>';
   input.min='0';input.max=String(st.maxBench);input.value=String(active.length);input.disabled=false;apply.disabled=false;
   xi.innerHTML=st.order.slice(0,11).map((idx,i)=>'<div class="item"><span><strong>'+esc(i+1)+'. '+esc(gameplanMemberLabel(st,idx))+'</strong><small>Starting XI · Player slot '+(idx+1)+'</small></span><span class="pill">START</span></div>').join('');
   bench.innerHTML=active.map((idx,i)=>'<div class="item"><span><strong>'+esc(i+1)+'. '+esc(gameplanMemberLabel(st,idx))+'</strong><small>Gameplan bench · Player slot '+(idx+1)+'</small></span><span class="pill">SUB</span></div>').join('')||'<div class="notice">လက်ရှိ Substitute slot မရှိသေးပါ။</div>';
   info.className='status good';
-  info.textContent='Current bench '+active.length+' ယောက်။ လက်ရှိ Squad ထဲက player '+st.players.length+' ယောက်အနက် maximum '+st.maxBench+' ယောက်အထိ Gameplan မှာထားနိုင်သည်။ Total Squad ကို မပြောင်းပါ။';
+  info.textContent='Save ထဲတွင် Bench အဖြစ် ထည့်နိုင်သည့် အများဆုံး slot '+st.maxBench+' ခု။ Master League မှ Match Plan သို့ auto-sync လုပ်သော်လည်း ဒီ field က ပွဲအတွင်း လူစားလဲခွင့်ကို တိုးပေးကြောင်း မအတည်ပြုရသေးပါ။ Total Squad / Player ID / Serial ကို မပြောင်းပါ။';
   apply.onclick=()=>{
    try{
     const next=Number(input.value);
