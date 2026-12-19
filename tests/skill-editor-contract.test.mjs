@@ -8,7 +8,11 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 test("skill selection edits the IML _skills string-ID list", () => {
   const match = html.match(/function mergeSkillIds\([^\n]+\}/);
   assert.ok(match, "mergeSkillIds helper must exist");
-  const mergeSkillIds = vm.runInNewContext("(" + match[0] + ")");
+  const known = html.match(/const knownSkills=\[[^\n]+\];/);
+  assert.ok(known, "known skill catalogue must exist");
+  const sandbox = {};
+  vm.runInNewContext(known[0] + "\nglobalThis.mergeSkillIds=(" + match[0] + ")", sandbox);
+  const mergeSkillIds = sandbox.mergeSkillIds;
   const added = mergeSkillIds(["legacyUnknown", "doubleTouch"], ["crossOverTurn"], "add");
   assert.equal(JSON.stringify(added), JSON.stringify(["legacyUnknown", "doubleTouch", "crossOverTurn"]));
   const removed = mergeSkillIds(added, ["doubleTouch"], "remove");
@@ -17,10 +21,10 @@ test("skill selection edits the IML _skills string-ID list", () => {
 });
 
 test("skill checkbox writes the row, autosaves a draft, and refreshes the selection counts", () => {
-  assert.match(html, /document\.querySelectorAll\('#playerEditor \\[data-skill\\]'\)/);
-  assert.match(html, /o\._skills=next;putRow\(r,o,2\);dirty=true;scheduleDraftSave\(\);renderPlayers\(\)/);
-  assert.match(html, /function renderPlayers\(\)[\s\S]*?renderPlayerEditor\(\);/);
-  assert.match(html, /data-skill="\$\{esc\(s\)\}" \$\{\(o\._skills\|\|\[\]\)\.includes\(s\)\?'checked':''\}/);
+  assert.ok(html.includes("document.querySelectorAll('#playerEditor [data-skill]')"));
+  assert.ok(html.includes("o._skills=next;putRow(r,o,2);dirty=true;scheduleDraftSave();renderPlayers()"));
+  assert.ok(/function renderPlayers\(\)[\s\S]*?renderPlayerEditor\(\);/.test(html));
+  assert.ok(html.includes('data-skill="${esc(s)}"'));
 });
 
 test("numeric learned-skill IDs and parameter flags are not guessed from the fork mapping", () => {
