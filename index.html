@@ -137,14 +137,10 @@ summary{padding:3px}
 (()=>{'use strict';
 const $=id=>document.getElementById(id);let originalBytes=null,root=null,bulkSelected=new Set(),playerRows=[],coachRows=[],squadRow=null,playerMeta=[],coachMeta=[],selectedPlayer=0,selectedCoach=0,dirty=false;
 const knownSkills=['acrobaticClear','acrobaticFinishing','aerialSuperiority','blocker','bulletHeader','captaincy','chipShotControl','crossOverTurn','cutBehindTurn','dippingShot','doubleTouch','earlyCross','edgedCrossing','fightingSpirit','firstTimeShot','flipFlap','gamesmanship','gkDirectDefending','gkHighPunt','gkLongThrow','gkPenaltySaver','headingSkill','hellTrick','incisiveRun','interception','longBallExpert','longRangeDrive','longRangeShooting','longThrow','lowLoftedPass','manMarking','marseilleTurn','momentumDribbling','oneTouchPass','outsideCurler','penaltySpecialist','phenomenalFinishing','phenomenalPassing','pinpointCrossing','risingShots','scissorsFeint','slidingTackle','sombrero','stepOnSkillControl','superSub','throughPassing','trackBack','weightedPass','willPower','accelerationBurst','aerialForte','attackingSurge','fortress','gkLowPunt','longReachTackle','lowScreamer','rabona','visionaryPass','GKHighPunt','GKLongThrow','GKLowPunt','GKPknuckleShot','GKSaver','attackTrigger','blitzCurler','knuckleShot','magneticFeet','mazingRun','noLookPass','scotchMove','shadowHunt','tapTrick','trickster'];
-// Conservative empirical skill flags checked against the currently available
-// Touchline save (26 players). Enable only mappings with >=2 players carrying
-// the skill, >=2 without it, and a perfect 1/0 match in this sample.
-// Other IDs remain _skills-only until independent before/after saves confirm them.
-// No parameter index is currently safe to write. Historical S2/S3 comparisons
-// show _skills changes without corresponding changes at the proposed parameter
-// slots. Keep skill edits confined to the native _skills ID array until proven.
-// Candidate correlations from a single save are not treated as mappings.
+// IML write contract, based on archived saves and a separate 30-player Backup → Edited pair:
+// skill edits are stored in _skills; 28 player records changed _skills while
+// parameters and additional_skill_id stayed unchanged. No skill-to-parameter
+// mapping is safe to write. Keep the external PlayerSkill.bin numeric map read-only.
 const skillParameterIndex=Object.freeze({});
 function validateSkillParameterSync(o,ids){
  const mapped=ids.filter(id=>Number.isInteger(skillParameterIndex[id]));
