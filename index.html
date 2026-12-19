@@ -147,6 +147,9 @@ summary{padding:3px}
  <div class="panel">
   <h3>Substitute Bench · Current order</h3>
   <div id="gameplanBenchList" class="playerlist"></div>
+  <h3>Available Squad Players · Select Bench</h3>
+  <p class="sub">Starting XI မှလွဲ၍ Matchday Bench ထဲထည့်လိုသော Player များကို ကိုယ်တိုင်ရွေးပါ။ Save ထဲက Player List ကို မပြောင်းပါ။</p>
+  <div id="gameplanBenchCandidates" class="playerlist"></div>
   <p class="notice">ဒီလုပ်ဆောင်ချက်သည် Save ထဲရှိ match_plan_settings.order ကိုသာ ပြင်သည်။ Game ထဲက လူစားလဲခွင့်အရေအတွက် (in-match substitution allowance) ကို ပြောင်းပေးကြောင်း မသက်သေပြရသေးပါ။ Export မလုပ်မီ Backup ထားပြီး duplicate save ဖြင့် စမ်းသပ်ပါ။</p>
  </div>
 </section>
@@ -612,43 +615,44 @@ function gameplanMemberLabel(state,index){
  return ix>=0?playerLabel(ix):'Unknown player · '+String(ref?.id??'No ID');
 }
 function renderGameplanBenchEditor(){
- const summary=$('gameplanBenchSummary'),info=$('gameplanBenchInfo'),input=$('gameplanBenchCount'),xi=$('gameplanStartingXI'),bench=$('gameplanBenchList'),apply=$('gameplanBenchApply');
+ const summary=$('gameplanBenchSummary'),info=$('gameplanBenchInfo'),input=$('gameplanBenchCount'),xi=$('gameplanStartingXI'),bench=$('gameplanBenchList'),candidates=$('gameplanBenchCandidates'),apply=$('gameplanBenchApply');
  if(!root){info.textContent='Save Import လုပ်ပါ။';apply.disabled=true;return}
  try{
-  const st=getGameplanBenchState(),active=st.order.slice(11).filter(x=>x!==255);
+  const st=getGameplanBenchState(),active=st.order.slice(11).filter(x=>x!==255),starting=st.order.slice(0,11),startingSet=new Set(starting);
   summary.innerHTML='<div class="stat"><b>'+active.length+'</b><span>Current Bench</span></div><div class="stat"><b>'+st.maxBench+'</b><span>Maximum Save Slots</span></div><div class="stat"><b>'+st.players.length+'</b><span>Total Squad · Unchanged</span></div>';
   input.min='0';input.max=String(st.maxBench);input.value=String(active.length);input.disabled=false;apply.disabled=false;
-  xi.innerHTML=st.order.slice(0,11).map((idx,i)=>'<div class="item"><span><strong>'+esc(i+1)+'. '+esc(gameplanMemberLabel(st,idx))+'</strong><small>Starting XI · Player slot '+(idx+1)+'</small></span><span class="pill">START</span></div>').join('');
+  xi.innerHTML=starting.map((idx,i)=>'<div class="item"><span><strong>'+esc(i+1)+'. '+esc(gameplanMemberLabel(st,idx))+'</strong><small>Starting XI · Player slot '+(idx+1)+'</small></span><span class="pill">START</span></div>').join('');
   bench.innerHTML=active.map((idx,i)=>'<div class="item"><span><strong>'+esc(i+1)+'. '+esc(gameplanMemberLabel(st,idx))+'</strong><small>Gameplan bench · Player slot '+(idx+1)+'</small></span><span class="pill">SUB</span></div>').join('')||'<div class="notice">လက်ရှိ Substitute slot မရှိသေးပါ။</div>';
-  info.className='status good';
-  info.textContent='Save ထဲတွင် Bench အဖြစ် ထည့်နိုင်သည့် အများဆုံး slot '+st.maxBench+' ခု။ Master League မှ Match Plan သို့ auto-sync လုပ်သော်လည်း ဒီ field က ပွဲအတွင်း လူစားလဲခွင့်ကို တိုးပေးကြောင်း မအတည်ပြုရသေးပါ။ Total Squad / Player ID / Serial ကို မပြောင်းပါ။';
+  const available=st.players.map((slot,index)=>({slot,index})).filter(x=>!startingSet.has(x.index));
+  candidates.innerHTML=available.map(({index})=>'<label class="item" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" class="gameplan-bench-pick" value="'+index+'" '+(active.includes(index)?'checked':'')+' style="width:18px;height:18px"><span><strong>'+esc(gameplanMemberLabel(st,index))+'</strong><small>Squad player slot '+(index+1)+(active.includes(index)?' · Current bench':'')+'</small></span></label>').join('')||'<div class="notice">ရွေးချယ်နိုင်တဲ့ Player မရှိပါ။</div>';
+  const syncCount=()=>{const n=candidates.querySelectorAll('.gameplan-bench-pick:checked').length;input.value=String(n);info.className='status warn';info.textContent='Bench အတွက် '+n+' ယောက် ရွေးထားသည်။ Apply လုပ်ရန် ရွေးထားသော အရေအတွက်နှင့် Bench Count ကိုက်ညီရမည်။'};
+  candidates.querySelectorAll('.gameplan-bench-pick').forEach(el=>el.addEventListener('change',syncCount));
+  input.onchange=()=>{const n=candidates.querySelectorAll('.gameplan-bench-pick:checked').length;if(Number(input.value)!==n){info.className='status warn';info.textContent='Bench Count '+input.value+' ဖြစ်သော်လည်း Player '+n+' ယောက်သာ ရွေးထားသည်။ အရေအတွက်ကို ကိုက်ညီအောင်ရွေးပါ။'}};
+  info.className='status warn';
+  info.textContent='Starting XI ကို မပြောင်းဘဲ Bench Player များကို ကိုယ်တိုင်ရွေးပါ။ Save ထဲရှိ player_list / Total Squad / Player ID / Serial များကို မပြောင်းပါ။';
   apply.onclick=()=>{
    try{
-    const next=Number(input.value);
+    const next=Number(input.value),selected=[...candidates.querySelectorAll('.gameplan-bench-pick:checked')].map(el=>Number(el.value));
     if(!Number.isInteger(next)||next<0||next>st.maxBench)throw Error('Bench အရေအတွက်ကို 0–'+st.maxBench+' အတွင်း ထည့်ပါ။');
+    if(selected.length!==next)throw Error('Bench Count နဲ့ ရွေးထားတဲ့ Player အရေအတွက် မတူပါ။ '+selected.length+' ယောက် ရွေးထားသည်။');
+    if(new Set(selected).size!==selected.length||selected.some(i=>!Number.isInteger(i)||i<0||i>=st.players.length||startingSet.has(i)))throw Error('ရွေးထားသော Player index မမှန်ပါ သို့မဟုတ် Starting XI ထဲပါနေသည်။');
     const fresh=getGameplanBenchState();
     if(fresh.players.length!==st.players.length||fresh.order.length!==st.order.length)throw Error('Squad structure ပြောင်းသွားသည်။ ပြန်ဖွင့်ပြီးမှ လုပ်ပါ။');
-    const starting=fresh.order.slice(0,11);
-    const existing=fresh.order.slice(11).filter(x=>x!==255);
-    const used=new Set([...starting,...existing]);
-    const desired=existing.slice(0,next);
-    if(desired.length<next){
-     for(let i=0;i<fresh.players.length&&desired.length<next;i++)if(!used.has(i)){desired.push(i);used.add(i);}
-    }
-    if(desired.length!==next)throw Error('လိုအပ်တဲ့ bench player အရေအတွက်ကို လက်ရှိ Squad ထဲမှာ မရနိုင်ပါ။');
-    const nextOrder=[...starting,...desired,...Array(fresh.order.length-11-desired.length).fill(255)];
+    const freshStarting=fresh.order.slice(0,11);
+    if(freshStarting.some((v,i)=>v!==starting[i]))throw Error('Starting XI ပြောင်းသွားသည်။ Save ကို ပြန်စစ်ပြီးမှ လုပ်ပါ။');
     beginHistoryMutation();
+    const nextOrder=[...freshStarting,...selected,...Array(fresh.order.length-11-selected.length).fill(255)];
     fresh.squad.squad_data.squad_gameplan.match_plan_settings.order=nextOrder;
     fresh.row[1]=stringifyLosslessJSON(fresh.squad);
     dirty=true;
     queueHistoryCommit();
     renderGameplanBenchEditor();
-    setStatus('Gameplan Substitute Bench ကို '+next+' ယောက်အဖြစ် ပြင်ပြီးပါပြီ။ Total Squad / Player ID / Serial မပြောင်းထားပါ။','good');
+    setStatus('Gameplan Bench ကို '+next+' ယောက်အဖြစ် ပြင်ပြီးပါပြီ။ Total Squad / Player List / Player ID / Serial မပြောင်းထားပါ။','good');
    }catch(e){info.className='status bad';info.textContent='မပြင်နိုင်ပါ: '+e.message;setStatus(e.message,'bad')}
   };
  }catch(e){
   summary.innerHTML='<div class="stat"><b>—</b><span>Unavailable</span></div>';
-  input.disabled=true;apply.disabled=true;xi.innerHTML='';bench.innerHTML='';
+  input.disabled=true;apply.disabled=true;xi.innerHTML='';bench.innerHTML='';if(candidates)candidates.innerHTML='';
   info.className='status warn';info.textContent='ဒီ Save ကို လုံခြုံစွာ မပြင်နိုင်ပါ: '+e.message;
  }
 }
