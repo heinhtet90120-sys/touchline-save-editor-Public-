@@ -49,3 +49,10 @@ test("raw editor remains byte-safe and separate from 0–99 named rating control
   assert.match(html, /data-param="\$\{j\}" value="\$\{esc\(v\)\}" min="0" max="255" step="1"/);
   assert.match(html, /valid=raw\?Number\.isSafeInteger\(v\)&&v>=0&&v<=255:Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
+
+test("external native skill mappings remain research-only until IML proof exists", () => {
+  assert.match(html, /const skillParameterIndex=Object\.freeze\(\{\}\)/);
+  assert.match(html, /No parameter index is currently safe to write/);
+  assert.match(html, /o\._skills=next/);
+  assert.match(html, /parameters\[0–146\] ကိုလည်း မထိပါ/);
+});
