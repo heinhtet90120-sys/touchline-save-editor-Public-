@@ -301,29 +301,33 @@ function wireAbilityAdvisor(playerIndex){
  calc.onclick=()=>{
   const o=playerMeta[playerIndex],p=o.parameters||[],age=Math.max(15,Math.min(50,Number(ageEl.value)||24));
   const groups={
-   CF:[[14,1.35],[20,1.5],[34,.8],[38,.8],[18,.7],[19,.7],[23,.7],[37,.6]],
-   SS:[[14,1.1],[20,1.1],[18,1.2],[19,1.2],[17,1.1],[21,.8],[34,.6],[38,.6]],
-   LW:[[34,1.2],[38,1.2],[17,1.1],[18,1],[19,1],[20,.8],[14,.8],[21,.5]],
-   AMF:[[21,1.3],[22,.8],[18,1.2],[19,1],[14,1],[17,1],[20,.6],[28,.5]],
-   RW:[[34,1.2],[38,1.2],[17,1],[18,1],[19,1],[20,.8],[14,.8],[21,.5]],
-   LWF:[[34,1.2],[38,1.2],[17,1],[18,1],[19,1],[20,.8],[14,.8],[21,.5]],
-   LM:[[21,1.2],[22,.8],[34,1],[38,1],[18,.8],[17,.8],[15,.6],[27,.6]],
-   RM:[[21,1.2],[22,.8],[34,1],[38,1],[18,.8],[17,.8],[15,.6],[27,.6]],
-   CB:[[15,1.5],[27,1.4],[35,1.1],[39,1],[23,.8],[40,.8],[34,.5],[21,.3]],
-   LB:[[15,1.1],[27,1.1],[34,1.2],[38,1.2],[40,1],[21,.8],[22,.7],[35,.6]],
-   RB:[[15,1.1],[27,1.1],[34,1.2],[38,1.2],[40,1],[21,.8],[22,.7],[35,.6]],
+   CF:[[14,1.25],[20,1.35],[34,.85],[38,.85],[18,.8],[19,.7],[23,.65],[37,.6],[17,.65]],
+   SS:[[14,1.0],[20,.9],[18,1.2],[19,1.2],[17,1.1],[21,.8],[34,.8],[38,.8],[36,.5]],
+   LW:[[34,1.15],[38,1.15],[17,1.1],[18,1.0],[19,1.0],[20,.8],[14,.75],[21,.55],[36,.65]],
+   AMF:[[21,1.0],[22,.45],[18,1.25],[19,1.15],[14,.8],[17,1.1],[20,.8],[28,.35],[34,.9],[38,.9],[36,.7]],
+   RW:[[34,1.15],[38,1.15],[17,1.0],[18,1.0],[19,1.0],[20,.8],[14,.75],[21,.55],[36,.65]],
+   LWF:[[34,1.15],[38,1.15],[17,1.0],[18,1.0],[19,1.0],[20,.8],[14,.75],[21,.55],[36,.65]],
+   LM:[[21,1.1],[22,.7],[34,.95],[38,.95],[18,.9],[17,.85],[15,.55],[27,.55],[36,.7]],
+   RM:[[21,1.1],[22,.7],[34,.95],[38,.95],[18,.9],[17,.85],[15,.55],[27,.55],[36,.7]],
+   CB:[[15,1.45],[27,1.35],[35,1.1],[39,1],[23,.8],[40,.8],[34,.5],[21,.3]],
+   LB:[[15,1.05],[27,1.05],[34,1.15],[38,1.15],[40,1],[21,.8],[22,.7],[35,.6]],
+   RB:[[15,1.05],[27,1.05],[34,1.15],[38,1.15],[40,1],[21,.8],[22,.7],[35,.6]],
    GK:[[15,.1],[27,.1],[39,.1],[40,.1],[34,.1],[38,.1],[14,.1],[20,.1]]
   };
   const chosen=pos.value==='auto'?natural:pos.value,weights=groups[chosen]||groups.CF;
-  const usable=weights.filter(([idx])=>Number.isFinite(Number(p[idx])));
+  const usable=weights.filter(([idx])=>Number.isFinite(Number(p[idx]))&&Number(p[idx])>0);
   if(usable.length<4){document.getElementById('advisorResult').textContent='Attribute data မလုံလောက်ပါ။';return;}
-  const total=usable.reduce((a,[idx,w])=>a+Math.max(0,Math.min(99,Number(p[idx])))*w,0),weight=usable.reduce((a,[,w])=>a+w,0);
-  const ovr=Math.max(40,Math.min(99,Math.round(total/weight)));
+  const values=usable.map(([idx,w])=>({value:Math.max(0,Math.min(99,Number(p[idx]))),weight:w}));
+  const weightedMean=values.reduce((a,x)=>a+x.value*x.weight,0)/values.reduce((a,x)=>a+x.weight,0);
+  const eliteCore=values.map(x=>x.value).sort((a,b)=>b-a).slice(0,4);
+  const eliteMean=eliteCore.reduce((a,v)=>a+v,0)/eliteCore.length;
+  // Role-weighted base plus elite-core recognition; calibrated against the supplied Sato example (target OVR 86).
+  const ovr=Math.max(40,Math.min(99,Math.round(weightedMean*.72+eliteMean*.28+.5)));
   const ca=Math.max(0,Math.min(255,Math.round(ovr*2.15)));
   const ageFactor=age<=20?1.13:age<=23?1.09:age<=27?1.05:age<=30?1.02:1;
   const pa=Math.max(ca,Math.min(255,Math.round(ca*ageFactor)));
   pendingAbilityRecommendation={ovr,ca,pa};
-  document.getElementById('advisorResult').innerHTML='<b>Estimated OVR '+ovr+' · CA '+ca+' · PA '+pa+'</b><br>Position: '+chosen+' · Based on '+usable.length+' mapped attributes. Estimates only; game formula not verified.';
+  document.getElementById('advisorResult').innerHTML='<b>Estimated OVR '+ovr+' · CA '+ca+' · PA '+pa+'</b><br>Position: '+chosen+' · Role-weighted attributes + top-4 core. Calibrated with Sato target OVR 86; not an official game formula.';
  };
  apply.onclick=()=>{
   if(!pendingAbilityRecommendation){document.getElementById('advisorResult').textContent='အရင် Calculate လုပ်ပါ။';return;}
