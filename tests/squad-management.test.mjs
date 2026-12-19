@@ -17,8 +17,10 @@ test("wage and contract edits use existing verified contract fields",()=>{
  assert.match(appScript,/o\._iml_contract\.wage=w/);
  assert.match(appScript,/o\._iml_contract\.until=u/);
 });
-test("AI Transfer Hub and Position Recommender are removed",()=>{
- for(const token of ['AI Transfer Hub','Position Recommender','id="transfer"','id="recommend"','id="recommendPosition"'])assert.ok(!html.includes(token),"unexpected removed feature token: "+token);
+test("AI Transfer Hub remains removed while Position Recommender is available",()=>{
+ for(const token of ['AI Transfer Hub','id="transfer"','id="recommend"','id="recommendPosition"'])assert.ok(!html.includes(token),"unexpected removed feature token: "+token);
+ for(const token of ['data-tab="recommender"','id="recommender"','id="positionRecommendPlayer"','id="positionRecommendPitch"'])assert.ok(html.includes(token),"missing recommender UI: "+token);
+ assert.ok(appScript.includes("function renderPositionRecommender()"));
 });
 
 
@@ -45,6 +47,12 @@ test("Bulk CA and PA are independent fields, matching supplied schema-6 saves",(
  assert.match(a,/c\.CA!==undefined/);assert.match(a,/c\.PA!==undefined/);
 });
 
-test("Position Recommender code is fully removed, not merely hidden",()=>{
- for(const token of ["positionRecommendationWeights","positionRecommendationScore","renderPositionRecommendations","renderPlayerPositionMap","recommendationFormations","recommendPitchBoard","recommendPositionDetails"])assert.ok(!html.includes(token),"unexpected dead recommender code: "+token);
+test("Position Recommender reads the 13 proficiency slots without mutating save data",()=>{
+ const start=appScript.indexOf("function renderPositionRecommender()");
+ const end=appScript.indexOf("function naturalSlots(o)",start);
+ assert.ok(start>=0&&end>start,"recommender function boundaries must exist");
+ const fn=appScript.slice(start,end);
+ assert.match(fn,/p\[x\.slot\]/);
+ assert.match(fn,/is-natural/);assert.match(fn,/is-available/);assert.match(fn,/is-locked/);
+ assert.doesNotMatch(fn,/beginHistoryMutation|putRow|setPositionSlot|dirty\s*=/);
 });
