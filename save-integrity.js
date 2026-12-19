@@ -34,6 +34,39 @@ function validate(doc,parseJSON){
  if(players)players.rows.forEach((row,i)=>{const label="Player row "+(i+1);if(!Array.isArray(row)||row.length<3){fail(label+" row array ပျက်နေသည်။");return;}if(!isInt64(row[0]))fail(label+" ID သည် signed 64-bit integer မဟုတ်ပါ။");if(!isInt64(row[1]))fail(label+" serial သည် signed 64-bit integer မဟုတ်ပါ။");const p=parseRow(row[2],label);if(p)checkPlayer(p,label);});
  if(coaches)coaches.rows.forEach((row,i)=>{const label="Coach row "+(i+1);if(!Array.isArray(row)||row.length<3){fail(label+" row array ပျက်နေသည်။");return;}if(!isInt64(row[0]))fail(label+" coach_id သည် signed 64-bit integer မဟုတ်ပါ။");if(!isInt64(row[1]))fail(label+" serial သည် signed 64-bit integer မဟုတ်ပါ။");const c=parseRow(row[2],label);if(!c)return;for(const k of ["possession","short_counter","long_ball","long_counter","side_attack","overload"])if(c[k]!==undefined&&!isIntegerBetween(c[k],0,100))fail(label+" "+k+" သည် 0–100 integer ဖြစ်ရမည်။");if(c.age!==undefined&&!isIntegerBetween(c.age,0,120))fail(label+" age သည် 0–120 integer ဖြစ်ရမည်။");if(c.ability_id!==undefined&&(!Array.isArray(c.ability_id)||c.ability_id.some(v=>!isIntegerBetween(v,0,255))))fail(label+" ability_id သည် 0–255 integer array ဖြစ်ရမည်။");});
  if(squads){if(squads.rows.length!==1)warn("Squad row အရေအတွက် 1 မဟုတ်ပါ ("+squads.rows.length+")။ လက်ရှိ editor သည် ပထမ row ကိုသာ အသုံးပြုသည်။");if(!squads.rows.length)fail("Squad table တွင် row မရှိပါ။");else{const row=squads.rows[0];if(!Array.isArray(row)||row.length<2)fail("Squad row structure မမှန်ပါ။");else{if(!isInt64(row[0]))fail("Squad ID သည် signed 64-bit integer မဟုတ်ပါ။");const s=parseRow(row[1],"Squad row 1");if(s&&!s.squad_data)fail("Squad JSON တွင် squad_data မရှိပါ။");}}}
+ // Read-only diagnostics for the Master League -> match-plan bridge.
+ // These are warnings, not schema failures: the game may regenerate the plan at match start.
+ if(squads?.rows?.length){
+  const row=squads.rows[0];
+  if(Array.isArray(row)&&typeof row[1]==="string"){
+   const squad=parseRow(row[1],"Squad row 1");
+   const sd=squad?.squad_data,refs=sd?.player_list,order=sd?.squad_gameplan?.match_plan_settings?.order;
+   if(Array.isArray(refs)){
+    if(refs.length<11||refs.length>40)warn("Squad player_list အရေအတွက် "+refs.length+" သည် လက်ရှိလေ့လာထားသော 11–40 range ပြင်ပဖြစ်သည်။ မူရင်းအတိုင်း ထိန်းသိမ်းထားသည်။");
+    const seenRefs=new Set(),knownRefs=new Set((players?.rows||[]).filter(r=>Array.isArray(r)&&r.length>=2).map(r=>String(r[0])+"\\u0000"+String(r[1])));
+    refs.forEach((slot,i)=>{
+     const ref=slot?.gameplayer_id;
+     if(!ref||ref.id===undefined||ref.serial===undefined){warn("Squad player_list["+i+"] တွင် gameplayer_id id/serial မပြည့်စုံပါ။");return;}
+     const key=String(ref.id)+"\\u0000"+String(ref.serial);
+     if(seenRefs.has(key))warn("Squad player_list တွင် ID + serial ထပ်နေသည် (slot "+i+")။");
+     seenRefs.add(key);
+     if(knownRefs.size&&!knownRefs.has(key))warn("Squad player_list["+i+"] ၏ ID + serial ကို gameplayers table တွင် မတွေ့ပါ။");
+    });
+   }else warn("Squad တွင် player_list array မတွေ့ပါ။ Match-plan diagnostic မလုပ်နိုင်ပါ။");
+   if(Array.isArray(order)){
+    if(order.length<11||order.length>40)warn("match_plan_settings.order length "+order.length+" သည် လေ့လာထားသော 11–40 range ပြင်ပဖြစ်သည်။");
+    const used=new Set();
+    order.forEach((v,i)=>{
+     if(v===255)return;
+     if(!Number.isInteger(v)||v<0||v>=(Array.isArray(refs)?refs.length:0))warn("Gameplan order["+i+"] သည် valid player_list index သို့မဟုတ် 255 မဟုတ်ပါ။");
+     else if(used.has(v))warn("Gameplan order တွင် player_list index "+v+" ထပ်နေသည်။");
+     else used.add(v);
+    });
+    const starting=order.slice(0,11);
+    if(starting.length!==11||starting.some(v=>!Number.isInteger(v)||v===255||v<0||v>=(Array.isArray(refs)?refs.length:0))||new Set(starting).size!==11)warn("Gameplan Starting XI 11 slots ကို မပြည့်စုံ/မထပ်မနေကြောင်း အတည်မပြုနိုင်ပါ။");
+   }else warn("squad_gameplan.match_plan_settings.order မတွေ့ပါ။ Substitute editor ကို မသုံးနိုင်ပါ။");
+  }
+ }
  function checkMeta(key,fn){const raw=doc.meta?.[key];if(raw===undefined)return;const value=parseRow(raw,"meta."+key);if(value)fn(value);}
  checkMeta("iml_coach_v1",c=>{
   if(c.attributes!==undefined){if(!c.attributes||typeof c.attributes!=="object"||Array.isArray(c.attributes))fail("Manager attributes object မမှန်ပါ။");else for(const k of ["coaching","negotiation","youth","management"])if(c.attributes[k]!==undefined&&!isIntegerBetween(c.attributes[k],0,100))fail("Manager "+k+" သည် 0–100 integer ဖြစ်ရမည်။");}
