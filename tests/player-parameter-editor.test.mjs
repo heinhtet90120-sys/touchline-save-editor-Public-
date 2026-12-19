@@ -47,6 +47,20 @@ test("named attribute controls use 21 unique, non-position parameter slots", () 
   assert.match(html, /data-rating-param="14" value="\$\{esc\(\(o\.parameters\|\|\[\]\)\[14\]\)\}" min="0" max="99" step="1"/);
 });
 
+test("goalkeeper rating editor maps five GK fields to save parameter slots and native reference bits", () => {
+  for (const [name, index, bit] of [
+    ["GK Awareness", 16, 472],
+    ["GK Catching", 29, 416],
+    ["GK Parrying", 30, 466],
+    ["GK Reflexes", 31, 460],
+    ["GK Reach", 32, 422]
+  ]) {
+    assert.match(html, new RegExp("\\[\\s*'"+name+"',\\s*"+index+",\\s*"+bit+"\\s*\\]"));
+  }
+  assert.match(html, /w\\?\.pos==='GK'\\|\\|Number\\(\\(o\.parameters\\|\\|\\[\\]\\)\\[13\\]\\)>0/);
+  assert.match(html, /data-rating-param="\\'+index\\+'/);
+});
+
 test("raw editor remains byte-safe and separate from 0–99 named rating controls", () => {
   assert.match(html, /data-param="\$\{j\}" value="\$\{esc\(v\)\}" min="0" max="255" step="1"/);
   assert.match(html, /valid=raw\?Number\.isSafeInteger\(v\)&&v>=0&&v<=255:Number\.isInteger\(v\)&&v>=0&&v<=99/);
