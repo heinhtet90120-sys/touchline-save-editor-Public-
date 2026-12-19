@@ -57,8 +57,8 @@ test("goalkeeper rating editor maps five GK fields to save parameter slots and n
   ]) {
     assert.match(html, new RegExp("\\[\\s*'"+name+"',\\s*"+index+",\\s*"+bit+"\\s*\\]"));
   }
-  assert.match(html, /w\\?\.pos==='GK'\\|\\|Number\\(\\(o\.parameters\\|\\|\\[\\]\\)\\[13\\]\\)>0/);
-  assert.match(html, /data-rating-param="\\'+index\\+'/);
+  assert.ok(html.includes("w?.pos==='GK'||Number((o.parameters||[])[13])>0"));
+  assert.ok(html.includes('data-rating-param="\\'+index+'\\'"));
 });
 
 test("raw editor remains byte-safe and separate from 0–99 named rating controls", () => {
