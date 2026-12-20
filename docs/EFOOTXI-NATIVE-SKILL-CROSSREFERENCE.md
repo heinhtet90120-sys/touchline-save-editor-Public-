@@ -1,14 +1,23 @@
-# IML Player Skills ↔ native parameter cross-reference
+# IML Player Skills native mapping and slot placement
 
 Date: 2026-12-21
 
-## Result
+## Key conclusion
 
-The earlier conclusion that no skill-to-parameter link could be used in IML was too conservative. Rechecking the supplied Sato 12 → 13 pair alongside the other supplied IML saves revealed a direct correspondence for the nine skills already present in Sato Save 12.
+The Player Skills editor previously changed only the _skills string list. That list is useful as a display/catalogue layer, but it is not sufficient to make a skill active in the game.
 
-In Save 12, all nine existing _skills IDs had value **1** at the corresponding native skill parameter index:
+The native player representation has two separate skill layers:
 
-| IML _skills ID | parameters[index] |
+1. **Innate skills:** binary flags in the 147-element parameters array.
+2. **Learned skills:** native numeric IDs in additional_skill_id.
+
+The public efootxi-derived reference implementation uses a maximum of **10 innate flags plus 5 learned slots**. It writes learned native IDs into additional_skill_id and sets is_skill_added to YES/NO. The app now uses this two-layer structure internally through the Player Skills screen; it does not add a separate Additional Skills editor.
+
+## Direct evidence from the supplied IML saves
+
+In Sato Save 12, all nine existing _skills IDs had value 1 at the corresponding native parameter index:
+
+| IML string ID | Native parameter index |
 |---|---:|
 | cutBehindTurn | 74 |
 | doubleTouch | 107 |
@@ -20,108 +29,123 @@ In Save 12, all nine existing _skills IDs had value **1** at the corresponding n
 | throughPassing | 110 |
 | trackBack | 93 |
 
-In Save 13, those same nine _skills IDs remained enabled, but eight of their parameter values were changed from 1 to non-binary values (6, 13, 11, 14, 19, 7, 6, 2); only cutBehindTurn → parameters[74] remained 1. This is consistent with the user's observation that changing a skill flag to arbitrary digits causes the in-game skill to stop appearing. The 29 newly added _skills IDs did not have their corresponding mapped native flags set in that comparison.
+In Save 13, those same nine _skills IDs remained present, but eight of the corresponding parameter values changed from 1 to non-binary values (6, 13, 11, 14, 19, 7, 6, 2); only cutBehindTurn → parameters[74] remained 1. This directly supports the rule that an enabled innate skill flag must be 1, not an arbitrary nonzero number.
 
-The Sato pair is not a single-variable test of every new skill, but it is direct IML evidence that the nine pre-existing skill strings and the listed parameter slots are linked. The efootxi native source supplies the wider 147-slot cross-reference. A separate check across six supplied save snapshots (162 player rows, with repeated players across snapshots) found the same 0/1 relationship for a number of additional skills, including cutBehindTurn, blocker, superSub, GK skills, noLookPass and several defensive skills.
+Save 13 also had 29 new _skills entries, but those entries did not receive corresponding native parameter flags or learned-slot IDs. The _skills list alone therefore did not represent the active native game state.
 
-## Mapped skills used by the editor
+Across six supplied save snapshots, 162 player rows were checked (some players repeat across snapshots). The additional_skill_id field existed but was empty in every inspected row. Thus the learned-slot layout is supported by the reference implementation, but there is not yet a supplied IML example with a non-empty additional_skill_id array.
 
-The native parameter indexes below are 0-based indexes into the 147-element parameters array. They are not native skill enum IDs.
+## Native skill map used by the editor
 
-| IML string ID | Parameter index | Evidence |
-|---|---:|---|
-| scissorsFeint | 70 | efootxi native map + IML cross-save |
-| flipFlap | 71 | efootxi native map + IML cross-save |
-| marseilleTurn | 72 | efootxi native map + IML cross-save |
-| sombrero | 73 | efootxi native map + IML cross-save |
-| cutBehindTurn | 74 | Direct Sato pair + cross-save |
-| scotchMove | 75 | efootxi native map |
-| headingSkill | 76 | efootxi native map + IML cross-save |
-| longRangeDrive | 77 | Direct Sato pair + cross-save |
-| knuckleShot | 78 | efootxi native map + IML cross-save |
-| acrobaticFinishing | 79 | efootxi native map + IML cross-save |
-| hellTrick | 80 | efootxi native map + IML cross-save |
-| firstTimeShot | 81 | Direct Sato pair + cross-save |
-| oneTouchPass | 82 | Direct Sato pair + cross-save |
-| weightedPass | 83 | efootxi native map + IML cross-save |
-| pinpointCrossing | 84 | efootxi native map + IML cross-save |
-| outsideCurler | 85 | Direct Sato pair + cross-save |
-| rabona | 86 | efootxi native map + IML cross-save |
-| lowLoftedPass | 87 | efootxi native map + IML cross-save |
-| gkLowPunt | 88 | efootxi native map + IML cross-save |
-| longThrow | 89 | efootxi native map + IML cross-save |
-| gkLongThrow | 90 | efootxi native map + IML cross-save |
-| gamesmanship | 91 | efootxi native map + IML cross-save |
-| manMarking | 92 | efootxi native map + IML cross-save |
-| trackBack | 93 | Direct Sato pair + cross-save |
-| acrobaticClear | 94 | efootxi native map + IML cross-save |
-| captaincy | 95 | efootxi native map + IML cross-save |
-| superSub | 96 | efootxi native map + IML cross-save |
-| fightingSpirit | 97 | efootxi native map + IML cross-save |
-| noLookPass | 98 | efootxi native map + IML cross-save |
-| penaltySpecialist | 99 | Direct Sato pair + cross-save |
-| gkPenaltySaver | 100 | efootxi native map + IML cross-save |
-| chipShotControl | 101 | efootxi native map + IML cross-save |
-| stepOnSkillControl | 102 | efootxi Sole Control correspondence + IML cross-save |
-| dippingShot | 103 | efootxi native map + IML cross-save |
-| risingShots | 104 | efootxi native map + IML cross-save |
-| gkHighPunt | 105 | efootxi native map + IML cross-save |
-| interception | 106 | efootxi native map + IML cross-save |
-| doubleTouch | 107 | Direct Sato pair + cross-save |
-| longRangeShooting | 109 | efootxi native map + IML cross-save |
-| throughPassing | 110 | Direct Sato pair + cross-save |
-| blocker | 111 | efootxi native map + IML cross-save |
-| aerialSuperiority | 112 | efootxi native map + IML cross-save |
-| slidingTackle | 113 | efootxi native map + IML cross-save |
-| phenomenalFinishing | 114 | efootxi native map + IML cross-save |
-| fortress | 115 | efootxi native map + IML cross-save |
-| momentumDribbling | 116 | efootxi native map + IML cross-save |
-| visionaryPass | 118 | efootxi native map + IML cross-save |
-| edgedCrossing | 119 | efootxi native map + IML cross-save |
-| blitzCurler | 120 | efootxi native map + IML cross-save |
-| bulletHeader | 121 | efootxi native map + IML cross-save |
-| phenomenalPassing | 122 | efootxi native map + IML cross-save |
-| aerialForte | 123 | efootxi native map + IML cross-save |
-| accelerationBurst | 124 | efootxi native map + IML cross-save |
-| longReachTackle | 125 | efootxi native map + IML cross-save |
-| gkDirectDefending | 126 | efootxi native map + IML cross-save |
-| lowScreamer | 127 | efootxi native map + IML cross-save |
-| magneticFeet | 130 | efootxi native map + IML cross-save |
-| shadowHunt | 132 | efootxi native map + IML cross-save |
-| attackingSurge | 133 | efootxi native map + IML cross-save |
-| tapTrick | 135 | efootxi native map + IML cross-save |
+Indexes are zero-based. The first number is the native skill ID for additional_skill_id; the second is the parameters index for the innate flag.
 
-The editor writes the mapped parameter flag as **1 when enabled** and **0 when disabled**. The IML _skills string list is still updated in the same operation. Native skill enum IDs are not written into the IML save, and additional_skill_id is not modified.
+| IML string ID | Native ID | Parameter index |
+|---|---:|---:|
+| scissorsFeint | 0 | 70 |
+| doubleTouch | 1 | 107 |
+| flipFlap | 2 | 71 |
+| marseilleTurn | 3 | 72 |
+| sombrero | 4 | 73 |
+| crossOverTurn | 5 | 108 |
+| cutBehindTurn | 6 | 74 |
+| scotchMove | 7 | 75 |
+| tapTrick | 8 | 135 |
+| stepOnSkillControl | 10 | 102 |
+| momentumDribbling | 11 | 116 |
+| accelerationBurst | 12 | 124 |
+| magneticFeet | 13 | 130 |
+| headingSkill | 15 | 76 |
+| bulletHeader | 16 | 121 |
+| longRangeDrive | 17 | 77 |
+| blitzCurler | 18 | 120 |
+| chipShotControl | 19 | 101 |
+| knuckleShot | 20 | 78 |
+| dippingShot | 21 | 103 |
+| risingShots | 22 | 104 |
+| longRangeShooting | 23 | 109 |
+| lowScreamer | 24 | 127 |
+| acrobaticFinishing | 27 | 79 |
+| hellTrick | 28 | 80 |
+| firstTimeShot | 29 | 81 |
+| phenomenalFinishing | 30 | 114 |
+| attackTrigger | 31 | 131 |
+| oneTouchPass | 32 | 82 |
+| throughPassing | 33 | 110 |
+| weightedPass | 34 | 83 |
+| pinpointCrossing | 35 | 84 |
+| edgedCrossing | 36 | 119 |
+| outsideCurler | 37 | 85 |
+| rabona | 38 | 86 |
+| noLookPass | 39 | 98 |
+| gameChangingPass | 40 | 117 |
+| visionaryPass | 41 | 118 |
+| phenomenalPassing | 42 | 122 |
+| lowLoftedPass | 44 | 87 |
+| gkLowPunt | 45 | 88 |
+| gkHighPunt | 46 | 105 |
+| longThrow | 47 | 89 |
+| gkLongThrow | 48 | 90 |
+| penaltySpecialist | 49 | 99 |
+| gkPenaltySaver | 50 | 100 |
+| gkDirectDefending | 53 | 126 |
+| gamesmanship | 55 | 91 |
+| manMarking | 56 | 92 |
+| trackBack | 57 | 93 |
+| interception | 58 | 106 |
+| blocker | 59 | 111 |
+| aerialSuperiority | 60 | 112 |
+| slidingTackle | 61 | 113 |
+| longReachTackle | 62 | 125 |
+| fortress | 64 | 115 |
+| acrobaticClear | 65 | 94 |
+| aerialForte | 66 | 123 |
+| shadowHunt | 67 | 132 |
+| captaincy | 69 | 95 |
+| superSub | 71 | 96 |
+| fightingSpirit | 72 | 97 |
+| attackingSurge | 73 | 133 |
+| willPower | — | 128 |
 
-## Ambiguous or currently unmapped IDs
+GKHighPunt, GKLongThrow and GKLowPunt are accepted as legacy uppercase aliases for the corresponding lowercase IDs.
 
-These IML IDs remain _skills-only until a reliable cross-reference is found:
+Attack Trigger is written to parameter 131. The external source's older generic map lists ID 31 at 128, but its current player-parameter normalizer explicitly corrects Attack Trigger to 131 and Willpower to 128. The editor follows that correction. Willpower has no native learned-slot ID in this map, so it can only occupy an innate parameter flag.
 
-- crossOverTurn: the old external cross-reference to parameter 108 was incorrect; the current native source labels that slot Chop Turn, not Cross Over Turn.
-- attackTrigger: conflicting external mappings exist (128 versus 131); not safe to guess.
-- earlyCross, longBallExpert, incisiveRun, mazingRun, trickster: no supported 147-slot mapping found.
-- GKPknuckleShot, GKSaver, and willPower: aliases/semantics are not sufficiently stable across the external source versions.
+Cross Over Turn maps to native ID 5 / parameter 108. The skill description identifies it as the faster Chop Turn variant; it is not an unrelated skill.
 
-The external source itself contains version-specific corrections and unresolved cases. In particular, its player_skills.py mapping and player_parameters.py normalization disagree about the Attack Trigger / Willpower slots. The editor therefore does not map attackTrigger or willPower.
+## Separate COM Playing Styles
+
+These IDs are not Player Skills and are not written to native skill slots:
+
+- earlyCross
+- incisiveRun
+- longBallExpert
+- mazingRun
+- trickster
+
+The reference player data exposes playerSkills and comSkills as separate arrays. Existing occurrences of these COM style IDs in _skills are preserved in the save, but they are hidden from the Player Skills editor and do not consume the 10+5 native skill capacity.
+
+## Unresolved IDs
+
+GKPknuckleShot and GKSaver have no confirmed native ID/parameter mapping in the inspected source. They remain preserved but read-only in the Player Skills screen. The editor does not guess their IDs.
 
 ## App behavior
 
-- Toggling a mapped Player Skill updates both _skills and its mapped parameters[index] flag (1/0).
-- Bulk add/remove performs the same paired update.
-- The selected-player **Repair mapped flags** action sets flags to 1 for currently enabled mapped skills. It deliberately does not clear any other parameter flags, to avoid deleting a flag whose IML string alias is unknown.
-- Every skill row displays its mapped parameter index and current raw flag, or PARAMETER MAP · pending for unresolved skills.
-- additional_skill_id is left untouched. It is a distinct native learned-skill slot field, and its semantics must not be conflated with the IML string catalogue.
-- Unknown _skills IDs and their order remain preserved.
+- A mapped Player Skill toggle updates the _skills catalogue and the native game layer together.
+- It fills an available innate parameter flag first (value 1); after 10 innate skills, it uses one of the 5 additional_skill_id slots.
+- Learned skills are stored as native numeric IDs in additional_skill_id. When that array changes, is_skill_added is updated to YES or NO.
+- Removing a skill clears its innate flag and/or removes its learned slot.
+- **Apply selected to Game** attempts to synchronize all selected mapped skills. If the selected set exceeds the native 10+5 capacity, it refuses the whole change rather than truncating or silently dropping skills.
+- COM styles and unresolved IDs are preserved without being written into the native Player Skill fields.
+- Unknown save fields remain untouched.
 
 ## Validation boundary
 
-The mapping is now supported by the Sato IML pair, cross-save observations and the external native source. It is not yet a physical in-game validation of every skill effect. The app should export a duplicate save for the next in-game check; do not claim every mapped skill has been tested in-game.
+The Sato IML pair directly confirms the nine listed parameter links and the 0/1 flag behavior. The 10+5 placement and additional_skill_id semantics come from the public efootxi-derived native implementation. The supplied IML files have no non-empty additional_skill_id example, so learned-slot export still needs a duplicate-save in-game test. Do not claim every skill effect has been physically verified in-game.
 
-## External references
+## References
 
-- efootxi public repository: https://github.com/SantiagoChenCN/efootxi
-- Native skill selector audit: https://github.com/SantiagoChenCN/efootxi/blob/main/docs/NATIVE_SKILL_SELECTOR.md
-- Native skill ID and parameter map: https://github.com/iOSVNNews/efootxi-ios/blob/main/efootxi/gateway-release/work/tools/player_skills.py
-- 147-slot parameter layout and normalization: https://github.com/iOSVNNews/efootxi-ios/blob/main/efootxi/gateway-release/work/tools/player_parameters.py
-- Compatibility caveats: https://github.com/SantiagoChenCN/efootxi/blob/main/docs/skills-compatibility.md
-- Sato Save 12 → 13: SATO-SAVE-12-13-REVERSE-ENGINEERING.md
+- Native skill IDs and parameter map: https://github.com/iOSVNNews/efootxi-ios/blob/main/efootxi/gateway-release/work/tools/player_skills.py
+- Native 10 innate / 5 learned placement: https://github.com/iOSVNNews/efootxi-ios/blob/main/efootxi/bridge/efootxi_panel_ios.py
+- Attack Trigger / Willpower correction: https://github.com/iOSVNNews/efootxi-ios/blob/main/efootxi/gateway-release/work/tools/player_parameters.py
+- Player Skills versus COM Skills and Cross Over Turn description: https://github.com/ryotaflash2009-bit/efootball-team-ai/blob/main/docs/player-detail-findings.md
+- Sato Save 12 → 13 reverse engineering: SATO-SAVE-12-13-REVERSE-ENGINEERING.md
