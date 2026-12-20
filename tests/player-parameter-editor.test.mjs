@@ -29,11 +29,10 @@ test("rating controls retain the documented 0–99 validation boundary", () => {
   assert.match(html, /Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
 
-test("skill UI retains candidate parameter mappings with binary-only protection", () => {
-  assert.match(html, /unmodified 23-player and 30-player Backup/);
-  assert.match(html, /skillParameterIndex\[id\]/);
-  assert.match(html, /parameters\[0–146\]/);
-  assert.match(html, /Game ထဲမှာ အကျိုးသက်ရောက်မှုကို စမ်းသပ်ရန် လိုသေးသည်/);
+test("skill UI shows 0/1 states while the save writer targets only _skills", () => {
+  assert.match(html, /\?'1 · ON':'0 · OFF'/);
+  assert.match(html, /_skills string-ID list ကိုသာ ပြင်သည်/);
+  assert.doesNotMatch(html, /skillParameterIndex|validateSkillParameterSync|setSkillParameterFlags/);
 });
 
 test("named attribute controls use 21 unique, non-position parameter slots", () => {
@@ -67,22 +66,22 @@ test("raw editor remains byte-safe and separate from 0–99 named rating control
   assert.match(html, /valid=raw\?Number\.isSafeInteger\(v\)&&v>=0&&v<=255:Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
 
-test("verified IML skill mappings sync native flags while ambiguous IDs remain ID-only", () => {
-  assert.match(html, /crossOverTurn:108/);
-  assert.match(html, /doubleTouch:107/);
-  assert.match(html, /const skillParameterIndex=Object\.freeze\(\{/);
-  assert.match(html, /function setSkillParameterFlags/);
-  assert.match(html, /SAVE ID/);
-  assert.match(html, /o\._skills=next/);
+test("skill checkbox handler writes only _skills and leaves raw save fields untouched", () => {
+  const start = html.indexOf("document.querySelectorAll('#playerEditor [data-skill]')");
+  const end = html.indexOf("document.querySelectorAll('#playerEditor [data-param]", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = html.slice(start, end);
+  assert.match(handler, /o\._skills=next/);
+  assert.doesNotMatch(handler, /parameters|additional_skill_id|setSkillParameterFlags/);
 });
 
-test("candidate skill sync never overwrites multi-valued IML parameter slots", () => {
-  const start = html.indexOf("function setSkillParameterFlags(o,ids,enabled)");
-  const end = html.indexOf("// The reference app's 10-slot picker", start);
+test("bulk skills do not alter raw parameters or additional_skill_id", () => {
+  const start = html.indexOf("function applyBulkSkills(mode)");
+  const end = html.indexOf("function applyBulkPreset()", start);
   assert.ok(start >= 0 && end > start);
-  const sync = html.slice(start, end);
-  assert.match(sync, /if\(current!==0&&current!==1\)continue;/);
-  assert.ok(sync.indexOf("if(current!==0&&current!==1)continue;") < sync.indexOf("o.parameters[index]=enabled?1:0"));
+  const source = html.slice(start, end);
+  assert.match(source, /o\._skills=next/);
+  assert.doesNotMatch(source, /parameters|additional_skill_id|setSkillParameterFlags/);
 });
 
 test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/PA", () => {
