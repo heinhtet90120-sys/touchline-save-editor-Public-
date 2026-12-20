@@ -33,7 +33,7 @@ test("skill UI shows 0/1 requested state and actual innate/learned native state"
   assert.match(html, /const skillNativeMap=Object\.freeze\(/);
   assert.match(html, /function addNativeSkill\(player,skillId\)/);
   assert.match(html, /function removeNativeSkill\(player,skillId,nextSkills\)/);
-  assert.match(html, /player\.additional_skill_id=\[\.\.\.slots,m\.id\]/);
+  assert.match(html, /player\.additional_skill_id=next/);
   assert.match(html, /player\.is_skill_added='YES'/);
 });
 
