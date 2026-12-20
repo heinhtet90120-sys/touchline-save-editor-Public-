@@ -70,6 +70,6 @@ test("ambiguous skills remain unmapped instead of guessing a native parameter sl
 
 test("unused additional-skills UI is removed while unrelated save data remains untouched", () => {
   assert.doesNotMatch(html, /Additional Skills \/ Raw IDs|additional_skill_id:/);
-  assert.match(html, /Player Skills နှင့် verified native flags ကိုသာ ပြင်ဆင်သည်/);
+  assert.match(html, /Player Skills နှင့် mapped native flags ကိုသာ ပြင်ဆင်သည်/);
   assert.doesNotMatch(html, /delete o\.additional_skill_id|o\.additional_skill_id\s*=/);
 });
