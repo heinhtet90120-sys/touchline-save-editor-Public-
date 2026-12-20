@@ -156,8 +156,13 @@ test("selected-skill apply refuses a 16th native skill without partially mutatin
     "cutBehindTurn","doubleTouch","firstTimeShot","longRangeDrive","oneTouchPass",
     "outsideCurler","penaltySpecialist","throughPassing","trackBack","momentumDribbling",
     "stepOnSkillControl","scissorsFeint","marseilleTurn","risingShots","phenomenalFinishing",
-    "longRangeShooting"
+    "longRangeShooting","dippingShot","bulletHeader","chipShotControl","acrobaticFinishing",
+    "sombrero","hellTrick","crossOverTurn","pinpointCrossing","weightedPass","phenomenalPassing",
+    "longBallExpert","lowLoftedPass","edgedCrossing","earlyCross","attackingSurge","captaincy",
+    "magneticFeet","mazingRun","tapTrick","shadowHunt","visionaryPass","attackTrigger"
   ];
+  assert.equal(selected.filter(id=>nativeHelpers.skillNativeMap[id]).length,35);
+  assert.equal(selected.filter(id=>nativeHelpers.COM_SKILL_IDS.has(id)).length,3);
   const player = { parameters: Array(147).fill(0), _skills: selected, additional_skill_id: [] };
   const oldFlags = [1,6,13,6,11,14,7,2,19];
   const indexes = [74,107,81,77,82,85,99,110,93];
