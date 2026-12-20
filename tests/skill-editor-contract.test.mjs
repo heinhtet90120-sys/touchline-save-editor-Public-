@@ -4,6 +4,14 @@ import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
+const skillStart = html.indexOf("const knownSkills=");
+const skillEnd = html.indexOf("const esc=", skillStart);
+const nativeHelpers = new Function(
+  "const esc = value => String(value);" +
+  html.slice(skillStart, skillEnd) +
+  "; return {knownSkills,COM_SKILL_IDS,skillNativeMap,addNativeSkill,removeNativeSkill,applySelectedSkillsToNative,nativeSkillState,nativeSkillCounts,cloneSkillDraft,readNativeSkillSlots};"
+)();
+
 test("skill selection merges validated string IDs without dropping unknown existing IDs", () => {
   assert.match(html, /function mergeSkillIds\(current,requested,mode\)/);
   assert.match(html, /const base=\[\.\.\.new Set\(Array\.isArray\(current\)\?current:\[\]\)\]/);
@@ -99,4 +107,74 @@ test("unknown IDs and COM styles are preserved, and no separate Additional Skill
   assert.match(html, /Preserve existing unknown IDs and stored order; never truncate player skill data/);
   assert.doesNotMatch(html, /Additional Skills \/ Raw IDs/);
   assert.doesNotMatch(html, /delete o\.additional_skill_id/);
+});
+
+test("native placement fills 10 innate flags, then five learned slots", () => {
+  const player = { parameters: Array(147).fill(0), _skills: [], additional_skill_id: [] };
+  const base = [
+    ["cutBehindTurn",74],["doubleTouch",107],["firstTimeShot",81],["longRangeDrive",77],
+    ["oneTouchPass",82],["outsideCurler",85],["penaltySpecialist",99],["throughPassing",110],
+    ["trackBack",93]
+  ];
+  for (const [id,index] of base) { player.parameters[index]=1; player._skills.push(id); }
+
+  nativeHelpers.addNativeSkill(player,"momentumDribbling");
+  player._skills.push("momentumDribbling");
+  assert.equal(player.parameters[116],1);
+  assert.equal(player.additional_skill_id.length,0);
+
+  nativeHelpers.addNativeSkill(player,"stepOnSkillControl");
+  player._skills.push("stepOnSkillControl");
+  assert.deepEqual(player.additional_skill_id,[10]);
+  assert.equal(player.parameters[102],0);
+  assert.equal(player.is_skill_added,"YES");
+
+  for (const id of ["scissorsFeint","marseilleTurn","risingShots","phenomenalFinishing"]) {
+    nativeHelpers.addNativeSkill(player,id);
+    player._skills.push(id);
+  }
+  assert.equal(player.additional_skill_id.length,5);
+  assert.throws(() => nativeHelpers.addNativeSkill(player,"chipShotControl"), /Native Skill limit/);
+  assert.equal(player.parameters[101],0);
+});
+
+test("learned-slot removal preserves remaining slots and resets is_skill_added when empty", () => {
+  const player = { parameters: Array(147).fill(0), _skills: [], additional_skill_id: [10,0] , is_skill_added:"YES" };
+  const next = [];
+  nativeHelpers.removeNativeSkill(player,"stepOnSkillControl",next);
+  assert.deepEqual(player.additional_skill_id,[0]);
+  assert.equal(player.is_skill_added,"YES");
+  nativeHelpers.removeNativeSkill(player,"scissorsFeint",next);
+  assert.deepEqual(player.additional_skill_id,[0]);
+  nativeHelpers.removeNativeSkill(player,"doubleTouch",next);
+  assert.deepEqual(player.additional_skill_id,[]);
+  assert.equal(player.is_skill_added,"NO");
+});
+
+test("selected-skill apply refuses a 16th native skill without partially mutating the source player", () => {
+  const selected = [
+    "cutBehindTurn","doubleTouch","firstTimeShot","longRangeDrive","oneTouchPass",
+    "outsideCurler","penaltySpecialist","throughPassing","trackBack","momentumDribbling",
+    "stepOnSkillControl","scissorsFeint","marseilleTurn","risingShots","phenomenalFinishing",
+    "longRangeShooting"
+  ];
+  const player = { parameters: Array(147).fill(0), _skills: selected, additional_skill_id: [] };
+  const oldFlags = [1,6,13,6,11,14,7,2,19];
+  const indexes = [74,107,81,77,82,85,99,110,93];
+  indexes.forEach((index,i)=>{player.parameters[index]=oldFlags[i];});
+  const draft = nativeHelpers.cloneSkillDraft(player);
+  assert.throws(() => nativeHelpers.applySelectedSkillsToNative(draft), /Native Skill limit/);
+  assert.deepEqual(player.parameters.slice(), Array.from(player.parameters));
+  assert.deepEqual(player.additional_skill_id,[]);
+});
+
+test("COM Playing Styles are not treated as native Player Skills", () => {
+  for (const id of ["earlyCross","incisiveRun","longBallExpert","mazingRun","trickster"]) {
+    assert.ok(nativeHelpers.COM_SKILL_IDS.has(id));
+    assert.ok(!nativeHelpers.knownSkills.includes(id));
+    assert.ok(!nativeHelpers.skillNativeMap[id]);
+  }
+  assert.equal(nativeHelpers.skillNativeMap.crossOverTurn.id,5);
+  assert.equal(nativeHelpers.skillNativeMap.attackTrigger.param,131);
+  assert.equal(nativeHelpers.skillNativeMap.willPower.id,null);
 });
