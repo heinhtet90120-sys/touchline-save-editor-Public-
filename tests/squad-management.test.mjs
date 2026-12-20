@@ -17,9 +17,11 @@ test("wage and contract edits use existing verified contract fields",()=>{
  assert.match(appScript,/o\._iml_contract\.wage=w/);
  assert.match(appScript,/o\._iml_contract\.until=u/);
 });
-test("AI Transfer Hub remains removed while Position Recommender is available",()=>{
+test("AI Transfer Hub remains removed and Position Recommender is hidden from navigation",()=>{
  for(const token of ['AI Transfer Hub','id="transfer"','id="recommend"','id="recommendPosition"'])assert.ok(!html.includes(token),"unexpected removed feature token: "+token);
- for(const token of ['data-tab="recommender"','id="recommender"','id="positionRecommendPlayer"','id="positionRecommendPitch"'])assert.ok(html.includes(token),"missing recommender UI: "+token);
+ assert.ok(!html.match(/<nav class="tabs">([\\s\\S]*?)<\\/nav>/)?.[1]?.includes('data-tab="recommender"'));
+ for(const token of ['id="recommender"','id="positionRecommendPlayer"','id="positionRecommendPitch"'])assert.ok(html.includes(token),"missing hidden recommender section: "+token);
+ assert.match(html,/id="recommender" class="tabpage hide"/);
  assert.ok(appScript.includes("function renderPositionRecommender()"));
 });
 
@@ -32,9 +34,11 @@ test("Additional Positions editor is removed while raw player field remains read
 
 
 
-test("Squad Dashboard is available while unverified Formation / Lineup editing stays absent",()=>{
+test("Squad Dashboard stays hidden while unverified Formation / Lineup editing stays absent",()=>{
  for(const token of ['data-tab="lineup"','id="lineup"','id="formationEditor"','function renderDashboard()','function renderLineup()'])assert.ok(!html.includes(token),"unexpected unverified UI token: "+token);
- for(const token of ['data-tab="dashboard"','id="dashboard"','id="squadInsights"'])assert.ok(html.includes(token),"missing Squad Dashboard token: "+token);
+ assert.ok(!html.match(/<nav class="tabs">([\\s\\S]*?)<\\/nav>/)?.[1]?.includes('data-tab="dashboard"'));
+ for(const token of ['id="dashboard"','id="squadInsights"'])assert.ok(html.includes(token),"missing hidden dashboard section: "+token);
+ assert.match(html,/id="dashboard" class="tabpage hide"/);
  assert.ok(appScript.includes("function renderSquadInsights()"));
 });
 
