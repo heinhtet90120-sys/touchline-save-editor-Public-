@@ -77,7 +77,7 @@ test("verified IML skill mappings sync native flags while ambiguous IDs remain I
 
 test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/PA", () => {
   const start = html.indexOf("function wireAbilityAdvisor(playerIndex)");
-  const end = html.indexOf("\\nfunction renderPlayerEditor", start);
+  const end = html.indexOf("\nfunction renderPlayerEditor", start);
   assert.ok(start >= 0 && end > start);
   const advisor = html.slice(start, end);
   assert.match(advisor, /GK:\\[\\[16,1\\],\\[29,1\\],\\[30,1\\],\\[31,1\\],\\[32,1\\]\\]/);
