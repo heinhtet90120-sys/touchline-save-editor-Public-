@@ -13,7 +13,7 @@ const { setPositionSlot, validatePositionSlotEdit } = context.api;
 
 function player() {
   return {
-    parameters: Array.from({ length: 147 }, (_, i) => i),
+    parameters: Array.from({ length: 147 }, (_, i) => i >= 1 && i <= 13 ? (i === 5 ? 1 : 2) : i),
     _careerplan_base_parameters: Array.from({ length: 147 }, (_, i) => i + 1000),
     _skills: ["oneTouchPass", "trackBack"]
   };
@@ -38,8 +38,16 @@ test("position editor rejects non-position indexes and non-enum values", () => {
   assert.throws(() => setPositionSlot(p, 14, 2));
   assert.throws(() => setPositionSlot(p, 3, 3));
   assert.throws(() => setPositionSlot(p, 3, 255));
-  assert.equal(p.parameters[3], 3);
+  assert.equal(p.parameters[3], 2);
   assert.equal(p._careerplan_base_parameters[3], 1003);
+});
+
+test("unmapped existing position-slot values cannot be overwritten by the 0/1/2 editor", () => {
+  const p = player();
+  p.parameters[4] = 9;
+  assert.throws(() => validatePositionSlotEdit(p, 4, 2), /Advanced 147 Parameters/);
+  assert.throws(() => setPositionSlot(p, 4, 2), /Advanced 147 Parameters/);
+  assert.equal(p.parameters[4], 9);
 });
 
 test("malformed career-plan arrays fail closed without partial mutation", () => {
@@ -47,7 +55,7 @@ test("malformed career-plan arrays fail closed without partial mutation", () => 
   p._careerplan_base_parameters = [1, 2, 3];
   assert.throws(() => validatePositionSlotEdit(p, 4, 2));
   assert.throws(() => setPositionSlot(p, 4, 2));
-  assert.equal(p.parameters[4], 4);
+  assert.equal(p.parameters[4], 2);
 });
 
 test("players without a career-plan base array remain editable without inventing one", () => {
