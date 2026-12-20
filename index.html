@@ -258,6 +258,7 @@ function addNativeSkill(player,skillId){
  if(raw===1)return {layer:'innate',added:false};
  const occupied=nativeInnateIndexSet(player);
  if(raw!==0&&raw!==1){
+  if(occupied.size>MAX_INNATE_SKILLS)throw Error('မူလ Native Skill flag ၁၀ ခုထက်ပိုနေသည်။ အရင်ဆုံး မမှန်သော Skill flags ကို စစ်ပါ။');
   if(occupied.has(m.param)||occupied.size<MAX_INNATE_SKILLS){player.parameters[m.param]=1;return {layer:'innate',added:true,repaired:true};}
   if(m.id!==null&&slots.length<MAX_LEARNED_SKILLS){player.parameters[m.param]=0;player.additional_skill_id=[...slots,m.id];player.is_skill_added='YES';return {layer:'learned',added:true,repaired:true};}
   throw Error('Native Skill limit ပြည့်နေသည် (Innate ၁၀ + Learned ၅)။ လက်ရှိ '+occupied.size+'/10 innate · '+slots.length+'/5 learned ရှိသည်။ Skill အချို့ကို ဖယ်ပြီးမှ ထပ်ထည့်ပါ။');
@@ -299,7 +300,8 @@ function nativeSkillCounts(player){
  const selected=[...new Set(player._skills||[])].filter(id=>skillNativeMap[id]&&!COM_SKILL_IDS.has(id));
  let active=0,invalid=0;
  for(const id of selected){const state=nativeSkillState(player,id);if(state.status==='innate'||state.status==='learned')active++;else if(state.status==='invalid')invalid++;}
- return {innate:indices.size,activeInnate:nativeSkillParameterIndices.filter(index=>player.parameters?.[index]===1).length,learned:slots.length,selected:selected.length,pending:selected.length-active,invalid,com:[...new Set(player._skills||[])].filter(id=>COM_SKILL_IDS.has(id)).length};
+ const learnedParamIndices=new Set(slots.map(id=>nativeSkillParameterById[id]).filter(Number.isInteger));
+ return {innate:indices.size,activeInnate:nativeSkillParameterIndices.filter(index=>player.parameters?.[index]===1&&!learnedParamIndices.has(index)).length,learned:slots.length,selected:selected.length,pending:selected.length-active,invalid,com:[...new Set(player._skills||[])].filter(id=>COM_SKILL_IDS.has(id)).length};
 }
 function skillIsSelected(player,skillId){
  if((player._skills||[]).includes(skillId))return true;
