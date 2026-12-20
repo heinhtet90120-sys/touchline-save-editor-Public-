@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-const nav = html.match(/<nav class="tabs">([\\s\\S]*?)<\\/nav>/)?.[1] ?? "";
+const nav = html.match(/<nav class="tabs">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 
 test("redundant read-only analysis tabs stay out of the main navigation", () => {
   assert.doesNotMatch(nav, /data-tab="dashboard"|data-tab="recommender"/);
