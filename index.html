@@ -253,18 +253,18 @@ function addNativeSkill(player,skillId){
  const m=skillNativeMap[skillId];if(!m)throw Error('ဒီ Skill ရဲ့ native mapping ကို မအတည်ပြုရသေးပါ။ မမှန်သော ID မရေးပါ။');
  if(!Array.isArray(player.parameters)||player.parameters.length!==147)throw Error('ဒီ Player ရဲ့ parameters 147 slots မပြည့်စုံပါ။');
  const slots=readNativeSkillSlots(player);
- if(m.id!==null&&slots.includes(m.id))return {layer:'learned',added:false};
+ if(m.id!==null&&slots.includes(m.id)){player.is_skill_added=slots.length?'YES':'NO';return {layer:'learned',added:false};}
  const raw=player.parameters[m.param];
- if(raw===1)return {layer:'innate',added:false};
+ if(raw===1){player.is_skill_added=slots.length?'YES':'NO';return {layer:'innate',added:false};}
  const occupied=nativeInnateIndexSet(player);
  if(raw!==0&&raw!==1){
   if(occupied.size>MAX_INNATE_SKILLS)throw Error('မူလ Native Skill flag ၁၀ ခုထက်ပိုနေသည်။ အရင်ဆုံး မမှန်သော Skill flags ကို စစ်ပါ။');
-  if(occupied.has(m.param)||occupied.size<MAX_INNATE_SKILLS){player.parameters[m.param]=1;return {layer:'innate',added:true,repaired:true};}
+  if(occupied.has(m.param)||occupied.size<MAX_INNATE_SKILLS){player.parameters[m.param]=1;player.is_skill_added=slots.length?'YES':'NO';return {layer:'innate',added:true,repaired:true};}
   if(m.id!==null&&slots.length<MAX_LEARNED_SKILLS){player.parameters[m.param]=0;player.additional_skill_id=[...slots,m.id];player.is_skill_added='YES';return {layer:'learned',added:true,repaired:true};}
   throw Error('Native Skill limit ပြည့်နေသည် (Innate ၁၀ + Learned ၅)။ လက်ရှိ '+occupied.size+'/10 innate · '+slots.length+'/5 learned ရှိသည်။ Skill အချို့ကို ဖယ်ပြီးမှ ထပ်ထည့်ပါ။');
  }
  if(occupied.size<MAX_INNATE_SKILLS){
-  player.parameters[m.param]=1;
+  player.parameters[m.param]=1;player.is_skill_added=slots.length?'YES':'NO';
   return {layer:'innate',added:true};
  }
  if(m.id!==null&&slots.length<MAX_LEARNED_SKILLS){
