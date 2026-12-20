@@ -36,7 +36,9 @@ test("bulk skill add/remove writes only _skills and preserves other player field
   assert.doesNotMatch(source, /o\.parameters\s*=|o\.additional_skill_id\s*=|setSkillParameterFlags/);
 });
 
-test("additional_skill_id remains read-only and bulk Super Sub removal edits _skills only", () => {
-  assert.ok(html.includes("Additional Skills / Raw IDs (read-only)"));
+test("unused additional-skills UI is removed while unrelated save data remains untouched", () => {
+  assert.doesNotMatch(html, /Additional Skills \/ Raw IDs|additional_skill_id:/);
+  assert.match(html, /Player Skills သာ ပြင်ဆင်နိုင်သည်/);
   assert.match(html, /if\(\$\('bulkRemoveSuperSub'\)\.checked\)o\._skills=\(o\._skills\|\|\[\]\)\.filter\(x=>x!=='superSub'\);putRow/);
+  assert.doesNotMatch(html, /o\.additional_skill_id\s*=|delete o\.additional_skill_id/);
 });
