@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 test('Squad Dashboard remains hidden and is not exposed as a navigation tool', () => {
-  assert.doesNotMatch(html.match(/<nav class="tabs">([\\s\\S]*?)<\\/nav>/)?.[1] ?? '', /data-tab="dashboard"/);
+  assert.doesNotMatch(html.match(/<nav class="tabs">([\s\S]*?)<\/nav>/)?.[1] ?? '', /data-tab="dashboard"/);
   assert.match(html, /id="dashboard" class="tabpage hide"/);
   assert.match(html, /id="squadInsights"/);
   assert.match(html, /function renderSquadInsights\(\)/);
