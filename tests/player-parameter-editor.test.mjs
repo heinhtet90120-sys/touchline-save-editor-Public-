@@ -28,12 +28,13 @@ test("rating controls retain the documented 0–99 validation boundary", () => {
   assert.match(html, /Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
 
-test("skill UI shows 0/1 states and writes mapped native parameter flags", () => {
+test("skill UI shows 0/1 requested state and actual innate/learned native state", () => {
   assert.match(html, /\?'1 · ON':'0 · OFF'/);
-  assert.ok(html.includes("Skill checkbox သည်"));
-  assert.match(html, /const skillParameterIndex=Object\.freeze\(/);
-  assert.match(html, /function setMappedSkillFlag\(player,skillId,enabled\)/);
-  assert.doesNotMatch(html, /o\.additional_skill_id\s*=|delete o\.additional_skill_id/);
+  assert.match(html, /const skillNativeMap=Object\.freeze\(/);
+  assert.match(html, /function addNativeSkill\(player,skillId\)/);
+  assert.match(html, /function removeNativeSkill\(player,skillId,nextSkills\)/);
+  assert.match(html, /player\.additional_skill_id=\[\.\.\.slots,m\.id\]/);
+  assert.match(html, /player\.is_skill_added='YES'/);
 });
 
 test("named attribute controls use 21 unique, non-position parameter slots", () => {
@@ -67,22 +68,22 @@ test("raw editor remains byte-safe and separate from 0–99 named rating control
   assert.match(html, /valid=raw\?Number\.isSafeInteger\(v\)&&v>=0&&v<=255:Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
 
-test("skill checkbox handler writes only _skills and leaves raw save fields untouched", () => {
+test("skill checkbox handler commits _skills and native skill fields atomically", () => {
   const start = html.indexOf("document.querySelectorAll('#playerEditor [data-skill]')");
   const end = html.indexOf("document.querySelectorAll('#playerEditor [data-param]", start);
   assert.ok(start >= 0 && end > start);
   const handler = html.slice(start, end);
-  assert.match(handler, /o\._skills=next/);
-  assert.doesNotMatch(handler, /o\\.parameters\\s*=|o\\.additional_skill_id\\s*=|setSkillParameterFlags/);
+  assert.match(handler, /if\(el\.checked\)addNativeSkill\(draft,id\);else removeNativeSkill\(draft,id,next\)/);
+  assert.match(handler, /commitSkillDraft\(o,draft\)/);
 });
 
-test("bulk skills do not alter raw parameters or additional_skill_id", () => {
+test("bulk skills use the same native 10+5 placement contract", () => {
   const start = html.indexOf("function applyBulkSkills(mode)");
   const end = html.indexOf("function applyBulkPreset()", start);
   assert.ok(start >= 0 && end > start);
   const source = html.slice(start, end);
-  assert.match(source, /o\._skills=next/);
-  assert.doesNotMatch(source, /o\\.parameters\\s*=|o\\.additional_skill_id\\s*=|setSkillParameterFlags/);
+  assert.match(source, /if\(mode==='add'\)addNativeSkill\(draft,id\);else removeNativeSkill\(draft,id,next\)/);
+  assert.match(source, /commitSkillDraft\(playerMeta\[i\],draft\)/);
 });
 
 test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/PA", () => {
@@ -100,12 +101,12 @@ test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/
   assert.ok(html.includes("မူရင်း CA / PA နှင့် 147 parameters အားလုံးကို ထိန်းသိမ်းသည်"));
 });
 
-test("skill operations keep raw parameter mutation exclusively in the raw parameter editor", () => {
-  const start = html.indexOf("document.querySelectorAll('#playerEditor [data-skill]')");
-  const end = html.indexOf("document.querySelectorAll('#playerEditor [data-param]", start);
-  assert.ok(start >= 0 && end > start);
-  const handler = html.slice(start, end);
-  assert.doesNotMatch(handler, /o\.parameters\s*=|o\.additional_skill_id\s*=|setSkillParameterFlags/);
+test("Player Skills apply action respects native slot limits and leaves unknown fields intact", () => {
+  assert.match(html, /MAX_INNATE_SKILLS=10,MAX_LEARNED_SKILLS=5/);
+  assert.match(html, /function applySelectedSkillsToNative\(player\)/);
+  assert.match(html, /id="applySelectedNativeSkills"/);
+  assert.match(html, /additional_skill_id/);
+  assert.doesNotMatch(html, /delete o\.additional_skill_id/);
 });
 
 test("estimated OVR uses nearest-integer rounding without an extra upward bias", () => {
