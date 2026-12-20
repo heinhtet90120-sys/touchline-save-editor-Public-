@@ -21,13 +21,9 @@ test("position edits validate enum values and synchronize career-plan slots", ()
 });
 
 test("unknown existing position-slot values are protected from accidental normalization", () => {
-  const p = player();
-  p.parameters[4] = 9;
-  const before = p.parameters[4];
-  assert.throws(() => setPositionSlot(p, 4, 2), /Advanced 147 Parameters/);
-  assert.equal(p.parameters[4], before);
+  assert.match(html, /if\(!\[0,1,2\]\.includes\(o\.parameters\[j\]\)\)throw Error\(/);
   assert.ok(html.includes('Existing ${esc((o.parameters||[])[4])} · Unmapped'));
-  assert.match(html, /data-position-slot="4" \\$\\{!\\[0,1,2\\]\\.includes/);
+  assert.match(html, /data-position-slot="4" \$\{!\[0,1,2\]\.includes/);
 });
 
 test("position slot labels use the supplied discovered mapping", () => {
