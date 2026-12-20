@@ -139,13 +139,13 @@ test("native placement fills 10 innate flags, then five learned slots", () => {
 });
 
 test("learned-slot removal preserves remaining slots and resets is_skill_added when empty", () => {
-  const player = { parameters: Array(147).fill(0), _skills: [], additional_skill_id: [10,0] , is_skill_added:"YES" };
+  const player = { parameters: Array(147).fill(0), _skills: [], additional_skill_id: [10,1] , is_skill_added:"YES" };
   const next = [];
   nativeHelpers.removeNativeSkill(player,"stepOnSkillControl",next);
-  assert.deepEqual(player.additional_skill_id,[0]);
+  assert.deepEqual(player.additional_skill_id,[1]);
   assert.equal(player.is_skill_added,"YES");
   nativeHelpers.removeNativeSkill(player,"scissorsFeint",next);
-  assert.deepEqual(player.additional_skill_id,[0]);
+  assert.deepEqual(player.additional_skill_id,[1]);
   nativeHelpers.removeNativeSkill(player,"doubleTouch",next);
   assert.deepEqual(player.additional_skill_id,[]);
   assert.equal(player.is_skill_added,"NO");
@@ -160,11 +160,12 @@ test("selected-skill apply refuses a 16th native skill without partially mutatin
   ];
   const player = { parameters: Array(147).fill(0), _skills: selected, additional_skill_id: [] };
   const oldFlags = [1,6,13,6,11,14,7,2,19];
+  const originalParameters = player.parameters.slice();
   const indexes = [74,107,81,77,82,85,99,110,93];
   indexes.forEach((index,i)=>{player.parameters[index]=oldFlags[i];});
   const draft = nativeHelpers.cloneSkillDraft(player);
   assert.throws(() => nativeHelpers.applySelectedSkillsToNative(draft), /Native Skill limit/);
-  assert.deepEqual(player.parameters.slice(), Array.from(player.parameters));
+  assert.deepEqual(player.parameters,originalParameters);
   assert.deepEqual(player.additional_skill_id,[]);
 });
 
