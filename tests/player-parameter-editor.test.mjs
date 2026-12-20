@@ -28,7 +28,7 @@ test("rating controls retain the documented 0–99 validation boundary", () => {
   assert.match(html, /Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
 
-test("skill UI only syncs parameter indexes supported by archived IML backups", () => {
+test("skill UI retains candidate parameter mappings with binary-only protection", () => {
   assert.match(html, /unmodified 23-player and 30-player Backup/);
   assert.match(html, /skillParameterIndex\[id\]/);
   assert.match(html, /parameters\[0–146\]/);
