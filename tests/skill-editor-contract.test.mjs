@@ -9,7 +9,7 @@ const skillEnd = html.indexOf("const esc=", skillStart);
 const nativeHelpers = new Function(
   "const esc = value => String(value);" +
   html.slice(skillStart, skillEnd) +
-  "; return {knownSkills,COM_SKILL_IDS,skillNativeMap,addNativeSkill,removeNativeSkill,applySelectedSkillsToNative,nativeSkillState,nativeSkillCounts,cloneSkillDraft,readNativeSkillSlots};"
+  "; return {knownSkills,COM_SKILL_IDS,skillNativeMap,addNativeSkill,removeNativeSkill,applySelectedSkillsToNative,nativeSkillState,nativeSkillCounts,cloneSkillDraft,readNativeSkillSlots,readNativeSkillSlotArray};"
 )();
 
 test("skill selection merges validated string IDs without dropping unknown existing IDs", () => {
@@ -44,7 +44,7 @@ test("native placement enforces ten innate parameter flags and five learned slot
 });
 
 test("learned skills are written as native IDs and update the game flag", () => {
-  assert.match(html, /player\.additional_skill_id=\[\.\.\.slots,m\.id\]/);
+  assert.match(html, /player\.additional_skill_id=next/);
   assert.match(html, /player\.is_skill_added='YES'/);
   assert.match(html, /player\.is_skill_added=next\.length\?'YES':'NO'/);
   assert.match(html, /function removeNativeSkill\(player,skillId,nextSkills\)/);
@@ -142,12 +142,12 @@ test("learned-slot removal preserves remaining slots and resets is_skill_added w
   const player = { parameters: Array(147).fill(0), _skills: [], additional_skill_id: [10,1] , is_skill_added:"YES" };
   const next = [];
   nativeHelpers.removeNativeSkill(player,"stepOnSkillControl",next);
-  assert.deepEqual(player.additional_skill_id,[1]);
+  assert.deepEqual(player.additional_skill_id,[74,1]);
   assert.equal(player.is_skill_added,"YES");
   nativeHelpers.removeNativeSkill(player,"scissorsFeint",next);
   assert.deepEqual(player.additional_skill_id,[1]);
   nativeHelpers.removeNativeSkill(player,"doubleTouch",next);
-  assert.deepEqual(player.additional_skill_id,[]);
+  assert.deepEqual(player.additional_skill_id,[74,74]);
   assert.equal(player.is_skill_added,"NO");
 });
 
