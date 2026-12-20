@@ -360,7 +360,7 @@ function wireAbilityAdvisor(playerIndex){
   const weightedMean=values.reduce((sum,x)=>sum+x.value*x.weight,0)/weightTotal;
   const eliteCore=values.map(x=>x.value).sort((a,b)=>b-a).slice(0,4);
   const eliteMean=eliteCore.reduce((sum,v)=>sum+v,0)/eliteCore.length;
-  const ovr=Math.max(40,Math.min(99,Math.round(weightedMean*.72+eliteMean*.28+.5)));
+  const ovr=Math.max(40,Math.min(99,Math.round(weightedMean*.72+eliteMean*.28)));
   pendingAbilityRecommendation={ovr,chosen};
   document.getElementById('advisorResult').innerHTML='<b>Estimated OVR '+ovr+'</b><br>Position: '+chosen+' · Role-weighted attributes + top-4 core. ဒီတွက်ချက်မှုသည် ခန့်မှန်းတန်ဖိုးသာဖြစ်ပြီး Game official formula မဟုတ်ပါ။ CA / PA ကို မပြောင်းပါ။';
  };
