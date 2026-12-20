@@ -89,3 +89,13 @@ test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/
   assert.ok(html.includes("Apply OVR only"));
   assert.ok(html.includes("မူရင်း CA / PA နှင့် 147 parameters အားလုံးကို ထိန်းသိမ်းသည်"));
 });
+
+test("schema-6 players may omit the optional _skills field when no skills are stored", () => {
+  const start = html.indexOf("function validateStructure()");
+  const end = html.indexOf("function showValidation", start);
+  assert.ok(start >= 0 && end > start);
+  const validator = html.slice(start, end);
+  assert.ok(validator.includes("if(o._skills!==undefined&&!Array.isArray(o._skills))"));
+  assert.ok(validator.includes("if(!Array.isArray(o.parameters))"));
+  assert.ok(html.includes("Array.isArray(current)?current:[]"));
+});
