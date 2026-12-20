@@ -9,7 +9,7 @@ const [sw, html, manifest] = await Promise.all([
 ]);
 
 test("PWA shell cache is versioned with the current app icon references", () => {
-  assert.match(sw, /touchline-save-editor-v49/);
+  assert.match(sw, /touchline-save-editor-v50/);
   assert.match(sw, /73-save-editor-by-hein-icon\.jpg\?v=47/);
   assert.match(html, /73-save-editor-by-hein-icon\.jpg\?v=47/);
   assert.match(manifest, /73-save-editor-by-hein-icon\.jpg\?v=47/);

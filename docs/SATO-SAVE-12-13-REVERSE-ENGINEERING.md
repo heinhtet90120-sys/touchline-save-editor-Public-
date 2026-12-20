@@ -127,13 +127,36 @@ This proves that these raw slots can contain values above 2 in the edited save. 
 
 The player's `_careerplan_base_parameters` array is byte-for-byte equal between the two saves. The separate `careerplan` table also has no changes. The observed skill additions and current parameter changes therefore occurred in the player's live JSON payload, not in the career-plan baseline or career-plan table.
 
+## Skill-layer interpretation after native-source cross-check
+
+The nine original skills correspond to these parameter slots:
+
+| Existing _skills ID | Parameter index | Save 12 | Save 13 |
+|---|---:|---:|---:|
+| cutBehindTurn | 74 | 1 | 1 |
+| longRangeDrive | 77 | 1 | 6 |
+| firstTimeShot | 81 | 1 | 13 |
+| oneTouchPass | 82 | 1 | 11 |
+| outsideCurler | 85 | 1 | 14 |
+| trackBack | 93 | 1 | 19 |
+| penaltySpecialist | 99 | 1 | 7 |
+| doubleTouch | 107 | 1 | 6 |
+| throughPassing | 110 | 1 | 2 |
+
+This supports the user's observation: a mapped innate skill flag is not "any non-zero value"; it must be the binary enabled value 1. Eight of the nine original flags became non-binary in Save 13 while their string IDs remained present.
+
+The 29 additions split into **26 native Player Skills** and **3 COM Playing Styles** (longBallExpert, earlyCross, mazingRun). The COM styles are a separate player-data category and should not be counted as native Player Skills. The player now has 35 selected native Player Skills in _skills, but the public efootxi-derived native implementation exposes 10 innate parameter flags plus 5 learned slots. Save 13 therefore requests 20 more native skills than that 15-slot layout can hold.
+
+Both Sato records have an empty additional_skill_id array. The learned-slot numeric mapping is therefore not directly demonstrated by this pair; it is implemented from the native reference source and remains subject to an in-game duplicate-save test.
+
 ## Editor implications
 
-1. The raw 147-parameter editor must permit integer values 0–255 at every raw index. Restricting indices 1–13 to 0/1/2 would reject values present in the edited reference save.
-2. The app's raw parameter editor has been changed to write directly to `o.parameters[j]`, with the existing history and draft-autosave flow.
-3. The separate natural-position helper still validates its own 0/1/2 representation. Do not apply it to slots that contain other codes; it should refuse rather than silently rewrite them.
-4. Skills are stored in the player's `_skills` string-ID array in this comparison. The 29 new skill IDs can be documented as observed valid IDs for this save format. This comparison alone does not prove a skill-to-parameter index mapping.
-5. Do not auto-sync `_skills` to parameter bits or rewrite the 147 values when toggling a skill. Preserve unknown skill IDs and untouched parameter values.
+1. The raw 147-parameter editor must continue to permit integer values 0–255 at every raw index. Restricting indices 1–13 to 0/1/2 would reject values present in the edited reference save.
+2. The Player Skills screen now updates both the _skills string catalogue and the native game layer: up to 10 innate flags in parameters, then up to 5 native IDs in additional_skill_id.
+3. A mapped innate skill is enabled only with parameter value 1. Arbitrary non-binary values are shown as RAW and can be repaired to 1 when that skill remains selected.
+4. The Player Skills apply action refuses to exceed the native 10+5 capacity. It does not truncate the _skills list or silently drop requested skills.
+5. COM Playing Styles are not written into native Player Skill slots; their existing IDs are preserved. Unresolved legacy skill IDs are read-only.
+6. The separate natural-position helper still validates its own 0/1/2 representation. Do not apply it to slots that contain other codes; it should refuse rather than silently rewrite them.
 
 ## Validation limits
 
