@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
@@ -97,6 +98,20 @@ test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/
   assert.ok(advisor.includes("weights.map(([idx,weight])=>({value:p[idx],weight}))"));
   assert.ok(html.includes("Apply OVR only"));
   assert.ok(html.includes("မူရင်း CA / PA နှင့် 147 parameters အားလုံးကို ထိန်းသိမ်းသည်"));
+});
+
+test("binary-only skill flag guard preserves a non-binary IML parameter value", () => {
+  const start = html.indexOf("const skillParameterIndex=Object.freeze({");
+  const end = html.indexOf("// The reference app's 10-slot picker", start);
+  assert.ok(start >= 0 && end > start);
+  const context = {};
+  vm.runInNewContext(html.slice(start, end) + ";globalThis.api={setSkillParameterFlags};", context);
+  const player = { parameters: Array(147).fill(0) };
+  player.parameters[108] = 42;
+  const count = context.api.setSkillParameterFlags(player, ["crossOverTurn", "doubleTouch"], true);
+  assert.equal(count, 1);
+  assert.equal(player.parameters[108], 42);
+  assert.equal(player.parameters[107], 1);
 });
 
 test("estimated OVR uses nearest-integer rounding without an extra upward bias", () => {
