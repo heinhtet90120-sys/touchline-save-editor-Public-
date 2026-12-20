@@ -75,6 +75,15 @@ test("verified IML skill mappings sync native flags while ambiguous IDs remain I
   assert.match(html, /o\._skills=next/);
 });
 
+test("candidate skill sync never overwrites multi-valued IML parameter slots", () => {
+  const start = html.indexOf("function setSkillParameterFlags(o,ids,enabled)");
+  const end = html.indexOf("// The reference app's 10-slot picker", start);
+  assert.ok(start >= 0 && end > start);
+  const sync = html.slice(start, end);
+  assert.match(sync, /if\(current!==0&&current!==1\)continue;/);
+  assert.ok(sync.indexOf("if(current!==0&&current!==1)continue;") < sync.indexOf("o.parameters[index]=enabled?1:0"));
+});
+
 test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/PA", () => {
   const start = html.indexOf("function wireAbilityAdvisor(playerIndex)");
   const end = html.indexOf("\nfunction renderPlayerEditor", start);
