@@ -88,6 +88,7 @@ Indexes are zero-based. The first number is the native skill ID for additional_s
 | penaltySpecialist | 49 | 99 |
 | gkPenaltySaver | 50 | 100 |
 | gkDirectDefending | 53 | 126 |
+| gkSpiritRoar | 54 | 129 |
 | gamesmanship | 55 | 91 |
 | manMarking | 56 | 92 |
 | trackBack | 57 | 93 |
@@ -126,7 +127,7 @@ The reference player data exposes playerSkills and comSkills as separate arrays.
 
 ## Unresolved IDs
 
-GKPknuckleShot and GKSaver have no confirmed native ID/parameter mapping in the inspected source. They remain preserved but read-only in the Player Skills screen. The editor does not guess their IDs.
+GKPknuckleShot and GKSaver have no confirmed native ID/parameter mapping in the inspected source. They remain preserved but read-only in the Player Skills screen. The editor does not guess their IDs. Snap Strike has native ID 9 / parameter 136 in efootxi, but that source marks ID 9 as having no client string (the game displays a Dummy label); it is therefore not offered as an editable named skill. GK Spirit Roar is a named native skill (ID 54 / parameter 129) and is now included in the Player Skills catalogue.
 
 ## App behavior
 
