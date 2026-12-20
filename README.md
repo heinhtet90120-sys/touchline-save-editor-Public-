@@ -23,6 +23,8 @@ The Tactical XI Builder, Formation/Lineup editor, Player Tools, Player Compariso
 
 See [efootxi Native Skill Cross-reference](docs/EFOOTXI-NATIVE-SKILL-CROSSREFERENCE.md) for the newly found external 11.1.1 native ID/parameter table and why it is kept read-only rather than applied to IML without matching-format proof.
 
+See [efootballfile fork audit](docs/EFOOTBALLFILE-REPO-AUDIT.md) for the review of the Windows gameplay-automation fork and why its screen-training code is not an IML save writer.
+
 ## Finance field research
 
 See [Finance Ledger Audit](docs/FINANCE-LEDGER-AUDIT.md) for the fields and ledger categories directly observed in a supplied save, including the fields that remain unverified and are therefore not fabricated by the editor.
