@@ -18,7 +18,7 @@ test("skill checkbox writes the player row, autosaves, and refreshes selection c
   assert.ok(html.includes('data-skill="${esc(s)}"'));
 });
 
-test("verified native parameter flags sync with IML string skill IDs", () => {
+test("candidate native parameter flags are guarded before syncing with IML string skill IDs", () => {
   assert.match(html, /crossOverTurn:108/);
   assert.match(html, /doubleTouch:107/);
   assert.match(html, /function setSkillParameterFlags/);
