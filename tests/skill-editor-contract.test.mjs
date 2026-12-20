@@ -18,10 +18,10 @@ test("skill checkbox writes the player row, autosaves, and refreshes selection c
   assert.ok(html.includes('data-skill="${esc(s)}"'));
 });
 
-test("skill edits only write the IML _skills ID array; unverified native parameter maps stay out", () => {
-  assert.match(html, /o\._skills=next;putRow\(playerRows\[i\],o,2\)/);
-  assert.match(html, /parameters နှင့် additional_skill_id ကို မထိထားပါ/);
-  assert.doesNotMatch(html, /skillParameterIndex|setSkillParameterFlags|validateSkillParameterSync/);
+test("verified native parameter flags sync with IML string skill IDs", () => {
+  assert.match(html, /crossOverTurn:108/);
+  assert.match(html, /doubleTouch:107/);
+  assert.match(html, /function setSkillParameterFlags/);
   assert.match(html, /additional_skill_id/);
   assert.match(html, /SAVE ID/);
 });
