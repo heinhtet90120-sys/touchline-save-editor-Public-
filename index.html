@@ -258,9 +258,9 @@ function addNativeSkill(player,skillId){
  if(raw===1)return {layer:'innate',added:false};
  const occupied=nativeInnateIndexSet(player);
  if(raw!==0&&raw!==1){
-  if(occupied.size>MAX_INNATE_SKILLS)throw Error('မူလ Native Skill flag ၁၀ ခုထက်ပိုနေသည်။ အရင်ဆုံး မမှန်သော Skill flags ကို စစ်ပါ။');
-  player.parameters[m.param]=1;
-  return {layer:'innate',added:true,repaired:true};
+  if(occupied.has(m.param)||occupied.size<MAX_INNATE_SKILLS){player.parameters[m.param]=1;return {layer:'innate',added:true,repaired:true};}
+  if(m.id!==null&&slots.length<MAX_LEARNED_SKILLS){player.parameters[m.param]=0;player.additional_skill_id=[...slots,m.id];player.is_skill_added='YES';return {layer:'learned',added:true,repaired:true};}
+  throw Error('Native Skill limit ပြည့်နေသည် (Innate ၁၀ + Learned ၅)။ လက်ရှိ '+occupied.size+'/10 innate · '+slots.length+'/5 learned ရှိသည်။ Skill အချို့ကို ဖယ်ပြီးမှ ထပ်ထည့်ပါ။');
  }
  if(occupied.size<MAX_INNATE_SKILLS){
   player.parameters[m.param]=1;
