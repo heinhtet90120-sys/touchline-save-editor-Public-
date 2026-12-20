@@ -32,7 +32,7 @@ test("skill UI keeps external native parameter research separate from IML save e
   assert.match(html, /Native Player Database Reference · 26 Ability Fields/);
   assert.match(html, /IML save ရဲ့ parameters\[0–146\] နဲ့ မတူတဲ့ data layer/);
   assert.match(html, /IML before\/after စမ်းသပ်ချက်များက Skill ID နှင့် 147 parameter slot များအကြား တစ်ခုချင်း mapping ကို အတည်မပြုနိုင်သေးပါ/);
-  assert.match(html, /parameters နှင့် additional_skill_id ကို မထိပါ/);
+  assert.match(html, /parameters နှင့် additional_skill_id ကို မထိထားပါ/);
   assert.doesNotMatch(html, /skillParameterIndex|setSkillParameterFlags|validateSkillParameterSync/);
 });
 
