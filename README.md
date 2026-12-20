@@ -9,15 +9,13 @@ Mobile-first, local-only Android PWA for editing the supported 73eFootball / 73M
 - **Wage & Contracts:** individual and selected-player batch editing using the save's existing `_iml_contract.wage` and `_iml_contract.until` fields.
 - **Manager & Finance:** manager attributes, wallet (supports both numeric and balance/salary object forms observed in supplied saves), salary total where present, transfer/starting budget, detected TV/broadcast plus shirt/jersey/kit/merch revenue fields when those numeric keys exist in the save's finance metadata, and category totals for existing TV, sponsorship, matchday, transfer-in/out, wages and operating-cost ledger entries. Unknown or absent keys are not invented.
 - **Natural Positions:** raises only existing available position slots (1) to Natural (2); locked slots (0) are never unlocked.
-- **Position Recommender:** choose a player to see a pitch-style map highlighting Natural (green), Available (blue), and Locked positions from the save's existing 13 proficiency slots. Read-only; it never changes player data.
 - **Coaches:** inspect coach records, identify the assigned coach using ID + serial, and edit observed style values.
 - **Save Slots:** five browser-local IndexedDB slots plus an auto-save draft.
 - **Undo / Redo:** up to eight lossless snapshots, bounded by an estimated 32 MiB payload budget.
-- **Squad Dashboard:** read-only squad overview with overall distribution, CA/PA development headroom, data coverage and recorded wage concentration.
 - **Player Card Studio:** searchable, sortable read-only player cards with squad MVP / top-potential spotlights and local appearance settings.
 - **Validation / Export:** structural validation and GZIP round-trip comparison before exporting a separate `.imlsave` copy.
 
-The Tactical XI Builder, Formation/Lineup editor, Player Tools, Player Comparison/Favorites, Additional Positions editor and AI Transfer Hub remain outside the current navigation. The dashboard and Player Card Studio are now exposed in the main navigation.
+The Tactical XI Builder, Formation/Lineup editor, Player Tools, Player Comparison/Favorites, Position Recommender, Squad Dashboard, Additional Positions editor and AI Transfer Hub remain outside the current navigation. Player Card Studio remains available; redundant read-only analysis tabs are not exposed.
 
 ## Native skill research
 
