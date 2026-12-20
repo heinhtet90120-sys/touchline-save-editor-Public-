@@ -28,10 +28,12 @@ test("rating controls retain the documented 0–99 validation boundary", () => {
   assert.match(html, /Number\.isInteger\(v\)&&v>=0&&v<=99/);
 });
 
-test("skill UI shows 0/1 states while the save writer targets only _skills", () => {
+test("skill UI shows 0/1 states and writes mapped native parameter flags", () => {
   assert.match(html, /\?'1 · ON':'0 · OFF'/);
-  assert.ok(html.includes("Skill checkbox သည် Save ထဲရှိ"));
-  assert.doesNotMatch(html, /skillParameterIndex|validateSkillParameterSync|setSkillParameterFlags/);
+  assert.ok(html.includes("Skill checkbox သည်"));
+  assert.match(html, /const skillParameterIndex=Object\.freeze\(/);
+  assert.match(html, /function setMappedSkillFlag\(player,skillId,enabled\)/);
+  assert.doesNotMatch(html, /o\.additional_skill_id\s*=|delete o\.additional_skill_id/);
 });
 
 test("named attribute controls use 21 unique, non-position parameter slots", () => {
