@@ -9,7 +9,7 @@ const skillEnd = html.indexOf("const esc=", skillStart);
 const nativeHelpers = new Function(
   "const esc = value => String(value);" +
   html.slice(skillStart, skillEnd) +
-  "; return {knownSkills,COM_SKILL_IDS,skillNativeMap,addNativeSkill,removeNativeSkill,applySelectedSkillsToNative,nativeSkillState,nativeSkillCounts,cloneSkillDraft,readNativeSkillSlots};"
+  "; return {knownSkills,COM_SKILL_IDS,skillNativeMap,addNativeSkill,removeNativeSkill,applySelectedSkillsToNative,nativeSkillState,nativeSkillCounts,cloneSkillDraft,readNativeSkillSlots,readNativeSkillSlotArray};"
 )();
 
 test("skill selection merges validated string IDs without dropping unknown existing IDs", () => {
@@ -27,7 +27,7 @@ test("native IML cross-reference uses native IDs and corrected 147-parameter ind
     ["longRangeDrive", 17, 77], ["oneTouchPass", 32, 82], ["outsideCurler", 37, 85],
     ["penaltySpecialist", 49, 99], ["throughPassing", 33, 110], ["trackBack", 57, 93],
     ["crossOverTurn", 5, 108], ["stepOnSkillControl", 10, 102],
-    ["attackTrigger", 31, 131], ["gameChangingPass", 40, 117]
+    ["attackTrigger", 31, 131], ["gameChangingPass", 40, 117], ["gkSpiritRoar", 54, 129]
   ]) {
     assert.match(html, new RegExp(skill + ":\\{id:" + nativeId + ",param:" + index + "\\}"));
   }
@@ -44,7 +44,7 @@ test("native placement enforces ten innate parameter flags and five learned slot
 });
 
 test("learned skills are written as native IDs and update the game flag", () => {
-  assert.match(html, /player\.additional_skill_id=\[\.\.\.slots,m\.id\]/);
+  assert.match(html, /player\.additional_skill_id=next/);
   assert.match(html, /player\.is_skill_added='YES'/);
   assert.match(html, /player\.is_skill_added=next\.length\?'YES':'NO'/);
   assert.match(html, /function removeNativeSkill\(player,skillId,nextSkills\)/);
@@ -142,12 +142,12 @@ test("learned-slot removal preserves remaining slots and resets is_skill_added w
   const player = { parameters: Array(147).fill(0), _skills: [], additional_skill_id: [10,1] , is_skill_added:"YES" };
   const next = [];
   nativeHelpers.removeNativeSkill(player,"stepOnSkillControl",next);
-  assert.deepEqual(player.additional_skill_id,[1]);
+  assert.deepEqual(player.additional_skill_id,[74,1]);
   assert.equal(player.is_skill_added,"YES");
   nativeHelpers.removeNativeSkill(player,"scissorsFeint",next);
-  assert.deepEqual(player.additional_skill_id,[1]);
+  assert.deepEqual(player.additional_skill_id,[74,1]);
   nativeHelpers.removeNativeSkill(player,"doubleTouch",next);
-  assert.deepEqual(player.additional_skill_id,[]);
+  assert.deepEqual(player.additional_skill_id,[74,74]);
   assert.equal(player.is_skill_added,"NO");
 });
 
@@ -174,6 +174,19 @@ test("selected-skill apply refuses a 16th native skill without partially mutatin
   assert.deepEqual(player.additional_skill_id,[]);
 });
 
+
+test("learned native slot positions preserve empty-slot sentinels when adding and removing skills", () => {
+  const player = { parameters: Array(147).fill(0), _skills: ["gkSpiritRoar"], additional_skill_id: [10,74,74,74,74], is_skill_added: "YES" };
+  for (const index of [70,107,71,72,73,108,74,75,135,136]) player.parameters[index]=1;
+  assert.deepEqual(nativeHelpers.readNativeSkillSlotArray(player),[10,74,74,74,74]);
+  const result=nativeHelpers.addNativeSkill(player,"gkSpiritRoar");
+  assert.deepEqual(result,{layer:"learned",added:true});
+  assert.deepEqual(player.additional_skill_id,[10,54,74,74,74]);
+  assert.equal(nativeHelpers.nativeSkillState(player,"gkSpiritRoar").slot,2);
+  nativeHelpers.removeNativeSkill(player,"gkSpiritRoar",[]);
+  assert.deepEqual(player.additional_skill_id,[10,74,74,74,74]);
+  assert.equal(player.is_skill_added,"YES");
+});
 test("COM Playing Styles are not treated as native Player Skills", () => {
   for (const id of ["earlyCross","incisiveRun","longBallExpert","mazingRun","trickster"]) {
     assert.ok(nativeHelpers.COM_SKILL_IDS.has(id));
@@ -182,5 +195,7 @@ test("COM Playing Styles are not treated as native Player Skills", () => {
   }
   assert.equal(nativeHelpers.skillNativeMap.crossOverTurn.id,5);
   assert.equal(nativeHelpers.skillNativeMap.attackTrigger.param,131);
+  assert.equal(nativeHelpers.skillNativeMap.gkSpiritRoar.id,54);
+  assert.equal(nativeHelpers.skillNativeMap.gkSpiritRoar.param,129);
   assert.equal(nativeHelpers.skillNativeMap.willPower.id,null);
 });
