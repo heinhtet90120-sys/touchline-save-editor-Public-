@@ -85,12 +85,12 @@ Therefore the external mapping is useful for prioritizing future comparisons and
 ## Current implementation decision
 
 - The IML `_skills` string-ID array remains the primary saved skill list; unknown IDs and ordering are preserved.
-- Touchline retains a **candidate-only** `skillParameterIndex` cross-reference because the editor previously exposed this behavior, but the native fork mapping is not proven to be the IML writer contract.
-- To reduce risk, a candidate parameter flag is synchronized only when the existing IML slot already contains binary `0` or `1`. Any multi-valued slot (2–255), unusual integer, or malformed value is preserved and never overwritten by skill toggles.
-- The manual sync action follows the same binary-only guard. This is a compatibility safeguard, not proof that the game uses the candidate mapping.
-- Keep `additional_skill_id` read-only until its IML role and numeric encoding are established.
+- Touchline skill checkboxes and bulk presets write only the player's IML `_skills` string-ID array.
+- No native enum-to-parameter mapping is used by the save writer. A matching skill name or numeric slot in another build is not proof of IML writer semantics.
+- Raw `parameters[0..146]` and `additional_skill_id` remain untouched by skill toggles and bulk skill operations.
+- The UI's `0 · OFF` and `1 · ON` badges describe checkbox membership in `_skills`; they are not numeric values written to raw parameters.
 - Do not import the external five-slot learned-skill cap into the IML `_skills` array.
-- A controlled in-game load test is still required before calling any candidate mapping verified.
+- A controlled in-game load test is still required before claiming every edited skill is activated by the game.
 
 ## External references
 
