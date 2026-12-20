@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-test('Squad Dashboard is reachable and renders only observed save metrics', () => {
-  assert.match(html, /data-tab="dashboard"/);
+test('Squad Dashboard remains hidden and is not exposed as a navigation tool', () => {
+  assert.doesNotMatch(html.match(/<nav class="tabs">([\\s\\S]*?)<\\/nav>/)?.[1] ?? '', /data-tab="dashboard"/);
   assert.match(html, /id="dashboard" class="tabpage hide"/);
   assert.match(html, /id="squadInsights"/);
   assert.match(html, /function renderSquadInsights\(\)/);
@@ -22,8 +22,7 @@ test('Player Card Studio is reachable and opens the existing player editor', () 
   assert.match(html, /studioOpenPlayer\(Number\(el\.dataset\.cardOpen\)\)/);
 });
 
-test('new navigation tabs are wired to their renderers', () => {
-  assert.match(html, /b\.dataset\.tab==='dashboard'&&root\)renderSquadInsights\(\)/);
+test('Player Card Studio remains wired to its renderer', () => {
   assert.match(html, /b\.dataset\.tab==='studio'&&root\)renderCardStudio\(\)/);
 });
 
