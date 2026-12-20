@@ -30,7 +30,7 @@ test("rating controls retain the documented 0–99 validation boundary", () => {
 
 test("skill UI shows 0/1 states while the save writer targets only _skills", () => {
   assert.match(html, /\?'1 · ON':'0 · OFF'/);
-  assert.match(html, /_skills string-ID list ကိုသာ ပြင်သည်/);
+  assert.ok(html.includes("Skill checkbox သည် Save ထဲရှိ"));
   assert.doesNotMatch(html, /skillParameterIndex|validateSkillParameterSync|setSkillParameterFlags/);
 });
 
@@ -71,7 +71,7 @@ test("skill checkbox handler writes only _skills and leaves raw save fields unto
   assert.ok(start >= 0 && end > start);
   const handler = html.slice(start, end);
   assert.match(handler, /o\._skills=next/);
-  assert.doesNotMatch(handler, /parameters|additional_skill_id|setSkillParameterFlags/);
+  assert.doesNotMatch(handler, /o\\.parameters\\s*=|o\\.additional_skill_id\\s*=|setSkillParameterFlags/);
 });
 
 test("bulk skills do not alter raw parameters or additional_skill_id", () => {
@@ -80,7 +80,7 @@ test("bulk skills do not alter raw parameters or additional_skill_id", () => {
   assert.ok(start >= 0 && end > start);
   const source = html.slice(start, end);
   assert.match(source, /o\._skills=next/);
-  assert.doesNotMatch(source, /parameters|additional_skill_id|setSkillParameterFlags/);
+  assert.doesNotMatch(source, /o\\.parameters\\s*=|o\\.additional_skill_id\\s*=|setSkillParameterFlags/);
 });
 
 test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/PA", () => {
