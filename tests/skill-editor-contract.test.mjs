@@ -8,68 +8,94 @@ test("skill selection merges validated string IDs without dropping unknown exist
   assert.match(html, /function mergeSkillIds\(current,requested,mode\)/);
   assert.match(html, /const base=\[\.\.\.new Set\(Array\.isArray\(current\)\?current:\[\]\)\]/);
   assert.match(html, /if\(!knownSkills\.includes\(id\)\)throw Error/);
-  assert.match(html, /o\._skills=next/);
+  assert.match(html, /draft\._skills=next/);
 });
 
-test("verified IML skill mappings target the observed 147-parameter native flag slots", () => {
-  assert.match(html, /const skillParameterIndex=Object\.freeze\(/);
-  for (const [skill, index] of [
-    ["cutBehindTurn", 74], ["longRangeDrive", 77], ["firstTimeShot", 81],
-    ["oneTouchPass", 82], ["outsideCurler", 85], ["trackBack", 93],
-    ["penaltySpecialist", 99], ["doubleTouch", 107], ["throughPassing", 110],
-    ["stepOnSkillControl", 102], ["attackingSurge", 133], ["magneticFeet", 130]
+test("native IML cross-reference uses native IDs and corrected 147-parameter indexes", () => {
+  assert.match(html, /const nativeSkillParameterById=Object\.freeze\(/);
+  assert.match(html, /const skillNativeMap=Object\.freeze\(/);
+  for (const [skill, nativeId, index] of [
+    ["cutBehindTurn", 6, 74], ["doubleTouch", 1, 107], ["firstTimeShot", 29, 81],
+    ["longRangeDrive", 17, 77], ["oneTouchPass", 32, 82], ["outsideCurler", 37, 85],
+    ["penaltySpecialist", 49, 99], ["throughPassing", 33, 110], ["trackBack", 57, 93],
+    ["crossOverTurn", 5, 108], ["stepOnSkillControl", 10, 102],
+    ["attackTrigger", 31, 131], ["gameChangingPass", 40, 117]
   ]) {
-    assert.match(html, new RegExp(skill + ":" + index + "(?:[,}])"));
+    assert.match(html, new RegExp(skill + ":\\{id:" + nativeId + ",param:" + index + "\\}"));
   }
-  assert.match(html, /function setMappedSkillFlag\(player,skillId,enabled\)/);
-  assert.match(html, /player\.parameters\[index\]=enabled\?1:0/);
+  assert.match(html, /willPower:\{id:null,param:128\}/);
 });
 
-test("skill checkbox updates _skills and its mapped native flag, while leaving additional_skill_id untouched", () => {
+test("native placement enforces ten innate parameter flags and five learned slots", () => {
+  assert.match(html, /MAX_INNATE_SKILLS=10,MAX_LEARNED_SKILLS=5,EMPTY_NATIVE_SKILL_ID=74/);
+  assert.match(html, /function readNativeSkillSlots\(player\)/);
+  assert.match(html, /function nativeInnateIndexSet\(player\)/);
+  assert.match(html, /if\(occupied\.size<MAX_INNATE_SKILLS\)/);
+  assert.match(html, /slots\.length<MAX_LEARNED_SKILLS/);
+  assert.match(html, /Native Skill limit ပြည့်နေသည် \(Innate ၁၀ \+ Learned ၅\)/);
+});
+
+test("learned skills are written as native IDs and update the game flag", () => {
+  assert.match(html, /player\.additional_skill_id=\[\.\.\.slots,m\.id\]/);
+  assert.match(html, /player\.is_skill_added='YES'/);
+  assert.match(html, /player\.is_skill_added=next\.length\?'YES':'NO'/);
+  assert.match(html, /function removeNativeSkill\(player,skillId,nextSkills\)/);
+});
+
+test("Player Skills apply action syncs selected IDs without truncating over-capacity lists", () => {
+  assert.match(html, /function applySelectedSkillsToNative\(player\)/);
+  assert.match(html, /id="applySelectedNativeSkills"/);
+  assert.match(html, /function applyNativeSkillSelection\(player\)/);
+  assert.match(html, /Apply selected to Game/);
+});
+
+test("COM Playing Styles are kept separate from Player Skills", () => {
+  assert.match(html, /const COM_SKILL_IDS=new Set\(\['earlyCross','incisiveRun','longBallExpert','mazingRun','trickster'\]\)/);
+  assert.match(html, /o\._skills\|\|\[\]\)\.filter\(x=>!COM_SKILL_IDS\.has\(x\)\)/);
+  assert.doesNotMatch(html, /const knownSkills=\[[^;]*'earlyCross'|'longBallExpert'|'mazingRun'|'trickster'/);
+});
+
+test("unresolved skill names remain preserved but are not offered as native edits", () => {
+  assert.match(html, /GKPknuckleShot/);
+  assert.match(html, /GKSaver/);
+  assert.match(html, /skillNativeMap\[s\]\?'':'disabled'/);
+  assert.match(html, /NATIVE MAP · pending/);
+});
+
+test("skill badges show requested 0/1 state and actual native layer", () => {
+  assert.match(html, /\?'1 · ON':'0 · OFF'/);
+  assert.match(html, /function skillNativeBadge\(player,skillId\)/);
+  assert.match(html, /LEARNED · slot/);
+  assert.match(html, /INNATE · P\[/);
+  assert.match(html, /RAW .* · repair/);
+  assert.match(html, /function nativeSkillSummary\(player\)/);
+});
+
+test("single skill checkbox writes both the string catalogue and native layer", () => {
   const start = html.indexOf("document.querySelectorAll('#playerEditor [data-skill]')");
   const end = html.indexOf("document.querySelectorAll('#playerEditor [data-param]", start);
   assert.ok(start >= 0 && end > start);
   const handler = html.slice(start, end);
-  assert.match(handler, /o\._skills=next;if\(mapped\)setMappedSkillFlag\(o,id,el\.checked\)/);
-  assert.match(handler, /parameters\['\+skillParameterIndex\[id\]\+'\]/);
-  assert.doesNotMatch(handler, /o\.additional_skill_id\s*=|delete o\.additional_skill_id/);
+  assert.match(handler, /if\(el\.checked\)addNativeSkill\(draft,id\);else removeNativeSkill\(draft,id,next\)/);
+  assert.match(handler, /commitSkillDraft\(o,draft\)/);
+  assert.match(handler, /draft\._skills=next/);
 });
 
-test("mapped-flag repair only enables currently selected mapped skills and never clears unrelated flags", () => {
-  assert.match(html, /function mappedSkillFlagPlan\(player\)/);
-  assert.match(html, /if\(current!==1\)updates\.push\(\{id,index,from:current,to:1\}\)/);
-  assert.match(html, /for\(const item of plan\.updates\)o\.parameters\[item\.index\]=1/);
-  assert.match(html, /id="syncMappedSkillFlags"/);
-});
-
-test("skill badges show 0 off and 1 on, plus the native parameter slot or pending status", () => {
-  assert.match(html, /\?'1 · ON':'0 · OFF'/);
-  assert.match(html, /function skillNativeBadge\(player,skillId\)/);
-  assert.match(html, /PARAMETER MAP · pending/);
-  assert.match(html, /P\['\+index\+']/);
-});
-
-test("bulk skill add/remove updates mapped flags in the same operation", () => {
+test("bulk skill add/remove uses the same native placement and removal helpers", () => {
   const start = html.indexOf("function applyBulkSkills(mode)");
   const end = html.indexOf("function applyBulkPreset()", start);
   assert.ok(start >= 0 && end > start);
   const source = html.slice(start, end);
-  assert.match(source, /o\._skills=next;for\(const id of skills\)if\(skillParameterIndex\[id\]!==undefined\)setMappedSkillFlag\(o,id,mode==='add'\)/);
-  assert.doesNotMatch(source, /o\.additional_skill_id\s*=|delete o\.additional_skill_id/);
+  assert.match(source, /if\(mode==='add'\)addNativeSkill\(draft,id\);else removeNativeSkill\(draft,id,next\)/);
+  assert.match(source, /commitSkillDraft\(playerMeta\[i\],draft\)/);
 });
 
-test("bulk Super Sub removal also clears the verified parameter flag", () => {
-  assert.match(html, /setMappedSkillFlag\(o,'superSub',false\)/);
+test("bulk Super Sub removal also clears its native parameter flag or learned slot", () => {
+  assert.match(html, /removeNativeSkill\(o,'superSub',next\)/);
 });
 
-test("ambiguous skills remain unmapped instead of guessing a native parameter slot", () => {
-  assert.doesNotMatch(html, /crossOverTurn:\d+/);
-  assert.doesNotMatch(html, /attackTrigger:\d+/);
-  assert.doesNotMatch(html, /earlyCross:\d+|longBallExpert:\d+|mazingRun:\d+/);
-});
-
-test("unused additional-skills UI is removed while unrelated save data remains untouched", () => {
-  assert.doesNotMatch(html, /Additional Skills \/ Raw IDs|additional_skill_id:/);
-  assert.match(html, /Player Skills နှင့် mapped native flags ကိုသာ ပြင်ဆင်သည်/);
-  assert.doesNotMatch(html, /delete o\.additional_skill_id|o\.additional_skill_id\s*=/);
+test("unknown IDs and COM styles are preserved, and no separate Additional Skills editor is exposed", () => {
+  assert.match(html, /Preserve existing unknown IDs and stored order; never truncate player skill data/);
+  assert.doesNotMatch(html, /Additional Skills \/ Raw IDs/);
+  assert.doesNotMatch(html, /delete o\.additional_skill_id/);
 });
