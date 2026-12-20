@@ -160,9 +160,9 @@ test("selected-skill apply refuses a 16th native skill without partially mutatin
   ];
   const player = { parameters: Array(147).fill(0), _skills: selected, additional_skill_id: [] };
   const oldFlags = [1,6,13,6,11,14,7,2,19];
-  const originalParameters = player.parameters.slice();
   const indexes = [74,107,81,77,82,85,99,110,93];
   indexes.forEach((index,i)=>{player.parameters[index]=oldFlags[i];});
+  const originalParameters = player.parameters.slice();
   const draft = nativeHelpers.cloneSkillDraft(player);
   assert.throws(() => nativeHelpers.applySelectedSkillsToNative(draft), /Native Skill limit/);
   assert.deepEqual(player.parameters,originalParameters);
