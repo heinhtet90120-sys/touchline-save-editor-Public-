@@ -26,7 +26,7 @@ test("unknown existing position-slot values are protected from accidental normal
   const before = p.parameters[4];
   assert.throws(() => setPositionSlot(p, 4, 2), /Advanced 147 Parameters/);
   assert.equal(p.parameters[4], before);
-  assert.match(html, /Existing \\u0024\\{esc\\(\\(o\\.parameters\\|\\|\\[\\]\\)\\[4\\]\\)\\} · Unmapped/);
+  assert.ok(html.includes('Existing ${esc((o.parameters||[])[4])} · Unmapped'));
   assert.match(html, /data-position-slot="4" \\$\\{!\\[0,1,2\\]\\.includes/);
 });
 
