@@ -52,7 +52,8 @@ test("Player Skills apply action syncs selected IDs without truncating over-capa
 test("COM Playing Styles are kept separate from Player Skills", () => {
   assert.match(html, /const COM_SKILL_IDS=new Set\(\['earlyCross','incisiveRun','longBallExpert','mazingRun','trickster'\]\)/);
   assert.match(html, /o\._skills\|\|\[\]\)\.filter\(x=>!COM_SKILL_IDS\.has\(x\)\)/);
-  assert.doesNotMatch(html, /const knownSkills=\[[^;]*'earlyCross'|'longBallExpert'|'mazingRun'|'trickster'/);
+  const catalog = html.match(/const knownSkills=(\[[^\]]+\]);/)[1];
+  assert.doesNotMatch(catalog, /earlyCross|incisiveRun|longBallExpert|mazingRun|trickster/);
 });
 
 test("unresolved skill names remain preserved but are not offered as native edits", () => {
