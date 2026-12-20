@@ -74,3 +74,18 @@ test("verified IML skill mappings sync native flags while ambiguous IDs remain I
   assert.match(html, /SAVE ID/);
   assert.match(html, /o\._skills=next/);
 });
+
+test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/PA", () => {
+  const start = html.indexOf("function wireAbilityAdvisor(playerIndex)");
+  const end = html.indexOf("\\nfunction renderPlayerEditor", start);
+  assert.ok(start >= 0 && end > start);
+  const advisor = html.slice(start, end);
+  assert.match(advisor, /GK:\\[\\[16,1\\],\\[29,1\\],\\[30,1\\],\\[31,1\\],\\[32,1\\]\\]/);
+  assert.match(advisor, /pendingAbilityRecommendation=\\{ovr,chosen\\}/);
+  assert.match(advisor, /o\\._overall=ovr/);
+  assert.doesNotMatch(advisor, /o\\._iml_ca\\.ca=/);
+  assert.doesNotMatch(advisor, /o\\._iml_ca\\.pa=/);
+  assert.match(advisor, /weights\\.map\\(\\(\\[idx,weight\\]\\)=>\\(\\{value:p\\[idx\\],weight\\}\\)\\)/);
+  assert.match(html, /Apply OVR only/);
+  assert.match(html, /မူရင်း CA \\/ PA နှင့် 147 parameters အားလုံးကို ထိန်းသိမ်းသည်/);
+});
