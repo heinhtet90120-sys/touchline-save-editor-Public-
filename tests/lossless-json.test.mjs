@@ -72,8 +72,8 @@ test("skill helper preserves existing order and supports native arrays over 10 I
   );
 });
 test("skill catalog includes observed save IDs absent from the original picker", () => {
-  assert.equal(knownSkills.length, 73);
-  for (const id of ["GKHighPunt", "GKLongThrow", "GKLowPunt", "GKPknuckleShot", "GKSaver", "aerialForte", "attackTrigger", "attackingSurge", "blitzCurler", "fortress", "gkLowPunt", "knuckleShot", "longReachTackle", "lowScreamer", "magneticFeet", "mazingRun", "noLookPass", "rabona", "scotchMove", "shadowHunt", "tapTrick", "trickster", "visionaryPass"]) {
+  assert.equal(knownSkills.length, 69);
+  for (const id of ["GKHighPunt", "GKLongThrow", "GKLowPunt", "GKPknuckleShot", "GKSaver", "aerialForte", "attackTrigger", "attackingSurge", "blitzCurler", "crossOverTurn", "fortress", "gameChangingPass", "gkLowPunt", "knuckleShot", "longReachTackle", "lowScreamer", "magneticFeet", "noLookPass", "rabona", "scotchMove", "shadowHunt", "tapTrick", "visionaryPass", "willPower"]) {
     assert.ok(knownSkills.includes(id), id);
   }
 });
@@ -97,9 +97,11 @@ test("all inline application scripts parse", () => {
 });
 
 
-test("skill documentation separates the 73football 10-slot UI from native save arrays",()=>{
- assert.match(html,/The Sato 12→13 pair also proves/);
+test("skill editor separates native 10+5 game slots from COM Playing Styles",()=>{
+ assert.match(html,/Native skill data has two separate layers/);
+ assert.match(html,/MAX_INNATE_SKILLS=10,MAX_LEARNED_SKILLS=5/);
  assert.match(html,/Preserve existing unknown IDs and stored order; never truncate player skill data/);
+ assert.match(html,/const COM_SKILL_IDS=new Set/);
  assert.doesNotMatch(html,/Additional Skills ကို unique ID 10 ခုအထိသာ ရွေးနိုင်သည်/);
 });
 
