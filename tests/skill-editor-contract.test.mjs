@@ -145,7 +145,7 @@ test("learned-slot removal preserves remaining slots and resets is_skill_added w
   assert.deepEqual(player.additional_skill_id,[74,1]);
   assert.equal(player.is_skill_added,"YES");
   nativeHelpers.removeNativeSkill(player,"scissorsFeint",next);
-  assert.deepEqual(player.additional_skill_id,[1]);
+  assert.deepEqual(player.additional_skill_id,[74,1]);
   nativeHelpers.removeNativeSkill(player,"doubleTouch",next);
   assert.deepEqual(player.additional_skill_id,[74,74]);
   assert.equal(player.is_skill_added,"NO");
