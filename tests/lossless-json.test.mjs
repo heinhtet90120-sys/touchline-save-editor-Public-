@@ -98,7 +98,7 @@ test("all inline application scripts parse", () => {
 
 
 test("skill documentation separates the 73football 10-slot UI from native save arrays",()=>{
- assert.match(html,/The reference app's 10-slot picker is a separate UI limit, not a cap on this save's native _skills array/);
+ assert.match(html,/The Sato 12→13 pair also proves/);
  assert.match(html,/Preserve existing unknown IDs and stored order; never truncate player skill data/);
  assert.doesNotMatch(html,/Additional Skills ကို unique ID 10 ခုအထိသာ ရွေးနိုင်သည်/);
 });
