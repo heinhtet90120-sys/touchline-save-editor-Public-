@@ -21,7 +21,7 @@ test("player field, skill and parameter edits snapshot before mutating detached 
   const s = section("function wireNumberFieldsPlayer(i)", "function naturalSlots(o)");
   before(s, "beginHistoryMutation();", "if(p==='overall')", "player fields");
   const skills = s.slice(s.indexOf("[data-skill]"), s.indexOf("[data-param]"));
-  before(skills, "beginHistoryMutation();", "o._skills=", "player skills");
+  before(skills, "beginHistoryMutation();", "commitSkillDraft(o,draft)", "player skills");
   const params = s.slice(s.indexOf("[data-param]"));
   before(params, "beginHistoryMutation();", "o.parameters[j]=v", "rating/raw parameters");
 });
@@ -47,7 +47,7 @@ test("coach editor and bulk tools snapshot and commit before direct object mutat
   before(ability, "beginHistoryMutation();", "o.ability_id=a", "coach ability IDs");
   assert.ok(ability.includes("r[2]=stringifyLosslessJSON(o);queueHistoryCommit();"));
   const bulkSkills = section("function applyBulkSkills(mode)", "function applyBulkPreset()");
-  before(bulkSkills, "beginHistoryMutation();", "o._skills=next", "bulk skills");
+  before(bulkSkills, "beginHistoryMutation();", "commitSkillDraft(playerMeta[i],draft)", "bulk skills");
   assert.ok(bulkSkills.includes("putRow(playerRows[i],o,2)"), "bulk skills must serialize the updated player row");
   const bulkFields = section("function applyBulkFields()", "const SLOT_DB=");
   before(bulkFields, "beginHistoryMutation();", "const o=playerMeta[i]", "bulk fields");
