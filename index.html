@@ -162,7 +162,7 @@ summary{padding:3px}
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);let originalBytes=null,root=null,bulkSelected=new Set(),playerRows=[],coachRows=[],squadRow=null,playerMeta=[],coachMeta=[],selectedPlayer=0,selectedCoach=0,dirty=false;
-const knownSkills=['acrobaticClear','acrobaticFinishing','aerialSuperiority','blocker','bulletHeader','captaincy','chipShotControl','crossOverTurn','cutBehindTurn','dippingShot','doubleTouch','edgedCrossing','fightingSpirit','firstTimeShot','flipFlap','gamesmanship','gkDirectDefending','gkHighPunt','gkLongThrow','gkPenaltySaver','headingSkill','hellTrick','interception','gameChangingPass','longRangeDrive','longRangeShooting','longThrow','lowLoftedPass','manMarking','marseilleTurn','momentumDribbling','oneTouchPass','outsideCurler','penaltySpecialist','phenomenalFinishing','phenomenalPassing','pinpointCrossing','risingShots','scissorsFeint','slidingTackle','sombrero','stepOnSkillControl','superSub','throughPassing','trackBack','weightedPass','willPower','accelerationBurst','aerialForte','attackingSurge','fortress','gkLowPunt','longReachTackle','lowScreamer','rabona','visionaryPass','GKHighPunt','GKLongThrow','GKLowPunt','GKPknuckleShot','GKSaver','attackTrigger','blitzCurler','knuckleShot','magneticFeet','noLookPass','scotchMove','shadowHunt','tapTrick'];
+const knownSkills=['acrobaticClear','acrobaticFinishing','aerialSuperiority','blocker','bulletHeader','captaincy','chipShotControl','crossOverTurn','cutBehindTurn','dippingShot','doubleTouch','edgedCrossing','fightingSpirit','firstTimeShot','flipFlap','gamesmanship','gkDirectDefending','gkHighPunt','gkLongThrow','gkPenaltySaver','gkSpiritRoar','headingSkill','hellTrick','interception','gameChangingPass','longRangeDrive','longRangeShooting','longThrow','lowLoftedPass','manMarking','marseilleTurn','momentumDribbling','oneTouchPass','outsideCurler','penaltySpecialist','phenomenalFinishing','phenomenalPassing','pinpointCrossing','risingShots','scissorsFeint','slidingTackle','sombrero','stepOnSkillControl','superSub','throughPassing','trackBack','weightedPass','willPower','accelerationBurst','aerialForte','attackingSurge','fortress','gkLowPunt','longReachTackle','lowScreamer','rabona','visionaryPass','GKHighPunt','GKLongThrow','GKLowPunt','GKPknuckleShot','GKSaver','attackTrigger','blitzCurler','knuckleShot','magneticFeet','noLookPass','scotchMove','shadowHunt','tapTrick'];
 // Native skill data has two separate layers: up to 10 innate flags in parameters,
 // followed by up to 5 learned slots in additional_skill_id. _skills is retained as the
 // editor's string catalogue, but is not the game's authoritative learned-slot field.
@@ -193,7 +193,7 @@ const skillNativeMap=Object.freeze({
  noLookPass:{id:39,param:98},gameChangingPass:{id:40,param:117},visionaryPass:{id:41,param:118},
  phenomenalPassing:{id:42,param:122},lowLoftedPass:{id:44,param:87},gkLowPunt:{id:45,param:88},
  gkHighPunt:{id:46,param:105},longThrow:{id:47,param:89},gkLongThrow:{id:48,param:90},
- penaltySpecialist:{id:49,param:99},gkPenaltySaver:{id:50,param:100},gkDirectDefending:{id:53,param:126},
+ penaltySpecialist:{id:49,param:99},gkPenaltySaver:{id:50,param:100},gkDirectDefending:{id:53,param:126},gkSpiritRoar:{id:54,param:129},
  gamesmanship:{id:55,param:91},manMarking:{id:56,param:92},trackBack:{id:57,param:93},
  interception:{id:58,param:106},blocker:{id:59,param:111},aerialSuperiority:{id:60,param:112},
  slidingTackle:{id:61,param:113},longReachTackle:{id:62,param:125},fortress:{id:64,param:115},
@@ -203,7 +203,7 @@ const skillNativeMap=Object.freeze({
  GKHighPunt:{id:46,param:105},GKLongThrow:{id:48,param:90},GKLowPunt:{id:45,param:88}
 });
 const skillParameterIndex=Object.freeze(Object.fromEntries(Object.entries(skillNativeMap).map(([id,m])=>[id,m.param])));
-function readNativeSkillSlots(player){
+function readNativeSkillSlotArray(player){
  const raw=player.additional_skill_id===undefined?[]:player.additional_skill_id;
  if(!Array.isArray(raw))throw Error('additional_skill_id သည် Native Skill ID Array ဖြစ်ရမည်။');
  let values=raw.slice();
@@ -214,8 +214,9 @@ function readNativeSkillSlots(player){
  if(values.some(v=>!Number.isInteger(v)||v<0||v>EMPTY_NATIVE_SKILL_ID))throw Error('additional_skill_id ထဲက Native Skill ID မမှန်ပါ။');
  const real=values.filter(v=>v!==EMPTY_NATIVE_SKILL_ID);
  if(new Set(real).size!==real.length)throw Error('additional_skill_id ထဲမှာ ထပ်နေသော Skill ID ရှိသည်။');
- return real;
+ return values;
 }
+function readNativeSkillSlots(player){return readNativeSkillSlotArray(player).filter(v=>v!==EMPTY_NATIVE_SKILL_ID);}
 function cloneSkillDraft(player){
  const draft={...player,parameters:Array.isArray(player.parameters)?[...player.parameters]:player.parameters};
  if(Array.isArray(player.additional_skill_id))draft.additional_skill_id=[...player.additional_skill_id];
@@ -241,8 +242,9 @@ function nativeInnateIndexSet(player){
 }
 function nativeSkillState(player,skillId){
  const m=skillNativeMap[skillId];if(!m)return {status:'unmapped'};
- const slots=readNativeSkillSlots(player);
- if(m.id!==null&&slots.includes(m.id))return {status:'learned',slot:slots.indexOf(m.id)+1,index:m.param};
+ const slotArray=readNativeSkillSlotArray(player);
+ const learnedIndex=m.id===null?-1:slotArray.indexOf(m.id);
+ if(learnedIndex>=0)return {status:'learned',slot:learnedIndex+1,index:m.param};
  if(!Array.isArray(player.parameters)||player.parameters.length!==147)return {status:'invalid',raw:'missing',index:m.param};
  const raw=player.parameters[m.param];
  if(raw===1)return {status:'innate',index:m.param,raw};
@@ -260,7 +262,7 @@ function addNativeSkill(player,skillId){
  if(raw!==0&&raw!==1){
   if(occupied.size>MAX_INNATE_SKILLS)throw Error('မူလ Native Skill flag ၁၀ ခုထက်ပိုနေသည်။ အရင်ဆုံး မမှန်သော Skill flags ကို စစ်ပါ။');
   if(occupied.has(m.param)||occupied.size<MAX_INNATE_SKILLS){player.parameters[m.param]=1;player.is_skill_added=slots.length?'YES':'NO';return {layer:'innate',added:true,repaired:true};}
-  if(m.id!==null&&slots.length<MAX_LEARNED_SKILLS){player.parameters[m.param]=0;player.additional_skill_id=[...slots,m.id];player.is_skill_added='YES';return {layer:'learned',added:true,repaired:true};}
+  if(m.id!==null&&slots.length<MAX_LEARNED_SKILLS){const next=readNativeSkillSlotArray(player);const empty=next.indexOf(EMPTY_NATIVE_SKILL_ID);if(empty>=0)next[empty]=m.id;else next.push(m.id);player.parameters[m.param]=0;player.additional_skill_id=next;player.is_skill_added='YES';return {layer:'learned',added:true,repaired:true};}
   throw Error('Native Skill limit ပြည့်နေသည် (Innate ၁၀ + Learned ၅)။ လက်ရှိ '+occupied.size+'/10 innate · '+slots.length+'/5 learned ရှိသည်။ Skill အချို့ကို ဖယ်ပြီးမှ ထပ်ထည့်ပါ။');
  }
  if(occupied.size<MAX_INNATE_SKILLS){
@@ -268,7 +270,9 @@ function addNativeSkill(player,skillId){
   return {layer:'innate',added:true};
  }
  if(m.id!==null&&slots.length<MAX_LEARNED_SKILLS){
-  player.additional_skill_id=[...slots,m.id];
+  const next=readNativeSkillSlotArray(player),empty=next.indexOf(EMPTY_NATIVE_SKILL_ID);
+  if(empty>=0)next[empty]=m.id;else next.push(m.id);
+  player.additional_skill_id=next;
   player.is_skill_added='YES';
   return {layer:'learned',added:true};
  }
@@ -281,8 +285,9 @@ function removeNativeSkill(player,skillId,nextSkills){
  if(aliasStillSelected)return;
  player.parameters[m.param]=0;
  if(m.id!==null){
-  const slots=readNativeSkillSlots(player),next=slots.filter(id=>id!==m.id);
-  if(next.length!==slots.length)player.additional_skill_id=next;
+  const slotArray=readNativeSkillSlotArray(player),index=slotArray.indexOf(m.id);
+  if(index>=0){slotArray[index]=EMPTY_NATIVE_SKILL_ID;player.additional_skill_id=slotArray;}
+  const next=readNativeSkillSlots(player);
   player.is_skill_added=next.length?'YES':'NO';
  }
 }
