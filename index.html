@@ -162,48 +162,169 @@ summary{padding:3px}
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);let originalBytes=null,root=null,bulkSelected=new Set(),playerRows=[],coachRows=[],squadRow=null,playerMeta=[],coachMeta=[],selectedPlayer=0,selectedCoach=0,dirty=false;
-const knownSkills=['acrobaticClear','acrobaticFinishing','aerialSuperiority','blocker','bulletHeader','captaincy','chipShotControl','crossOverTurn','cutBehindTurn','dippingShot','doubleTouch','earlyCross','edgedCrossing','fightingSpirit','firstTimeShot','flipFlap','gamesmanship','gkDirectDefending','gkHighPunt','gkLongThrow','gkPenaltySaver','headingSkill','hellTrick','incisiveRun','interception','longBallExpert','longRangeDrive','longRangeShooting','longThrow','lowLoftedPass','manMarking','marseilleTurn','momentumDribbling','oneTouchPass','outsideCurler','penaltySpecialist','phenomenalFinishing','phenomenalPassing','pinpointCrossing','risingShots','scissorsFeint','slidingTackle','sombrero','stepOnSkillControl','superSub','throughPassing','trackBack','weightedPass','willPower','accelerationBurst','aerialForte','attackingSurge','fortress','gkLowPunt','longReachTackle','lowScreamer','rabona','visionaryPass','GKHighPunt','GKLongThrow','GKLowPunt','GKPknuckleShot','GKSaver','attackTrigger','blitzCurler','knuckleShot','magneticFeet','mazingRun','noLookPass','scotchMove','shadowHunt','tapTrick','trickster'];
-// IML _skills strings are the UI/catalogue layer. The Sato 12→13 pair also proves
-// that nine pre-existing skills had matching binary flags in parameters[147]; those
-// flags were changed from 1 to non-binary values while the skill list stayed enabled.
-// The native index cross-reference comes from efootxi's 11.1.x source and is used only
-// for exact/strong name matches. Ambiguous or absent mappings remain _skills-only.
-const skillParameterIndex=Object.freeze({
- acrobaticClear:94,acrobaticFinishing:79,aerialSuperiority:112,blocker:111,bulletHeader:121,
- captaincy:95,chipShotControl:101,cutBehindTurn:74,dippingShot:103,doubleTouch:107,
- edgedCrossing:119,fightingSpirit:97,firstTimeShot:81,flipFlap:71,gamesmanship:91,
- gkDirectDefending:126,gkHighPunt:105,gkLongThrow:90,gkPenaltySaver:100,gkLowPunt:88,
- headingSkill:76,hellTrick:80,interception:106,longRangeDrive:77,longRangeShooting:109,
- longThrow:89,lowLoftedPass:87,manMarking:92,marseilleTurn:72,momentumDribbling:116,
- oneTouchPass:82,outsideCurler:85,penaltySpecialist:99,phenomenalFinishing:114,
- phenomenalPassing:122,pinpointCrossing:84,risingShots:104,scissorsFeint:70,slidingTackle:113,
- sombrero:73,stepOnSkillControl:102,superSub:96,throughPassing:110,trackBack:93,weightedPass:83,
- accelerationBurst:124,aerialForte:123,attackingSurge:133,fortress:115,longReachTackle:125,
- lowScreamer:127,rabona:86,visionaryPass:118,blitzCurler:120,knuckleShot:78,magneticFeet:130,
- noLookPass:98,scotchMove:75,shadowHunt:132,tapTrick:135,
- GKHighPunt:105,GKLongThrow:90,GKLowPunt:88
+const knownSkills=['acrobaticClear','acrobaticFinishing','aerialSuperiority','blocker','bulletHeader','captaincy','chipShotControl','crossOverTurn','cutBehindTurn','dippingShot','doubleTouch','edgedCrossing','fightingSpirit','firstTimeShot','flipFlap','gamesmanship','gkDirectDefending','gkHighPunt','gkLongThrow','gkPenaltySaver','headingSkill','hellTrick','interception','gameChangingPass','longRangeDrive','longRangeShooting','longThrow','lowLoftedPass','manMarking','marseilleTurn','momentumDribbling','oneTouchPass','outsideCurler','penaltySpecialist','phenomenalFinishing','phenomenalPassing','pinpointCrossing','risingShots','scissorsFeint','slidingTackle','sombrero','stepOnSkillControl','superSub','throughPassing','trackBack','weightedPass','willPower','accelerationBurst','aerialForte','attackingSurge','fortress','gkLowPunt','longReachTackle','lowScreamer','rabona','visionaryPass','GKHighPunt','GKLongThrow','GKLowPunt','GKPknuckleShot','GKSaver','attackTrigger','blitzCurler','knuckleShot','magneticFeet','noLookPass','scotchMove','shadowHunt','tapTrick'];
+// Native skill data has two separate layers: up to 10 innate flags in parameters,
+// followed by up to 5 learned slots in additional_skill_id. _skills is retained as the
+// editor's string catalogue, but is not the game's authoritative learned-slot field.
+const COM_SKILL_IDS=new Set(['earlyCross','incisiveRun','longBallExpert','mazingRun','trickster']);
+const MAX_INNATE_SKILLS=10,MAX_LEARNED_SKILLS=5,EMPTY_NATIVE_SKILL_ID=74;
+const nativeSkillParameterById=Object.freeze({
+ 0:70,1:107,2:71,3:72,4:73,5:108,6:74,7:75,8:135,9:136,10:102,11:116,12:124,13:130,
+ 15:76,16:121,17:77,18:120,19:101,20:78,21:103,22:104,23:109,24:127,
+ 27:79,28:80,29:81,30:114,31:131,32:82,33:110,34:83,35:84,36:119,37:85,38:86,39:98,
+ 40:117,41:118,42:122,44:87,45:88,46:105,47:89,48:90,49:99,50:100,
+ 53:126,54:129,55:91,56:92,57:93,58:106,59:111,60:112,61:113,62:125,
+ 64:115,65:94,66:123,67:132,69:95,71:96,72:97,73:133
 });
-function setMappedSkillFlag(player,skillId,enabled){
- const index=skillParameterIndex[skillId];
- if(index===undefined)return false;
- if(!Array.isArray(player.parameters)||player.parameters.length!==147)throw Error('ဒီ Player ရဲ့ parameters 147 slots မပြည့်စုံပါ။ Native Skill Flag မပြင်နိုင်ပါ။');
- const current=player.parameters[index];
- if(!Number.isInteger(current)||current<0||current>255)throw Error('parameters['+index+'] တန်ဖိုးမမှန်ပါ။');
- player.parameters[index]=enabled?1:0;
- return true;
+const nativeSkillParameterIndices=Object.freeze([...new Set([...Object.values(nativeSkillParameterById),128])]);
+const skillNativeMap=Object.freeze({
+ scissorsFeint:{id:0,param:70},doubleTouch:{id:1,param:107},flipFlap:{id:2,param:71},
+ marseilleTurn:{id:3,param:72},sombrero:{id:4,param:73},crossOverTurn:{id:5,param:108},
+ cutBehindTurn:{id:6,param:74},scotchMove:{id:7,param:75},tapTrick:{id:8,param:135},
+ stepOnSkillControl:{id:10,param:102},momentumDribbling:{id:11,param:116},
+ accelerationBurst:{id:12,param:124},magneticFeet:{id:13,param:130},headingSkill:{id:15,param:76},
+ bulletHeader:{id:16,param:121},longRangeDrive:{id:17,param:77},blitzCurler:{id:18,param:120},
+ chipShotControl:{id:19,param:101},knuckleShot:{id:20,param:78},dippingShot:{id:21,param:103},
+ risingShots:{id:22,param:104},longRangeShooting:{id:23,param:109},lowScreamer:{id:24,param:127},
+ acrobaticFinishing:{id:27,param:79},hellTrick:{id:28,param:80},firstTimeShot:{id:29,param:81},
+ phenomenalFinishing:{id:30,param:114},attackTrigger:{id:31,param:131},oneTouchPass:{id:32,param:82},
+ throughPassing:{id:33,param:110},weightedPass:{id:34,param:83},pinpointCrossing:{id:35,param:84},
+ edgedCrossing:{id:36,param:119},outsideCurler:{id:37,param:85},rabona:{id:38,param:86},
+ noLookPass:{id:39,param:98},gameChangingPass:{id:40,param:117},visionaryPass:{id:41,param:118},
+ phenomenalPassing:{id:42,param:122},lowLoftedPass:{id:44,param:87},gkLowPunt:{id:45,param:88},
+ gkHighPunt:{id:46,param:105},longThrow:{id:47,param:89},gkLongThrow:{id:48,param:90},
+ penaltySpecialist:{id:49,param:99},gkPenaltySaver:{id:50,param:100},gkDirectDefending:{id:53,param:126},
+ gamesmanship:{id:55,param:91},manMarking:{id:56,param:92},trackBack:{id:57,param:93},
+ interception:{id:58,param:106},blocker:{id:59,param:111},aerialSuperiority:{id:60,param:112},
+ slidingTackle:{id:61,param:113},longReachTackle:{id:62,param:125},fortress:{id:64,param:115},
+ acrobaticClear:{id:65,param:94},aerialForte:{id:66,param:123},shadowHunt:{id:67,param:132},
+ captaincy:{id:69,param:95},superSub:{id:71,param:96},fightingSpirit:{id:72,param:97},
+ attackingSurge:{id:73,param:133},willPower:{id:null,param:128},
+ GKHighPunt:{id:46,param:105},GKLongThrow:{id:48,param:90},GKLowPunt:{id:45,param:88}
+});
+const skillParameterIndex=Object.freeze(Object.fromEntries(Object.entries(skillNativeMap).map(([id,m])=>[id,m.param])));
+function readNativeSkillSlots(player){
+ const raw=player.additional_skill_id===undefined?[]:player.additional_skill_id;
+ if(!Array.isArray(raw))throw Error('additional_skill_id သည် Native Skill ID Array ဖြစ်ရမည်။');
+ let values=raw.slice();
+ if(values.length>MAX_LEARNED_SKILLS){
+  if(values.slice(MAX_LEARNED_SKILLS).every(v=>v===EMPTY_NATIVE_SKILL_ID))values=values.slice(0,MAX_LEARNED_SKILLS);
+  else throw Error('additional_skill_id မှာ Native slot ၅ ခုထက်ပိုနေသည်။ မသိသော data ကို မဖြတ်တောက်ပါ။');
+ }
+ if(values.some(v=>!Number.isInteger(v)||v<0||v>EMPTY_NATIVE_SKILL_ID))throw Error('additional_skill_id ထဲက Native Skill ID မမှန်ပါ။');
+ const real=values.filter(v=>v!==EMPTY_NATIVE_SKILL_ID);
+ if(new Set(real).size!==real.length)throw Error('additional_skill_id ထဲမှာ ထပ်နေသော Skill ID ရှိသည်။');
+ return real;
 }
-function mappedSkillFlagPlan(player){
+function cloneSkillDraft(player){
+ const draft={...player,parameters:Array.isArray(player.parameters)?[...player.parameters]:player.parameters};
+ if(Array.isArray(player.additional_skill_id))draft.additional_skill_id=[...player.additional_skill_id];
+ return draft;
+}
+function commitSkillDraft(target,draft){
+ target._skills=[...(draft._skills||[])];
+ target.parameters=draft.parameters;
+ if(Object.prototype.hasOwnProperty.call(draft,'additional_skill_id'))target.additional_skill_id=draft.additional_skill_id;
+ if(Object.prototype.hasOwnProperty.call(draft,'is_skill_added'))target.is_skill_added=draft.is_skill_added;
+}
+function nativeInnateIndexSet(player){
  if(!Array.isArray(player.parameters)||player.parameters.length!==147)throw Error('ဒီ Player ရဲ့ parameters 147 slots မပြည့်စုံပါ။');
- const active=new Set(Array.isArray(player._skills)?player._skills:[]),updates=[],unmapped=[];
- for(const id of active){const index=skillParameterIndex[id];if(index===undefined){unmapped.push(id);continue;}const current=player.parameters[index];if(!Number.isInteger(current)||current<0||current>255)throw Error('parameters['+index+'] တန်ဖိုးမမှန်ပါ။');if(current!==1)updates.push({id,index,from:current,to:1});}
- return {updates,unmapped,mappedCount:active.size-unmapped.length};
+ const slots=readNativeSkillSlots(player),learnedParamIndices=new Set(slots.map(id=>nativeSkillParameterById[id]).filter(Number.isInteger));
+ const active=new Set(nativeSkillParameterIndices.filter(index=>player.parameters[index]===1&&!learnedParamIndices.has(index)));
+ for(const id of player._skills||[]){
+  const m=skillNativeMap[id];if(!m)continue;
+  if(m.id!==null&&slots.includes(m.id))continue;
+  const raw=player.parameters[m.param];
+  if(raw!==0&&raw!==1)active.add(m.param);
+ }
+ return active;
+}
+function nativeSkillState(player,skillId){
+ const m=skillNativeMap[skillId];if(!m)return {status:'unmapped'};
+ const slots=readNativeSkillSlots(player);
+ if(m.id!==null&&slots.includes(m.id))return {status:'learned',slot:slots.indexOf(m.id)+1,index:m.param};
+ if(!Array.isArray(player.parameters)||player.parameters.length!==147)return {status:'invalid',raw:'missing',index:m.param};
+ const raw=player.parameters[m.param];
+ if(raw===1)return {status:'innate',index:m.param,raw};
+ if(raw===0)return {status:'off',index:m.param,raw};
+ return {status:'invalid',index:m.param,raw};
+}
+function addNativeSkill(player,skillId){
+ const m=skillNativeMap[skillId];if(!m)throw Error('ဒီ Skill ရဲ့ native mapping ကို မအတည်ပြုရသေးပါ။ မမှန်သော ID မရေးပါ။');
+ if(!Array.isArray(player.parameters)||player.parameters.length!==147)throw Error('ဒီ Player ရဲ့ parameters 147 slots မပြည့်စုံပါ။');
+ const slots=readNativeSkillSlots(player);
+ if(m.id!==null&&slots.includes(m.id))return {layer:'learned',added:false};
+ const raw=player.parameters[m.param];
+ if(raw===1)return {layer:'innate',added:false};
+ const occupied=nativeInnateIndexSet(player);
+ if(raw!==0&&raw!==1){
+  if(occupied.size>MAX_INNATE_SKILLS)throw Error('မူလ Native Skill flag ၁၀ ခုထက်ပိုနေသည်။ အရင်ဆုံး မမှန်သော Skill flags ကို စစ်ပါ။');
+  player.parameters[m.param]=1;
+  return {layer:'innate',added:true,repaired:true};
+ }
+ if(occupied.size<MAX_INNATE_SKILLS){
+  player.parameters[m.param]=1;
+  return {layer:'innate',added:true};
+ }
+ if(m.id!==null&&slots.length<MAX_LEARNED_SKILLS){
+  player.additional_skill_id=[...slots,m.id];
+  player.is_skill_added='YES';
+  return {layer:'learned',added:true};
+ }
+ throw Error('Native Skill limit ပြည့်နေသည် (Innate ၁၀ + Learned ၅)။ လက်ရှိ '+occupied.size+'/10 innate · '+slots.length+'/5 learned ရှိသည်။ Skill အချို့ကို ဖယ်ပြီးမှ ထပ်ထည့်ပါ။');
+}
+function removeNativeSkill(player,skillId,nextSkills){
+ const m=skillNativeMap[skillId];if(!m)return;
+ if(!Array.isArray(player.parameters)||player.parameters.length!==147)throw Error('ဒီ Player ရဲ့ parameters 147 slots မပြည့်စုံပါ။');
+ const aliasStillSelected=(nextSkills||[]).some(other=>other!==skillId&&skillNativeMap[other]&&(skillNativeMap[other].param===m.param||skillNativeMap[other].id===m.id));
+ if(aliasStillSelected)return;
+ player.parameters[m.param]=0;
+ if(m.id!==null){
+  const slots=readNativeSkillSlots(player),next=slots.filter(id=>id!==m.id);
+  if(next.length!==slots.length){player.additional_skill_id=next;player.is_skill_added=next.length?'YES':'NO';}
+ }
+}
+function applySelectedSkillsToNative(player){
+ const selected=[...new Set(player._skills||[])].filter(id=>skillNativeMap[id]&&!COM_SKILL_IDS.has(id));
+ let addedInnate=0,addedLearned=0,repaired=0;
+ for(const id of selected){
+  const result=addNativeSkill(player,id);
+  if(result.added){if(result.layer==='innate')addedInnate++;else if(result.layer==='learned')addedLearned++;if(result.repaired)repaired++;}
+ }
+ const unmapped=[...new Set(player._skills||[])].filter(id=>!skillNativeMap[id]&&!COM_SKILL_IDS.has(id));
+ return {addedInnate,addedLearned,repaired,unmapped,selected:selected.length};
+}
+function nativeSkillCounts(player){
+ const slots=readNativeSkillSlots(player),indices=nativeInnateIndexSet(player);
+ const selected=[...new Set(player._skills||[])].filter(id=>skillNativeMap[id]&&!COM_SKILL_IDS.has(id));
+ let active=0,invalid=0;
+ for(const id of selected){const state=nativeSkillState(player,id);if(state.status==='innate'||state.status==='learned')active++;else if(state.status==='invalid')invalid++;}
+ return {innate:indices.size,activeInnate:nativeSkillParameterIndices.filter(index=>player.parameters?.[index]===1).length,learned:slots.length,selected:selected.length,pending:selected.length-active,invalid,com:[...new Set(player._skills||[])].filter(id=>COM_SKILL_IDS.has(id)).length};
+}
+function skillIsSelected(player,skillId){
+ if((player._skills||[]).includes(skillId))return true;
+ try{const state=nativeSkillState(player,skillId);return state.status==='innate'||state.status==='learned';}catch{return false;}
 }
 function skillNativeBadge(player,skillId){
- const index=skillParameterIndex[skillId];
- if(index===undefined)return '<span class="pill">PARAMETER MAP · pending</span>';
- const value=Array.isArray(player.parameters)?player.parameters[index]:undefined;
- const shown=value===0||value===1?String(value):'RAW '+String(value??'—');
- return '<span class="pill">P['+index+'] · '+esc(shown)+'</span>';
+ try{
+  const state=nativeSkillState(player,skillId);
+  if(state.status==='unmapped')return '<span class="pill">NATIVE MAP · pending</span>';
+  if(state.status==='learned')return '<span class="pill">LEARNED · slot '+state.slot+'</span>';
+  if(state.status==='innate')return '<span class="pill">INNATE · P['+state.index+']=1</span>';
+  if(state.status==='invalid')return '<span class="pill">RAW '+esc(state.raw)+' · repair</span>';
+  return '<span class="pill">OFF · P['+state.index+']=0</span>';
+ }catch(e){return '<span class="pill">NATIVE DATA · check</span>';}
+}
+function nativeSkillSummary(player){
+ try{
+  const c=nativeSkillCounts(player);
+  return '<div class="notice">Native Game: '+c.activeInnate+'/10 innate · '+c.learned+'/5 learned · '+c.pending+' selected but not active'+(c.invalid?' · '+c.invalid+' raw flags need repair':'')+(c.com?' · '+c.com+' COM styles preserved':'')+'</div>';
+ }catch(e){return '<div class="notice">Native Skill data ကို မပြင်နိုင်ပါ: '+esc(e.message)+'</div>';}
+}
+function applyNativeSkillSelection(player){
+ const draft=cloneSkillDraft(player);
+ const result=applySelectedSkillsToNative(draft);
+ return {draft,...result};
 }
 // Preserve existing unknown IDs and stored order; never truncate player skill data.
 function mergeSkillIds(current,requested,mode){const base=[...new Set(Array.isArray(current)?current:[])],next=new Set(base);for(const id of requested){if(typeof id!=='string'||!id)throw Error('Skill ID ပုံစံမမှန်ပါ။');if(!knownSkills.includes(id))throw Error('မသိသော Skill ID: '+id);if(mode==='add')next.add(id);else if(mode==='remove')next.delete(id);else throw Error('Skill operation မမှန်ပါ။');}return [...next];}
