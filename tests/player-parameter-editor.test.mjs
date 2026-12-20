@@ -101,7 +101,7 @@ test("OVR advisor uses goalkeeper-specific attributes and does not fabricate CA/
 
 test("estimated OVR uses nearest-integer rounding without an extra upward bias", () => {
   const start = html.indexOf("function wireAbilityAdvisor(playerIndex)");
-  const end = html.indexOf("\\nfunction renderPlayerEditor", start);
+  const end = html.indexOf("\nfunction renderPlayerEditor", start);
   const advisor = html.slice(start, end);
   assert.ok(advisor.includes("Math.round(weightedMean*.72+eliteMean*.28)"));
   assert.ok(!advisor.includes("eliteMean*.28+.5"));
