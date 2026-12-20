@@ -76,7 +76,6 @@ The native parameter indexes below are 0-based indexes into the 147-element para
 | phenomenalFinishing | 114 | efootxi native map + IML cross-save |
 | fortress | 115 | efootxi native map + IML cross-save |
 | momentumDribbling | 116 | efootxi native map + IML cross-save |
-| gameChangingPass | 117 | efootxi native map + IML cross-save |
 | visionaryPass | 118 | efootxi native map + IML cross-save |
 | edgedCrossing | 119 | efootxi native map + IML cross-save |
 | blitzCurler | 120 | efootxi native map + IML cross-save |
@@ -91,7 +90,6 @@ The native parameter indexes below are 0-based indexes into the 147-element para
 | shadowHunt | 132 | efootxi native map + IML cross-save |
 | attackingSurge | 133 | efootxi native map + IML cross-save |
 | tapTrick | 135 | efootxi native map + IML cross-save |
-| gkSpiritRoar | 129 | efootxi native map |
 
 The editor writes the mapped parameter flag as **1 when enabled** and **0 when disabled**. The IML _skills string list is still updated in the same operation. Native skill enum IDs are not written into the IML save, and additional_skill_id is not modified.
 
