@@ -191,3 +191,23 @@ The efootxi panel's native `STATS` table contains 26 fields: 21 outfield attribu
 - Position proficiency order: efootxi `player_operations.py`, `POSITION_ENUMS`.
 - Attribute names and indices: efootxi `efootxi_panel_ios.py`, `STATS`.
 - IML-specific 10 innate + 5 learned save writing remains independently verified by the user's in-game test of the duplicate Sato save.
+
+
+### Attribute label corrections
+
+The efootxi `STATS` index check also found several display-name mismatches in the editor. The app now uses the exact efootxi labels without changing any parameter indices:
+
+| Parameter | Correct efootxi label |
+|---:|---|
+| 14 | Offensive Awareness |
+| 17 | Dribbling |
+| 19 | Tight Possession |
+| 20 | Finishing |
+| 24 | Ball Winning |
+| 27 | Place Kicking |
+| 28 | Curl |
+| 34 | Speed |
+| 36 | Balance |
+| 39 | Jump |
+
+The other outfield and goalkeeper labels already matched. This is a label-only correction; save-writing indices and current IML input validation remain unchanged. efootxi's standalone card panel permits 40–120, while the current IML editor keeps its existing 0–99 range because the supplied IML save samples use that range; no range expansion is made without a direct IML in-game test.

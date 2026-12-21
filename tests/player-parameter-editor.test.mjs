@@ -137,3 +137,22 @@ test("position proficiency slots follow the efootxi native 13-position enum orde
     assert.ok(html.includes("{slot:" + slot + ",label:'" + name + "'"), "position recommender slot " + slot + " must map to " + name);
   }
 });
+
+
+test("rating attribute labels and parameter indexes match efootxi STATS", () => {
+  const expected = [
+    ["Offensive Awareness",14],["Dribbling",17],["Ball Control",18],["Tight Possession",19],
+    ["Finishing",20],["Low Pass",21],["Lofted Pass",22],["Heading",23],["Ball Winning",24],
+    ["Aggression",25],["Defensive Engagement",26],["Place Kicking",27],["Curl",28],
+    ["Speed",34],["Physical Contact",35],["Balance",36],["Kicking Power",37],
+    ["Acceleration",38],["Jump",39],["Stamina",40],["Defensive Awareness",15]
+  ];
+  for (const [name, index] of expected) {
+    const field = '<label>' + name + ' <small style="color:var(--muted)">[' + index + ']</small></label><input type="number" data-rating-param="' + index + '"';
+    assert.ok(html.includes(field), name + ' must use efootxi parameter ' + index);
+  }
+  for (const [name, index, bit] of [["GK Awareness",16,472],["GK Catching",29,416],["GK Parrying",30,466],["GK Reflexes",31,460],["GK Reach",32,422]]) {
+    assert.ok(html.includes("'" + name + "'," + index + "," + bit), name + ' GK mapping');
+  }
+  assert.ok(html.includes("efootxi ၏ native 147-parameter STATS mapping"));
+});
