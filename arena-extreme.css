@@ -71,3 +71,37 @@ h1{filter:drop-shadow(0 0 12px rgba(156,255,69,.2))}
 }
 html.tl-reduce body:after,html.tl-reduce header:before,html.tl-reduce header:after,html.tl-reduce .tab.active:after,html.tl-reduce .btn.primary,html.tl-reduce .btn.primary:after,html.tl-reduce .item.sel:after,html.tl-reduce .stat:after,html.tl-reduce .studio-bar i{animation:none!important}
 html.tl-reduce .panel:after{display:none}
+
+/* High-visibility mobile arena effects — intentionally loaded after the app's inline theme. */
+:root{--arena-glass:rgba(10,24,39,.88)}
+body{
+ background-color:#050b13!important;
+ background-image:
+  radial-gradient(ellipse at 12% 8%,rgba(156,255,69,.15),transparent 30%),
+  radial-gradient(ellipse at 88% 42%,rgba(40,207,255,.13),transparent 34%),
+  radial-gradient(ellipse at 50% 105%,rgba(122,75,255,.09),transparent 42%),
+  linear-gradient(145deg,#050b13 0%,#081526 48%,#050b13 100%)!important;
+}
+header{box-shadow:0 18px 55px rgba(0,0,0,.42),0 0 34px rgba(156,255,69,.09)!important}
+header:after{height:3px!important;filter:drop-shadow(0 0 7px var(--arena-neon))}
+.panel{
+ border-color:rgba(156,255,69,.2)!important;
+ box-shadow:0 16px 42px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.045),0 0 18px rgba(93,234,255,.035)!important;
+}
+.panel:before{height:2px!important;background:linear-gradient(90deg,transparent,var(--arena-neon),var(--arena-cyan),transparent)!important;opacity:.62}
+.btn{border-color:rgba(156,255,69,.22)!important}
+.btn.primary{
+ color:#07150b!important;
+ text-shadow:0 1px rgba(255,255,255,.28);
+ box-shadow:0 8px 28px rgba(156,255,69,.28),0 0 0 1px rgba(156,255,69,.16),inset 0 1px rgba(255,255,255,.65)!important;
+}
+.tab.active{background:linear-gradient(125deg,rgba(65,133,43,.95),rgba(17,93,91,.95))!important}
+.item.sel{background:linear-gradient(110deg,rgba(45,95,39,.72),rgba(10,55,58,.92))!important}
+.stat{border-color:rgba(156,255,69,.2)!important}
+.skill:has(input:checked){background:linear-gradient(110deg,rgba(64,117,39,.24),rgba(13,53,51,.35))!important}
+@media(max-width:700px){
+ .btn.primary{animation:arenaButtonFlow 3.2s ease-in-out infinite,arenaMobilePulse 2.8s ease-in-out infinite}
+ .panel{box-shadow:0 14px 36px rgba(0,0,0,.32),0 0 16px rgba(156,255,69,.045)!important}
+ .tab.active{box-shadow:inset 0 0 18px rgba(156,255,69,.16),0 0 16px rgba(156,255,69,.16)!important}
+}
+@keyframes arenaMobilePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
