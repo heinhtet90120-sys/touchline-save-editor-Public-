@@ -130,7 +130,7 @@ test("schema-6 players may omit the optional _skills field when no skills are st
 
 test("position proficiency slots follow the efootxi native 13-position enum order", () => {
   const expected = ["CF","SS","LW","RW","AMF","DMF","CMF","LM","RM","CB","LB","RB","GK"];
-  assert.match(html, /positionNames=\\['CF','SS','LW','RW','AMF','DMF','CMF','LM','RM','CB','LB','RB','GK'\\]/);
+  assert.ok(html.includes("positionNames=['CF','SS','LW','RW','AMF','DMF','CMF','LM','RM','CB','LB','RB','GK']"));
   for (const [i, name] of expected.entries()) {
     const slot = i + 1;
     assert.ok(html.includes("Position Slot " + slot + " · " + name + " · parameters[" + slot + "]"), "slot " + slot + " must map to " + name);
