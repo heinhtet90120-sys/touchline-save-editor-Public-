@@ -87,6 +87,10 @@ test("skill badges show requested 0/1 state and actual native layer", () => {
   assert.match(html, /INNATE · P\[/);
   assert.match(html, /RAW .* · repair/);
   assert.match(html, /function nativeSkillSummary\(player\)/);
+  assert.match(html, /\$\{nativeSkillSummary\(o\)\}/);
+  assert.match(html, /\$\{skillNativeBadge\(o,s\)\}/);
+  assert.match(html, /1 · ON/);
+  assert.match(html, /0 · OFF/);
 });
 
 test("single skill checkbox writes both the string catalogue and native layer", () => {
