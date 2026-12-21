@@ -35,6 +35,18 @@ test("Manager and Finance inputs remain inside their own panel containers", () =
   assert.ok(page.includes("Club Finance"));
 });
 
+test("Finance renderer exposes native wage allocation only when the save contains it", () => {
+  const start = html.indexOf("function renderManager()");
+  const end = html.indexOf("function wireNumberFields()", start);
+  const source = html.slice(start, end);
+  assert.match(source, /typeof f\.wage_alloc==='number'/);
+  assert.match(source, /finance\.wage_alloc/);
+  assert.match(source, /Wage Allocation/);
+  assert.match(source, /K\/week/);
+  assert.match(html, /else if\(key==='wage_alloc'\)/);
+  assert.match(html, /Wage Cap နဲ့ မတူသော optional field/);
+});
+
 test("Finance renderer exposes TV and shirt revenue only when matching native numeric keys exist", () => {
   const start = html.indexOf("function renderManager()");
   const end = html.indexOf("function wireNumberFields()", start);
@@ -59,7 +71,10 @@ test("Finance ledger editor exposes only existing numeric records and writes bac
 });
 
 test("Finance ledger shows category totals from existing entries without inventing records", () => {
-  assert.match(html, /const kinds=\[\['TV \/ Broadcast','tv'\]/);
+  assert.match(html, /const kindLabels=/);
+  assert.match(html, /new Set\(entries\.map\(x=>typeof x\.entry\.kind/);
+  assert.match(html, /const kindOrder=/);
+  assert.match(html, /kindLabels\[kind\]/);
   assert.match(html, /rows\.reduce\(\(sum,x\)=>sum\+x\.entry\.amount,0\)/);
   assert.match(html, /Coach Wages/);
   assert.match(html, /Category total သည် Save ထဲရှိ ledger entries ကိုသာ တွက်ထားသည်/);
