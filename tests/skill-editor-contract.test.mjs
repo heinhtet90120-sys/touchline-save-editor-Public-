@@ -34,6 +34,15 @@ test("native IML cross-reference uses native IDs and corrected 147-parameter ind
   assert.match(html, /willPower:\{id:null,param:128\}/);
 });
 
+
+test("native Player Skills catalogue covers every efootxi selectable ID except Dummy-only Snap Strike", () => {
+  const ids = new Set(Object.values(nativeHelpers.skillNativeMap).map(entry => entry.id).filter(Number.isInteger));
+  assert.equal(ids.size, 64);
+  assert.ok(!ids.has(9), "Snap Strike ID 9 remains intentionally unselectable");
+  assert.equal(nativeHelpers.skillNativeMap.willPower.id, null, "Will Power is innate-only");
+  for (const id of ["GKPknuckleShot", "GKSaver"]) assert.equal(nativeHelpers.skillNativeMap[id], undefined);
+});
+
 test("native placement enforces ten innate parameter flags and five learned slots", () => {
   assert.match(html, /MAX_INNATE_SKILLS=10,MAX_LEARNED_SKILLS=5,EMPTY_NATIVE_SKILL_ID=74/);
   assert.match(html, /function readNativeSkillSlots\(player\)/);
