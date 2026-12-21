@@ -1,0 +1,73 @@
+/* 73 Save Editor — Arena Extreme visual layer
+   CSS-only effects: no canvas, WebGL, third-party runtime, or editor logic changes. */
+:root{
+ --arena-neon:#9cff45;--arena-mint:#63ffc0;--arena-cyan:#5deaff;
+ --arena-glow:rgba(156,255,69,.24);
+}
+html{color-scheme:dark}
+body{isolation:isolate}
+body:after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 8% 18%,rgba(156,255,69,.09),transparent 32%),
+  radial-gradient(ellipse at 92% 72%,rgba(93,234,255,.075),transparent 34%),
+  repeating-linear-gradient(180deg,transparent 0 5px,rgba(220,255,238,.012) 6px);
+ animation:arenaAtmosphere 18s ease-in-out infinite alternate;
+}
+header{isolation:isolate}
+header:before{width:420px;height:260px;right:-100px;top:-150px;background:var(--arena-neon);opacity:.18;filter:blur(62px);animation:arenaHeader 7s ease-in-out infinite alternate}
+header:after{height:2px;opacity:.85;background:linear-gradient(90deg,transparent,var(--arena-neon),var(--arena-cyan),var(--arena-neon),transparent);background-size:200% 100%;animation:arenaSweep 5s linear infinite}
+h1{filter:drop-shadow(0 0 12px rgba(156,255,69,.2))}
+.tabs{border-color:rgba(156,255,69,.15);box-shadow:0 12px 34px rgba(0,0,0,.3),0 0 22px rgba(156,255,69,.035)}
+.tab.active{border-color:rgba(156,255,69,.7);box-shadow:inset 0 0 20px rgba(156,255,69,.1),0 0 20px rgba(156,255,69,.13)}
+.tab.active:after{background:linear-gradient(90deg,var(--arena-neon),var(--arena-cyan));box-shadow:0 0 16px var(--arena-neon);animation:arenaTabPulse 2.4s ease-in-out infinite}
+.panel{isolation:isolate;transform:translateZ(0);backface-visibility:hidden}
+.panel:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;background:linear-gradient(125deg,transparent 12%,rgba(156,255,69,.55),rgba(93,234,255,.35),transparent 78%);background-size:220% 220%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:opacity .25s ease}
+@media(hover:hover){.panel:hover:after{opacity:.75;animation:arenaBorderFlow 4s linear infinite}}
+.btn{transform:translateZ(0);will-change:transform}
+.btn.primary{background:linear-gradient(110deg,#a5f83f 0%,#68f5b7 48%,#66eaff 100%);background-size:180% 180%;animation:arenaButtonFlow 5s ease-in-out infinite;box-shadow:0 7px 25px rgba(156,255,69,.2),inset 0 1px rgba(255,255,255,.55)}
+.btn.primary:after{content:"";position:absolute;top:-70%;bottom:-70%;left:-35%;width:24%;transform:rotate(22deg);background:rgba(255,255,255,.32);filter:blur(7px);animation:arenaButtonShine 4.2s ease-in-out infinite;pointer-events:none}
+.btn:focus-visible,.tab:focus-visible,.item:focus-visible{outline:2px solid var(--arena-neon);outline-offset:3px;box-shadow:0 0 0 5px rgba(156,255,69,.12),0 0 20px rgba(156,255,69,.2)}
+.item.sel{border-color:var(--arena-neon);box-shadow:inset 3px 0 var(--arena-neon),0 0 22px rgba(156,255,69,.12)}
+.item.sel:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(156,255,69,.055),transparent);background-size:200% 100%;animation:arenaSelectedSweep 3.5s linear infinite}
+.item{position:relative;overflow:hidden}
+.stat{contain:paint;transform:translateZ(0)}
+.stat b{color:#eaffc9;text-shadow:0 0 18px rgba(156,255,69,.2)}
+.stat:after{background:rgba(156,255,69,.16);animation:arenaStatGlow 5s ease-in-out infinite alternate}
+.skill:has(input:checked){border-color:rgba(156,255,69,.65);box-shadow:inset 0 0 16px rgba(156,255,69,.07),0 0 12px rgba(156,255,69,.07)}
+.skill input{accent-color:var(--arena-neon)}
+.field input:focus,.field select:focus,.field textarea:focus,#playerSearch:focus{border-color:var(--arena-neon)!important;box-shadow:0 0 0 3px rgba(156,255,69,.12),0 0 18px rgba(156,255,69,.08)}
+.studio-card{transform-style:preserve-3d;will-change:transform}
+@media(hover:hover) and (pointer:fine){
+ .studio-card:hover{transform:perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-5px) scale(1.012)}
+ .tactic-player:hover,.tactic-slot:hover{transform:translateY(-3px)}
+ .btn:hover{transform:translateY(-2px) scale(1.015)}
+}
+.studio-card .studio-ovr{filter:drop-shadow(0 0 10px rgba(156,255,69,.13))}
+.studio-card:hover .studio-ovr{filter:drop-shadow(0 0 15px rgba(156,255,69,.28))}
+.studio-bar i{background:linear-gradient(90deg,var(--arena-neon),var(--arena-mint),var(--arena-cyan));background-size:180% 100%;animation:arenaBarFlow 4s linear infinite}
+.tactic-grid{box-shadow:inset 0 0 55px rgba(0,0,0,.28),0 0 25px rgba(156,255,69,.07)}
+.tactic-slot.occupied{border-color:rgba(156,255,69,.68);box-shadow:0 0 18px rgba(156,255,69,.12)}
+.status.good{border-color:rgba(99,255,192,.58);box-shadow:inset 3px 0 var(--arena-mint),0 0 20px rgba(99,255,192,.07)}
+/* Strong motion is limited to decorative layers; never animate form values or layout. */
+@keyframes arenaAtmosphere{from{opacity:.62;transform:translate3d(-.4%,0,0)}to{opacity:1;transform:translate3d(.4%,0,0)}}
+@keyframes arenaHeader{from{transform:translate3d(-12px,0,0) scale(.9)}to{transform:translate3d(10px,12px,0) scale(1.12)}}
+@keyframes arenaSweep{to{background-position:200% 0}}
+@keyframes arenaTabPulse{0%,100%{opacity:.72}50%{opacity:1}}
+@keyframes arenaBorderFlow{to{background-position:220% 220%}}
+@keyframes arenaButtonFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes arenaButtonShine{0%,60%{left:-35%;opacity:0}70%{opacity:.8}100%{left:125%;opacity:0}}
+@keyframes arenaSelectedSweep{to{background-position:-200% 0}}
+@keyframes arenaStatGlow{from{opacity:.55;transform:translate3d(0,0,0)}to{opacity:1;transform:translate3d(-5px,4px,0)}}
+@keyframes arenaBarFlow{to{background-position:180% 0}}
+@media(max-width:520px){
+ .panel{box-shadow:0 13px 34px rgba(0,0,0,.25),0 0 14px rgba(156,255,69,.025)}
+ .studio-card{will-change:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ body:after,header:before,header:after,.tab.active:after,.btn.primary,.btn.primary:after,.item.sel:after,.stat:after,.studio-bar i{animation:none!important}
+ .panel:after{display:none}
+ .studio-card,.btn,.item,.tactic-player,.tactic-slot{transform:none!important;transition:none!important;will-change:auto}
+}
+html.tl-reduce body:after,html.tl-reduce header:before,html.tl-reduce header:after,html.tl-reduce .tab.active:after,html.tl-reduce .btn.primary,html.tl-reduce .btn.primary:after,html.tl-reduce .item.sel:after,html.tl-reduce .stat:after,html.tl-reduce .studio-bar i{animation:none!important}
+html.tl-reduce .panel:after{display:none}
