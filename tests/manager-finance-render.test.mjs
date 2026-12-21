@@ -35,6 +35,15 @@ test("Manager and Finance inputs remain inside their own panel containers", () =
   assert.ok(page.includes("Club Finance"));
 });
 
+
+test("Wage cap reference is resolved from the current team's world club data and stays read-only", () => {
+  assert.match(html, /function currentWorldClubReference\(\)/);
+  assert.match(html, /root\.summary\?\.team/);
+  assert.match(html, /world\?\.clubs\?\.\[String\(team\)\]/);
+  assert.match(html, /Wage Cap · Club Reference/);
+  assert.match(html, /readonly disabled/);
+});
+
 test("Finance renderer exposes native wage allocation only when the save contains it", () => {
   const start = html.indexOf("function renderManager()");
   const end = html.indexOf("function wireNumberFields()", start);
