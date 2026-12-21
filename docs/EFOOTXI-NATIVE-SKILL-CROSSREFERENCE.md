@@ -150,3 +150,44 @@ The Sato IML pair directly confirms the nine listed parameter links and the 0/1 
 - Attack Trigger / Willpower correction: https://github.com/iOSVNNews/efootxi-ios/blob/main/efootxi/gateway-release/work/tools/player_parameters.py
 - Player Skills versus COM Skills and Cross Over Turn description: https://github.com/ryotaflash2009-bit/efootball-team-ai/blob/main/docs/player-detail-findings.md
 - Sato Save 12 → 13 reverse engineering: SATO-SAVE-12-13-REVERSE-ENGINEERING.md
+
+
+## Full efootxi cross-check: skill catalogue, positions and attributes
+
+The 28 Oct 2026 efootxi native skill source defines native IDs 0–73, an empty-slot sentinel 74, and 74 ID-to-parameter registrations. Its selectable set excludes unnamed/unverified IDs {14, 25, 26, 43, 51, 52, 63, 68, 70, 74}. The current editor maps all 64 selectable native IDs except ID 9 (Snap Strike), which is intentionally withheld because efootxi marks it as having no client string and the game may display Dummy. The editor also retains the three uppercase GK aliases and the innate-only Will Power compatibility entry. Tap Trick (ID 8) and Attacking Surge (ID 73) have native mappings but efootxi marks their client strings as missing; they are retained with that display limitation in mind.
+
+**Important mapping distinction:** the generic `player_skills.PARAMETER_BY_SKILL` table records Attack Trigger ID 31 at parameter 128 and hidden companion ID 70 at 131. The later `player_parameters._normalize_card_skill_flags()` normalizes the effective 147-slot game representation differently: Attack Trigger is parameter 131, Will Power is parameter 128, and Game-changing Pass is parameter 117. The editor deliberately follows this later effective-engine normalization (Attack Trigger 31/131; Will Power innate-only/128), not the generic table in isolation. Do not swap these values without new evidence from the exact game build.
+
+### Position proficiency slots
+
+efootxi `player_operations.POSITION_ENUMS` explicitly defines the order inside `parameters[1:14]` as:
+
+| Slot | App label | efootxi native label |
+|---:|---|---|
+| 1 | CF | CF |
+| 2 | SS | ST |
+| 3 | LW | LWG |
+| 4 | RW | RWG |
+| 5 | AMF | OMF |
+| 6 | DMF | DMF |
+| 7 | CMF | CMF |
+| 8 | LM | LMF |
+| 9 | RM | RMF |
+| 10 | CB | CB |
+| 11 | LB | LSB |
+| 12 | RB | RSB |
+| 13 | GK | GK |
+
+The previous app display had slots 6 and 7 reversed. This UI/Advisor label correction now aligns with efootxi. The underlying parameter indices and values are unchanged.
+
+### Player attributes
+
+The efootxi panel's native `STATS` table contains 26 fields: 21 outfield attributes at indices 14–28 and 34–40, plus five goalkeeper attributes at 16 and 29–32. The app's named controls cover the same 21 outfield indices; its separate GK controls cover all five goalkeeper indices. No attribute mapping change is needed.
+
+### Verification scope
+
+- Native skill IDs and generic parameter registrations: efootxi `player_skills.py`.
+- Effective Attack Trigger / Will Power normalization: efootxi `player_parameters.py`.
+- Position proficiency order: efootxi `player_operations.py`, `POSITION_ENUMS`.
+- Attribute names and indices: efootxi `efootxi_panel_ios.py`, `STATS`.
+- IML-specific 10 innate + 5 learned save writing remains independently verified by the user's in-game test of the duplicate Sato save.
