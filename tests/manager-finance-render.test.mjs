@@ -102,7 +102,7 @@ test("Finance ledger shows category totals from existing entries without inventi
   assert.match(html, /kindLabels\[kind\]/);
   assert.match(html, /rows\.reduce\(\(sum,x\)=>sum\+x\.entry\.amount,0\)/);
   assert.match(html, /Coach Wages/);
-  assert.match(html, /Category total သည် Save ထဲရှိ ledger entries ကိုသာ တွက်ထားသည်/);
+  assert.match(html, /Amount၊ Date၊ Note တို့ကို မူရင်း Save ထဲမှာ ရှိပြီးသား field များကိုသာ ပြင်မည်/);
   assert.match(html, /Monthly Cashflow · Latest 6 months/);
   assert.match(html, /current\.income\+=entry\.amount/);
   assert.match(html, /current\.expense\+=Math\.abs\(entry\.amount\)/);
