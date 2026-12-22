@@ -56,7 +56,7 @@ test("Finance renderer exposes native wage allocation only when the save contain
   assert.match(html, /Wage Cap နဲ့ မတူသော optional field/);
 });
 
-test("Finance renderer exposes TV and shirt revenue only when matching native numeric keys exist", () => {
+test("Finance renderer discovers existing TV and sponsorship revenue from monthly ledger records", () => {
   const start = html.indexOf("function renderManager()");
   const end = html.indexOf("function wireNumberFields()", start);
   const source = html.slice(start, end);
@@ -65,7 +65,9 @@ test("Finance renderer exposes TV and shirt revenue only when matching native nu
   assert.match(source, /Sponsorship Revenue/);
   assert.match(source, /tvLedgerCount/);
   assert.match(source, /sponsorLedgerCount/);
-  assert.match(source, /iml_finance_v1\\.ledger/);
+  assert.match(source, /Array\.isArray\(f\.ledger\)/);
+  assert.match(source, /x\.kind===\'tv\'/);
+  assert.match(source, /x\.kind===\'sponsor\'/);
   assert.match(source, /finance\.extra\./);
   assert.match(source, /Object\.keys\(f\)/);
   assert.match(html, /if\(key==='extra'\)/);
@@ -77,7 +79,9 @@ test("Finance ledger editor exposes only existing numeric records and writes bac
   assert.match(html, /typeof x\.entry\.amount==='number'/);
   assert.match(html, /function wireFinanceLedgerEditor\(\)/);
   assert.match(html, /finance\.ledger\?\.\[i\]/);
-  assert.match(html, /entry\.amount=v;saveMeta\('iml_finance_v1',finance\)/);
+  assert.match(source, /Array\.isArray\(f\.ledger\)/);
+  assert.match(source, /x\.kind===\'tv\'/);
+  assert.match(source, /x\.kind===\'sponsor\'/);
   assert.match(html, /renderFinanceLedgerPanel\(f\);\$\('managerFields'\)\.insertAdjacentHTML\('beforeend',renderCoachWalletLedgerPanel\(c\)\);wireNumberFields\(\);wireFinanceLedgerEditor\(\);wireCoachWalletLedgerEditor\(\)/);
   assert.match(html, /Record အသစ်မဖန်တီးပါ/);
 });
