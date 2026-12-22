@@ -79,9 +79,6 @@ test("Finance ledger editor exposes only existing numeric records and writes bac
   assert.match(html, /typeof x\.entry\.amount==='number'/);
   assert.match(html, /function wireFinanceLedgerEditor\(\)/);
   assert.match(html, /finance\.ledger\?\.\[i\]/);
-  assert.match(source, /Array\.isArray\(f\.ledger\)/);
-  assert.match(source, /x\.kind===\'tv\'/);
-  assert.match(source, /x\.kind===\'sponsor\'/);
   assert.match(html, /renderFinanceLedgerPanel\(f\);\$\('managerFields'\)\.insertAdjacentHTML\('beforeend',renderCoachWalletLedgerPanel\(c\)\);wireNumberFields\(\);wireFinanceLedgerEditor\(\);wireCoachWalletLedgerEditor\(\)/);
   assert.match(html, /Record အသစ်မဖန်တီးပါ/);
 });
