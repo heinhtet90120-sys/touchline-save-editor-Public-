@@ -56,13 +56,18 @@ test("Finance renderer exposes native wage allocation only when the save contain
   assert.match(html, /Wage Cap နဲ့ မတူသော optional field/);
 });
 
-test("Finance renderer exposes TV and shirt revenue only when matching native numeric keys exist", () => {
+test("Finance renderer discovers existing TV and sponsorship revenue from monthly ledger records", () => {
   const start = html.indexOf("function renderManager()");
   const end = html.indexOf("function wireNumberFields()", start);
   const source = html.slice(start, end);
   assert.match(source, /tv|television|broadcast|shirt|jersey|kit|merch/i);
   assert.match(source, /TV Revenue/);
-  assert.match(source, /Shirt Revenue \/ Fees/);
+  assert.match(source, /Sponsorship Revenue/);
+  assert.match(source, /tvLedgerCount/);
+  assert.match(source, /sponsorLedgerCount/);
+  assert.match(source, /Array\.isArray\(f\.ledger\)/);
+  assert.match(source, /x\.kind===\'tv\'/);
+  assert.match(source, /x\.kind===\'sponsor\'/);
   assert.match(source, /finance\.extra\./);
   assert.match(source, /Object\.keys\(f\)/);
   assert.match(html, /if\(key==='extra'\)/);
@@ -74,9 +79,20 @@ test("Finance ledger editor exposes only existing numeric records and writes bac
   assert.match(html, /typeof x\.entry\.amount==='number'/);
   assert.match(html, /function wireFinanceLedgerEditor\(\)/);
   assert.match(html, /finance\.ledger\?\.\[i\]/);
-  assert.match(html, /entry\.amount=v;saveMeta\('iml_finance_v1',finance\)/);
   assert.match(html, /renderFinanceLedgerPanel\(f\);\$\('managerFields'\)\.insertAdjacentHTML\('beforeend',renderCoachWalletLedgerPanel\(c\)\);wireNumberFields\(\);wireFinanceLedgerEditor\(\);wireCoachWalletLedgerEditor\(\)/);
   assert.match(html, /Record အသစ်မဖန်တီးပါ/);
+});
+
+
+test("Finance ledger editor updates only existing date and note fields", () => {
+  assert.match(html, /id="financeLedgerDate"/);
+  assert.match(html, /id="financeLedgerNote"/);
+  assert.match(html, /typeof entry\.date==='string'/);
+  assert.match(html, /typeof entry\.note==='string'/);
+  assert.match(html, /entry\.date=date\.value/);
+  assert.match(html, /entry\.note=note\.value/);
+  assert.match(html, /date\.disabled=typeof entry\.date!=='string'/);
+  assert.match(html, /note\.disabled=typeof entry\.note!=='string'/);
 });
 
 test("Finance ledger shows category totals from existing entries without inventing records", () => {
@@ -86,7 +102,7 @@ test("Finance ledger shows category totals from existing entries without inventi
   assert.match(html, /kindLabels\[kind\]/);
   assert.match(html, /rows\.reduce\(\(sum,x\)=>sum\+x\.entry\.amount,0\)/);
   assert.match(html, /Coach Wages/);
-  assert.match(html, /Category total သည် Save ထဲရှိ ledger entries ကိုသာ တွက်ထားသည်/);
+  assert.match(html, /Amount၊ Date၊ Note တို့ကို မူရင်း Save ထဲမှာ ရှိပြီးသား field များကိုသာ ပြင်မည်/);
   assert.match(html, /Monthly Cashflow · Latest 6 months/);
   assert.match(html, /current\.income\+=entry\.amount/);
   assert.match(html, /current\.expense\+=Math\.abs\(entry\.amount\)/);
