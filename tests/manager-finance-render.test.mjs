@@ -62,7 +62,10 @@ test("Finance renderer exposes TV and shirt revenue only when matching native nu
   const source = html.slice(start, end);
   assert.match(source, /tv|television|broadcast|shirt|jersey|kit|merch/i);
   assert.match(source, /TV Revenue/);
-  assert.match(source, /Shirt Revenue \/ Fees/);
+  assert.match(source, /Sponsorship Revenue/);
+  assert.match(source, /tvLedgerCount/);
+  assert.match(source, /sponsorLedgerCount/);
+  assert.match(source, /iml_finance_v1\\.ledger/);
   assert.match(source, /finance\.extra\./);
   assert.match(source, /Object\.keys\(f\)/);
   assert.match(html, /if\(key==='extra'\)/);
