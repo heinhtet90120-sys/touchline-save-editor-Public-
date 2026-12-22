@@ -83,6 +83,18 @@ test("Finance ledger editor exposes only existing numeric records and writes bac
   assert.match(html, /Record အသစ်မဖန်တီးပါ/);
 });
 
+
+test("Finance ledger editor updates only existing date and note fields", () => {
+  assert.match(html, /id="financeLedgerDate"/);
+  assert.match(html, /id="financeLedgerNote"/);
+  assert.match(html, /typeof entry\.date==='string'/);
+  assert.match(html, /typeof entry\.note==='string'/);
+  assert.match(html, /entry\.date=date\.value/);
+  assert.match(html, /entry\.note=note\.value/);
+  assert.match(html, /date\.disabled=typeof entry\.date!=='string'/);
+  assert.match(html, /note\.disabled=typeof entry\.note!=='string'/);
+});
+
 test("Finance ledger shows category totals from existing entries without inventing records", () => {
   assert.match(html, /const kindLabels=/);
   assert.match(html, /new Set\(entries\.map\(x=>typeof x\.entry\.kind/);
