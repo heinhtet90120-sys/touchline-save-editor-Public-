@@ -140,8 +140,10 @@ summary{padding:3px}
   <p class="sub">Total Squad 40 ကို မပြောင်းဘဲ Gameplan မှာ အသုံးပြုနိုင်တဲ့ bench player slots ကို ချိန်ညှိပါ။ Player list / ID / Serial များကို မထိပါ။</p>
   <div id="gameplanBenchSummary" class="statgrid"><div class="stat"><b>—</b><span>Current Bench</span></div></div>
   <div class="grid" style="margin-top:12px">
-   <div class="field"><label>Gameplan Bench Players</label><input id="gameplanBenchCount" type="number" min="0" max="29" step="1" value="12"></div>
-   <div class="field"><label>Action</label><button class="btn primary" id="gameplanBenchApply" type="button">Apply Bench Count</button></div>
+   <div class="field"><label>Total Squad Players · Target</label><input id="gameplanSquadCount" type="number" min="11" step="1" value=""></div>
+   <div class="field"><label>Maximum Save Slots · Target</label><input id="gameplanMaxSlots" type="number" min="0" step="1" value=""></div>
+   <div class="field"><label>Gameplan Bench Players · Select</label><input id="gameplanBenchCount" type="number" min="0" step="1" value=""></div>
+   <div class="field"><label>Action</label><button class="btn primary" id="gameplanBenchApply" type="button">Apply Squad & Bench</button></div>
   </div>
   <div id="gameplanBenchInfo" class="status warn">Save Import လုပ်ပြီးမှ Gameplan order ကို စစ်ဆေးနိုင်ပါမယ်။</div>
  </div>
@@ -759,7 +761,10 @@ function getGameplanBenchState(){
  if(valid.some(x=>!Number.isInteger(x)||x<0||x>=players.length)||new Set(valid).size!==11)throw Error('Starting XI order မမှန်ပါ။ မပြင်ဘဲ ရပ်ထားသည်။');
  const activeBench=order.slice(11).filter(x=>x!==255);
  if(activeBench.some(x=>!Number.isInteger(x)||x<0||x>=players.length)||new Set([...valid,...activeBench]).size!==11+activeBench.length)throw Error('Bench order တွင် invalid / duplicate player index ရှိနေသည်။');
- return {row,squad,players,order,currentBench:activeBench.length,maxBench:Math.min(29,players.length-11,order.length-11)};
+ const gameRows=Array.isArray(root.tables?.gameplayers?.rows)?root.tables.gameplayers.rows:[];
+ const refs=new Set(players.map(p=>String(p?.gameplayer_id?.id)+':'+String(p?.gameplayer_id?.serial)));
+ const availableRows=gameRows.filter(r=>Array.isArray(r)&&r.length>1&&!refs.has(String(r[0])+':'+String(r[1])));
+ return {row,squad,players,order,currentBench:activeBench.length,maxBench:Math.min(order.length-11,players.length-11),orderCapacity:order.length-11,availableRows};
 }
 function gameplanMemberLabel(state,index){
  const slot=state.players[index],ref=slot?.gameplayer_id;
@@ -767,44 +772,72 @@ function gameplanMemberLabel(state,index){
  return ix>=0?playerLabel(ix):'Unknown player · '+String(ref?.id??'No ID');
 }
 function renderGameplanBenchEditor(){
- const summary=$('gameplanBenchSummary'),info=$('gameplanBenchInfo'),input=$('gameplanBenchCount'),xi=$('gameplanStartingXI'),bench=$('gameplanBenchList'),candidates=$('gameplanBenchCandidates'),apply=$('gameplanBenchApply');
+ const summary=$('gameplanBenchSummary'),info=$('gameplanBenchInfo'),input=$('gameplanBenchCount'),squadInput=$('gameplanSquadCount'),maxInput=$('gameplanMaxSlots'),xi=$('gameplanStartingXI'),bench=$('gameplanBenchList'),candidates=$('gameplanBenchCandidates'),apply=$('gameplanBenchApply');
  if(!root){info.textContent='Save Import လုပ်ပါ။';apply.disabled=true;return}
  try{
   const st=getGameplanBenchState(),active=st.order.slice(11).filter(x=>x!==255),starting=st.order.slice(0,11),startingSet=new Set(starting);
-  summary.innerHTML='<div class="stat"><b>'+active.length+'</b><span>Current Bench</span></div><div class="stat"><b>'+st.maxBench+'</b><span>Maximum Save Slots</span></div><div class="stat"><b>'+st.players.length+'</b><span>Total Squad · Unchanged</span></div>';
-  input.min='0';input.max=String(st.maxBench);input.value=String(active.length);input.disabled=false;apply.disabled=false;
+  const maxAllowed=Math.min(st.orderCapacity,st.players.length-11);
+  summary.innerHTML='<div class="stat"><b>'+active.length+'</b><span>Current Bench</span></div><div class="stat"><b>'+maxAllowed+'</b><span>Current Maximum Capacity</span></div><div class="stat"><b>'+st.players.length+'</b><span>Total Squad · From Save</span></div><div class="stat"><b>'+st.availableRows.length+'</b><span>Additional Save Players</span></div>';
+  squadInput.min='11';squadInput.max=String(Math.min(40,st.players.length+st.availableRows.length));squadInput.value=String(st.players.length);
+  maxInput.min='0';maxInput.max=String(st.orderCapacity);maxInput.value=String(maxAllowed);
+  input.min='0';input.max=String(maxAllowed);input.value=String(active.length);
+  [squadInput,maxInput,input].forEach(el=>el.disabled=false);apply.disabled=false;
   xi.innerHTML=starting.map((idx,i)=>'<div class="item"><span><strong>'+esc(i+1)+'. '+esc(gameplanMemberLabel(st,idx))+'</strong><small>Starting XI · Player slot '+(idx+1)+'</small></span><span class="pill">START</span></div>').join('');
   bench.innerHTML=active.map((idx,i)=>'<div class="item"><span><strong>'+esc(i+1)+'. '+esc(gameplanMemberLabel(st,idx))+'</strong><small>Gameplan bench · Player slot '+(idx+1)+'</small></span><span class="pill">SUB</span></div>').join('')||'<div class="notice">လက်ရှိ Substitute slot မရှိသေးပါ။</div>';
   const available=st.players.map((slot,index)=>({slot,index})).filter(x=>!startingSet.has(x.index));
   candidates.innerHTML=available.map(({index})=>'<label class="item" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" class="gameplan-bench-pick" value="'+index+'" '+(active.includes(index)?'checked':'')+' style="width:18px;height:18px"><span><strong>'+esc(gameplanMemberLabel(st,index))+'</strong><small>Squad player slot '+(index+1)+(active.includes(index)?' · Current bench':'')+'</small></span></label>').join('')||'<div class="notice">ရွေးချယ်နိုင်တဲ့ Player မရှိပါ။</div>';
-  const syncCount=()=>{const n=candidates.querySelectorAll('.gameplan-bench-pick:checked').length;input.value=String(n);info.className='status warn';info.textContent='Bench အတွက် '+n+' ယောက် ရွေးထားသည်။ Apply လုပ်ရန် ရွေးထားသော အရေအတွက်နှင့် Bench Count ကိုက်ညီရမည်။'};
+  const syncCount=()=>{const n=candidates.querySelectorAll('.gameplan-bench-pick:checked').length;input.value=String(n);info.className='status warn';info.textContent='Bench အတွက် '+n+' ယောက် ရွေးထားသည်။';};
   candidates.querySelectorAll('.gameplan-bench-pick').forEach(el=>el.addEventListener('change',syncCount));
-  input.onchange=()=>{const n=candidates.querySelectorAll('.gameplan-bench-pick:checked').length;if(Number(input.value)!==n){info.className='status warn';info.textContent='Bench Count '+input.value+' ဖြစ်သော်လည်း Player '+n+' ယောက်သာ ရွေးထားသည်။ အရေအတွက်ကို ကိုက်ညီအောင်ရွေးပါ။'}};
+  input.onchange=()=>{const n=candidates.querySelectorAll('.gameplan-bench-pick:checked').length;if(Number(input.value)!==n){info.className='status warn';info.textContent='Bench Count နဲ့ ရွေးထားတဲ့ Player အရေအတွက် မတူပါ။'}};
+  squadInput.onchange=()=>{const target=Number(squadInput.value);const cap=Math.min(st.orderCapacity,target-11);maxInput.max=String(cap);if(Number(maxInput.value)>cap)maxInput.value=String(cap);input.max=maxInput.value;if(Number(input.value)>Number(maxInput.value))input.value=maxInput.value;};
+  maxInput.onchange=()=>{input.max=maxInput.value;if(Number(input.value)>Number(maxInput.value))input.value=maxInput.value;};
   info.className='status warn';
-  info.textContent='Starting XI ကို မပြောင်းဘဲ Bench Player များကို ကိုယ်တိုင်ရွေးပါ။ Save ထဲရှိ player_list / Total Squad / Player ID / Serial များကို မပြောင်းပါ။';
+  info.textContent='Save ထဲရှိ squad အရေအတွက်ကို အလိုက်သင့်ပြောင်းနိုင်သည်။ Player အသစ်များကို gameplayers table မှသာ ထည့်မည်။ Starting XI ကို မပြောင်းပါ။';
   apply.onclick=()=>{
    try{
-    const next=Number(input.value),selected=[...candidates.querySelectorAll('.gameplan-bench-pick:checked')].map(el=>Number(el.value));
-    if(!Number.isInteger(next)||next<0||next>st.maxBench)throw Error('Bench အရေအတွက်ကို 0–'+st.maxBench+' အတွင်း ထည့်ပါ။');
-    if(selected.length!==next)throw Error('Bench Count နဲ့ ရွေးထားတဲ့ Player အရေအတွက် မတူပါ။ '+selected.length+' ယောက် ရွေးထားသည်။');
+    const targetSquad=Number(squadInput.value),targetMax=Number(maxInput.value),targetBench=Number(input.value);
+    const selected=[...candidates.querySelectorAll('.gameplan-bench-pick:checked')].map(el=>Number(el.value));
+    if(!Number.isInteger(targetSquad)||targetSquad<11||targetSquad>40||targetSquad>st.players.length+st.availableRows.length)throw Error('Total Squad သည် 11 မှ Save ထဲရှိ ရနိုင်သော Player အရေအတွက်အတွင်း ဖြစ်ရမည်။');
+    if(!Number.isInteger(targetMax)||targetMax<0||targetMax>Math.min(st.orderCapacity,targetSquad-11))throw Error('Maximum Save Slots သည် 0 မှ '+Math.min(st.orderCapacity,targetSquad-11)+' အတွင်း ဖြစ်ရမည်။');
+    if(!Number.isInteger(targetBench)||targetBench<0||targetBench>targetMax)throw Error('Bench အရေအတွက်သည် Maximum Save Slots ထက် မကျော်ရပါ။');
+    if(selected.length!==targetBench)throw Error('Bench Count နဲ့ ရွေးထားတဲ့ Player အရေအတွက် မတူပါ။ '+selected.length+' ယောက် ရွေးထားသည်။');
     if(new Set(selected).size!==selected.length||selected.some(i=>!Number.isInteger(i)||i<0||i>=st.players.length||startingSet.has(i)))throw Error('ရွေးထားသော Player index မမှန်ပါ သို့မဟုတ် Starting XI ထဲပါနေသည်။');
     const fresh=getGameplanBenchState();
     if(fresh.players.length!==st.players.length||fresh.order.length!==st.order.length)throw Error('Squad structure ပြောင်းသွားသည်။ ပြန်ဖွင့်ပြီးမှ လုပ်ပါ။');
     const freshStarting=fresh.order.slice(0,11);
     if(freshStarting.some((v,i)=>v!==starting[i]))throw Error('Starting XI ပြောင်းသွားသည်။ Save ကို ပြန်စစ်ပြီးမှ လုပ်ပါ။');
+    const oldPlayers=fresh.players.slice(),used=new Set([...freshStarting,...selected]);
+    let nextPlayers=oldPlayers.slice();
+    if(targetSquad>nextPlayers.length){
+     const add=targetSquad-nextPlayers.length;
+     if(fresh.availableRows.length<add)throw Error('Squad ထဲထည့်ရန် Save Player မလုံလောက်ပါ။');
+     for(const r of fresh.availableRows.slice(0,add)){
+      const meta=(()=>{try{return parseLosslessJSON(r[2])}catch(e){return null}})();
+      const uniform=Number(meta?.uniform_number??nextPlayers.length+1);
+      nextPlayers.push({gameplayer_id:{id:r[0],serial:r[1]},uniform_number:Number.isFinite(uniform)?uniform:nextPlayers.length+1});
+     }
+    }else if(targetSquad<nextPlayers.length){
+     const removeCount=nextPlayers.length-targetSquad,removable=[];
+     for(let i=nextPlayers.length-1;i>=0&&removable.length<removeCount;i--)if(!used.has(i))removable.push(i);
+     if(removable.length!==removeCount)throw Error('လျှော့မည့် Squad Player အချို့သည် Starting XI သို့မဟုတ် Bench ထဲတွင် အသုံးပြုနေသည်။ အရင် Bench ရွေးချယ်မှုကို လျှော့ပါ။');
+     const removeSet=new Set(removable);nextPlayers=nextPlayers.filter((_,i)=>!removeSet.has(i));
+    }
+    const remap=new Map();let ni=0;for(let i=0;i<oldPlayers.length;i++){if(targetSquad<oldPlayers.length&&nextPlayers.length===targetSquad&&!nextPlayers.includes(oldPlayers[i]))continue;remap.set(i,ni++);}
+    const mappedStarting=freshStarting.map(i=>remap.get(i));
+    const mappedSelected=selected.map(i=>remap.get(i));
+    if(mappedStarting.some(x=>!Number.isInteger(x))||mappedSelected.some(x=>!Number.isInteger(x)))throw Error('Player index remap မအောင်မြင်ပါ။');
     beginHistoryMutation();
-    const nextOrder=[...freshStarting,...selected,...Array(fresh.order.length-11-selected.length).fill(255)];
-    fresh.squad.squad_data.squad_gameplan.match_plan_settings.order=nextOrder;
+    fresh.squad.squad_data.player_list=nextPlayers;
+    fresh.squad.squad_data.squad_gameplan.match_plan_settings.order=[...mappedStarting,...mappedSelected,...Array(fresh.order.length-11-mappedSelected.length).fill(255)];
     fresh.row[1]=stringifyLosslessJSON(fresh.squad);
-    dirty=true;
-    queueHistoryCommit();
+    dirty=true;queueHistoryCommit();
     renderGameplanBenchEditor();
-    setStatus('Gameplan Bench ကို '+next+' ယောက်အဖြစ် ပြင်ပြီးပါပြီ။ Total Squad / Player List / Player ID / Serial မပြောင်းထားပါ။','good');
+    setStatus('Total Squad '+targetSquad+' ယောက်၊ Maximum Save Slots '+targetMax+' ခု၊ Bench '+targetBench+' ယောက်အဖြစ် ပြင်ဆင်ပြီးပါပြီ။','good');
    }catch(e){info.className='status bad';info.textContent='မပြင်နိုင်ပါ: '+e.message;setStatus(e.message,'bad')}
   };
  }catch(e){
   summary.innerHTML='<div class="stat"><b>—</b><span>Unavailable</span></div>';
-  input.disabled=true;apply.disabled=true;xi.innerHTML='';bench.innerHTML='';if(candidates)candidates.innerHTML='';
+  [input,squadInput,maxInput].forEach(el=>el.disabled=true);apply.disabled=true;xi.innerHTML='';bench.innerHTML='';if(candidates)candidates.innerHTML='';
   info.className='status warn';info.textContent='ဒီ Save ကို လုံခြုံစွာ မပြင်နိုင်ပါ: '+e.message;
  }
 }
