@@ -141,7 +141,7 @@ summary{padding:3px}
   <div id="gameplanBenchSummary" class="statgrid"><div class="stat"><b>—</b><span>Current Bench</span></div></div>
   <div class="grid" style="margin-top:12px">
    <div class="field"><label>Total Squad Players · Target</label><input id="gameplanSquadCount" type="number" min="11" step="1" value=""></div>
-   <div class="field"><label>Maximum Save Slots · Target</label><input id="gameplanMaxSlots" type="number" min="0" step="1" value=""></div>
+   <div class="field"><label>Maximum Save Slots · Editor Limit</label><input id="gameplanMaxSlots" type="number" min="0" step="1" value=""></div>
    <div class="field"><label>Gameplan Bench Players · Select</label><input id="gameplanBenchCount" type="number" min="0" step="1" value=""></div>
    <div class="field"><label>Action</label><button class="btn primary" id="gameplanBenchApply" type="button">Apply Squad & Bench</button></div>
   </div>
@@ -167,7 +167,7 @@ summary{padding:3px}
 <script src="./player-photos.js?v=1"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id);let originalBytes=null,root=null,bulkSelected=new Set(),playerRows=[],coachRows=[],squadRow=null,playerMeta=[],coachMeta=[],selectedPlayer=0,selectedCoach=0,dirty=false,playerPhotoLoadStarted=false;
+const $=id=>document.getElementById(id);let originalBytes=null,root=null,gameplanMaxBenchOverride=null,bulkSelected=new Set(),playerRows=[],coachRows=[],squadRow=null,playerMeta=[],coachMeta=[],selectedPlayer=0,selectedCoach=0,dirty=false,playerPhotoLoadStarted=false;
 const knownSkills=['acrobaticClear','acrobaticFinishing','aerialSuperiority','blocker','bulletHeader','captaincy','chipShotControl','crossOverTurn','cutBehindTurn','dippingShot','doubleTouch','edgedCrossing','fightingSpirit','firstTimeShot','flipFlap','gamesmanship','gkDirectDefending','gkHighPunt','gkLongThrow','gkPenaltySaver','gkSpiritRoar','headingSkill','hellTrick','interception','gameChangingPass','longRangeDrive','longRangeShooting','longThrow','lowLoftedPass','manMarking','marseilleTurn','momentumDribbling','oneTouchPass','outsideCurler','penaltySpecialist','phenomenalFinishing','phenomenalPassing','pinpointCrossing','risingShots','scissorsFeint','slidingTackle','sombrero','stepOnSkillControl','superSub','throughPassing','trackBack','weightedPass','willPower','accelerationBurst','aerialForte','attackingSurge','fortress','gkLowPunt','longReachTackle','lowScreamer','rabona','visionaryPass','GKHighPunt','GKLongThrow','GKLowPunt','GKPknuckleShot','GKSaver','attackTrigger','blitzCurler','knuckleShot','magneticFeet','noLookPass','scotchMove','shadowHunt','tapTrick'];
 // Native skill data has two separate layers: up to 10 innate flags in parameters,
 // followed by up to 5 learned slots in additional_skill_id. _skills is retained as the
@@ -776,10 +776,10 @@ function renderGameplanBenchEditor(){
  if(!root){info.textContent='Save Import လုပ်ပါ။';apply.disabled=true;return}
  try{
   const st=getGameplanBenchState(),active=st.order.slice(11).filter(x=>x!==255),starting=st.order.slice(0,11),startingSet=new Set(starting);
-  const maxAllowed=Math.min(st.orderCapacity,st.players.length-11);
+  const maxAllowed=Math.min(st.orderCapacity,st.players.length-11),editorMax=Math.min(maxAllowed,Number.isInteger(gameplanMaxBenchOverride)?gameplanMaxBenchOverride:maxAllowed);
   summary.innerHTML='<div class="stat"><b>'+active.length+'</b><span>Current Bench</span></div><div class="stat"><b>'+maxAllowed+'</b><span>Current Maximum Capacity</span></div><div class="stat"><b>'+st.players.length+'</b><span>Total Squad · From Save</span></div><div class="stat"><b>'+st.availableRows.length+'</b><span>Additional Save Players</span></div>';
   squadInput.min='11';squadInput.max=String(Math.min(40,st.players.length+st.availableRows.length));squadInput.value=String(st.players.length);
-  maxInput.min='0';maxInput.max=String(st.orderCapacity);maxInput.value=String(maxAllowed);
+  maxInput.min='0';maxInput.max=String(maxAllowed);maxInput.value=String(editorMax);
   input.min='0';input.max=String(maxAllowed);input.value=String(active.length);
   [squadInput,maxInput,input].forEach(el=>el.disabled=false);apply.disabled=false;
   xi.innerHTML=starting.map((idx,i)=>'<div class="item"><span><strong>'+esc(i+1)+'. '+esc(gameplanMemberLabel(st,idx))+'</strong><small>Starting XI · Player slot '+(idx+1)+'</small></span><span class="pill">START</span></div>').join('');
@@ -832,7 +832,7 @@ function renderGameplanBenchEditor(){
     fresh.row[1]=stringifyLosslessJSON(fresh.squad);
     dirty=true;queueHistoryCommit();
     renderGameplanBenchEditor();
-    setStatus('Total Squad '+targetSquad+' ယောက်၊ Maximum Save Slots '+targetMax+' ခု၊ Bench '+targetBench+' ယောက်အဖြစ် ပြင်ဆင်ပြီးပါပြီ။','good');
+    setStatus('Total Squad '+targetSquad+' ယောက်၊ Maximum Save Slots (Editor Limit) '+targetMax+' ခု၊ Bench '+targetBench+' ယောက်အဖြစ် ပြင်ဆင်ပြီးပါပြီ။','good');
    }catch(e){info.className='status bad';info.textContent='မပြင်နိုင်ပါ: '+e.message;setStatus(e.message,'bad')}
   };
  }catch(e){
