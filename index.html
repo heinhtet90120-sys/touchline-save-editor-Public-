@@ -137,7 +137,7 @@ summary{padding:3px}
 <section id="gameplanBench" class="tabpage hide">
  <div class="panel">
   <h2>Gameplan Substitute Editor</h2>
-  <p class="sub">Total Squad 40 ကို မပြောင်းဘဲ Gameplan မှာ အသုံးပြုနိုင်တဲ့ bench player slots ကို ချိန်ညှိပါ။ Player list / ID / Serial များကို မထိပါ။</p>
+  <p class="sub">Save တစ်ခုချင်းစီ၏ player_list အရေအတွက်ကို ချိန်ညှိနိုင်သည်။ Save ထဲရှိ gameplayers များကိုသာ ထည့်သုံးပြီး Starting XI နှင့် Player ID / Serial များကို ထိန်းသိမ်းထားမည်။</p>
   <div id="gameplanBenchSummary" class="statgrid"><div class="stat"><b>—</b><span>Current Bench</span></div></div>
   <div class="grid" style="margin-top:12px">
    <div class="field"><label>Total Squad Players · Target</label><input id="gameplanSquadCount" type="number" min="11" step="1" value=""></div>
@@ -157,7 +157,7 @@ summary{padding:3px}
   <h3>Available Squad Players · Select Bench</h3>
   <p class="sub">Starting XI မှလွဲ၍ Matchday Bench ထဲထည့်လိုသော Player များကို ကိုယ်တိုင်ရွေးပါ။ Save ထဲက Player List ကို မပြောင်းပါ။</p>
   <div id="gameplanBenchCandidates" class="playerlist"></div>
-  <p class="notice">ဒီလုပ်ဆောင်ချက်သည် .imlsave ထဲရှိ Matchday Bench Player စာရင်းကိုသာ ပြင်သည်။ Total Squad 40၊ player_list၊ Player ID / Serial နှင့် Starting XI ကို မပြောင်းပါ။ Export လုပ်ပြီး မူရင်း Save ကို မထိဘဲ Copy တစ်ခုဖြင့် Game ထဲမှာ စမ်းသပ်ပါ။</p>
+  <p class="notice">ဒီလုပ်ဆောင်ချက်သည် .imlsave ထဲရှိ squad player_list နှင့် Matchday Bench order ကို ပြင်သည်။ Squad တိုးရန် Save ထဲတွင် ရှိပြီးသား gameplayers များသာ အသုံးပြုနိုင်သည်။ Maximum Save Slots သည် Editor အတွင်း သတ်မှတ်သော ကန့်သတ်ချက်ဖြစ်ပြီး Game ဘက်ရှိ အမှန်တကယ် capacity သည် player_list နှင့် native order structure ပေါ် မူတည်သည်။ Export လုပ်ပြီး မူရင်း Save ကို မထိဘဲ Copy တစ်ခုဖြင့် Game ထဲမှာ စမ်းသပ်ပါ။</p>
  </div>
 </section>
 <section id="export" class="tabpage hide"><div class="panel"><h2>Save Validation</h2><div id="validationResults" class="sub">Import ပြီးမှ စစ်ဆေးနိုင်ပါမယ်။</div><div class="actions"><button class="btn" id="validateBtn" disabled>ပြန်လည်စစ်ဆေးရန်</button><button class="btn" id="exportBtn2" disabled>Edited Save Export</button></div><p class="notice">Export မလုပ်မီ GZIP ပြန်ဖြည်ပြီး JSON / Table count / Player / Coach / Squad structure ကို ထပ်စစ်ပါမယ်။ Game ထဲ Compatibility ကို Browser က အတည်မပြုနိုင်ပါ။</p></div></section>
