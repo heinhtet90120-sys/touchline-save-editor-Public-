@@ -759,8 +759,8 @@ function getGameplanBenchState(){
  if(!Array.isArray(row)||typeof row[1]!=='string')throw Error('Squad JSON row မမှန်ပါ။');
  const squad=parseLosslessJSON(row[1]),sd=squad?.squad_data,players=sd?.player_list,settings=sd?.squad_gameplan?.match_plan_settings,order=settings?.order;
  if(!Array.isArray(players)||!Array.isArray(order))throw Error('squad_data.player_list သို့မဟုတ် match_plan_settings.order မတွေ့ပါ။');
- if(players.length<11||players.length>40)throw Error('လက်ရှိ player_list အရေအတွက်သည် 11–40 အတွင်း မဟုတ်ပါ။');
- if(order.length<11||order.length>40)throw Error('Gameplan order slot သည် 11–40 အတွင်း မဟုတ်ပါ။');
+ if(players.length<11)throw Error('လက်ရှိ player_list တွင် Starting XI အတွက် Player 11 ယောက်မပြည့်ပါ။');
+ if(order.length<11)throw Error('Gameplan order တွင် Starting XI အတွက် slot 11 ခုမပြည့်ပါ။');
  const valid=order.slice(0,11);
  if(valid.some(x=>!Number.isInteger(x)||x<0||x>=players.length)||new Set(valid).size!==11)throw Error('Starting XI order မမှန်ပါ။ မပြင်ဘဲ ရပ်ထားသည်။');
  const activeBench=order.slice(11).filter(x=>x!==255);
@@ -826,7 +826,7 @@ function renderGameplanBenchEditor(){
     gameplanMaxBenchOverride=targetMax;
     dirty=true;queueHistoryCommit();
     renderGameplanBenchEditor();
-    setStatus('Starting XI 11 ယောက်ကို ထိန်းသိမ်းပြီး Substitute '+selected.length+' ယောက်၊ Reserve '+(fresh.players.length-11-selected.length)+' ယောက်အဖြစ် သတ်မှэлл'.replace('သတ်မှэлл','သတ်မှတ်')+' ပြင်ဆင်л'.replace('л','ပြီး')+'။','good');
+    setStatus('Starting XI 11 ယောက်ကို ထိန်းသိမ်းပြီး Substitute '+selected.length+' ယောက်၊ Reserve '+(fresh.players.length-11-selected.length)+' ယောက်အဖြစ် ပြင်ဆင်ပြီးပါပြီ။','good');
    }catch(e){info.className='status bad';info.textContent='မပြင်နိုင်ပါ: '+e.message;setStatus(e.message,'bad')}
   };
  }catch(e){
