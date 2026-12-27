@@ -113,10 +113,9 @@ summary{padding:3px}
 <header><div class="wrap" style="padding:0 14px"><div class="header-top"><h1>⚽ 73 Save Editor by Hein</h1><div class="live-clock" aria-label="Live local time"><span class="clock-live"><i></i> LIVE</span><strong id="siteClock">--:--:--</strong><small id="siteClockDate">Loading local time…</small><small class="clock-build">SITE BUILD · 19 DEC 2026</small></div></div><div class="sub">73ml-save · Schema 6 · Android Offline Editor · V4 Natural Positions</div><div class="actions"><label class="btn primary" for="fileInput">မူရင်း .imlsave Import</label><input id="fileInput" type="file" accept=".imlsave,.gz,application/gzip" hidden><button class="btn" id="backupBtn" disabled>Original Backup</button><button class="btn" id="exportBtn" disabled>Edited Save Export</button><button class="btn" id="undoBtn" disabled aria-label="Undo last save edit">↶ Undo</button><button class="btn" id="redoBtn" disabled aria-label="Redo save edit">↷ Redo</button><span id="historyStatus" class="sub" aria-live="polite">History: 0/8 · Ctrl+Z / Ctrl+Y</span></div><div class="studio-settings" aria-label="Gaming appearance settings"><label>ARENA THEME <select id="tlTheme"><option value="emerald">Emerald Neon</option><option value="cyber">Cyber Blue</option><option value="royal">Royal Purple</option><option value="inferno">Inferno</option></select></label><label><input id="tlEffects" type="checkbox" checked> Visual Effects</label><label><input id="tlReduce" type="checkbox"> Reduce Motion</label></div><div id="status" class="status">မူရင်း .imlsave ဖိုင်ကို Import လုပ်ပါ။ မူရင်းဖိုင်ကို အလိုအလျောက် မပြင်ပါ။</div></div></header>
 <main class="wrap" id="app" aria-live="polite">
 <section id="saveSlots" class="panel"><h2>Local Save Slots & Auto-save</h2><p class="sub">Browser ထဲမှာသာ သိမ်းမယ်။ Game Save ကို အလိုအလျောက် overwrite မလုပ်ပါ။ Slot ၅ ခုနှင့် Draft Auto-save ကို အသုံးပြုနိုင်သည်။</p><div class="actions"><button class="btn" id="saveSlotBtn" disabled>လက်ရှိ Save ကို Slot ထဲသိမ်းရန်</button><button class="btn" id="restoreDraftBtn" disabled>Auto-save Draft ပြန်ဖွင့်ရန်</button></div><div id="slotList" class="grid"><div class="sub">Slot အခြေအနေ ဖတ်နေသည်…</div></div><div id="slotStatus" class="status">ဒီ Browser / Device ထဲမှာသာ သိမ်းဆည်းထားမည်။ Browser Data ရှင်းလျှင် ပျောက်နိုင်သည်။</div></section><div id="overview" class="panel"><h2>စတင်ရန်</h2><p class="sub">ဒီ App က ဖိုင်ကို ဖုန်း Browser ထဲမှာပဲ ဖတ်/ပြင်/Export လုပ်ပါတယ်။ Internet မလိုပါ။ Chrome အသစ်တွင် GZIP API လိုအပ်ပါတယ်။</p><div class="statgrid"><div class="stat"><b id="sPlayers">—</b><span>Players</span></div><div class="stat"><b id="sCoaches">—</b><span>Coaches</span></div><div class="stat"><b id="sSquads">—</b><span>Squads</span></div></div><p id="saveInfo" class="mono">No save loaded</p></div>
-<nav class="tabs"><button class="tab" data-tab="contracts">Wage & Contracts</button><button class="tab" data-tab="manager">Manager & Finance</button><button class="tab" data-tab="players">Players</button><button class="tab" data-tab="bulk">Bulk Edit</button><button class="tab" data-tab="natural">Natural Positions</button><button class="tab" data-tab="studio">Player Cards</button><button class="tab" data-tab="coaches">Coaches</button><button class="tab" data-tab="gameplanBench">Gameplan Bench</button><button class="tab" data-tab="dashboard">Squad Dashboard</button><button class="tab" data-tab="career">Career & Performance</button><button class="tab" data-tab="export">Validation</button></nav>
+<nav class="tabs"><button class="tab" data-tab="contracts">Wage & Contracts</button><button class="tab" data-tab="manager">Manager & Finance</button><button class="tab" data-tab="players">Players</button><button class="tab" data-tab="bulk">Bulk Edit</button><button class="tab" data-tab="natural">Natural Positions</button><button class="tab" data-tab="coaches">Coaches</button><button class="tab" data-tab="marketValues">Players Market Values</button><button class="tab" data-tab="dashboard">Squad Dashboard</button><button class="tab" data-tab="career">Career & Performance</button><button class="tab" data-tab="export">Validation</button></nav>
 <section id="dashboard" class="tabpage hide"><div class="panel"><h2>Squad Dashboard</h2><p class="sub">Read-only squad overview based on fields present in this save.</p><div class="statgrid"><div class="stat"><b id="dashPlayerCount">—</b><span>Players</span></div><div class="stat"><b id="dashAverageOverall">—</b><span>Average Overall</span></div><div class="stat"><b id="dashTopOverall">—</b><span>Top Overall</span></div><div class="stat"><b id="dashWageTotal">—</b><span>Total Recorded Wage</span></div></div><p id="insightCoverage" class="sub">Waiting for save</p><div id="squadInsights"><div class="studio-empty">Import a save to analyze your squad.</div></div></div></section>
 <section id="career" class="tabpage hide"><div class="panel"><h2>Career & Performance Inspector</h2><p class="sub">Read-only analysis of careerplan, iml_player_ratings, iml_rating_rounds and match telemetry. Native rating player keys are shown as-is where a verified roster-name mapping is unavailable.</p><div id="careerSummary" class="statgrid"><div class="stat"><b>—</b><span>Training Records</span></div></div><div id="careerTraining"></div><div class="insight-divider"></div><h3>Match Performance Records</h3><div id="careerMatchSummary" class="statgrid"></div><div class="field" style="margin-top:10px"><label>Native player key ရှာရန်</label><input id="careerPlayerSearch" placeholder="e.g. n101034"></div><div id="careerRatings"></div><div id="careerTelemetry" class="sub"></div><div class="insight-divider"></div><h3>Agents & Other Save Tables</h3><div id="careerOtherTables"></div><div class="insight-divider"></div><h3>Native Skill Mapping Audit</h3><div id="careerSkillAudit"></div></div></section>
-<section id="studio" class="tabpage hide"><div class="panel"><h2>Player Card Studio</h2><p class="sub">Read-only player cards. Select a card to open its player editor.</p><div class="grid"><div class="field"><label>Search player</label><input id="studioSearch" placeholder="Player name / ID / shirt"></div><div class="field"><label>Sort by</label><select id="studioSort"><option value="ovr">Overall</option><option value="ca">Current Ability</option><option value="pa">Potential Ability</option><option value="name">Name</option></select></div></div><div class="row"><span id="studioCount" class="pill">Waiting for save</span><span class="sub">Choose a card to open the player editor.</span></div><div id="studioSpotlight" class="grid"></div><div id="studioCards" class="studio-grid"><div class="studio-empty">Import a save to build your player collection.</div></div><button class="btn" id="studioMore" type="button" hidden>Load more</button></div></section>
 <section id="contracts" class="tabpage hide"><div class="panel"><h2>Wage & Contract Center</h2><p class="sub">Wage နဲ့ Contract Until ကို လက်ရှိ Save မှာ အသုံးပြုထားတဲ့ _iml_contract field နှစ်ခုမှ ဖတ်/ရေးသည်။ တန်ဖိုးများကို Game ရဲ့ မူရင်း unit အတိုင်း ပြထားသည်။</p><div class="field"><label>Player ရှာရန်</label><input id="contractSearch" placeholder="Name / ID / shirt"></div><div class="grid" style="margin-top:10px"><div class="field"><label>Bulk Wage</label><input type="number" id="contractBulkWage" min="0" max="65535" step="1" placeholder="New wage"></div><div class="field"><label>Bulk Contract Until</label><input type="number" id="contractBulkUntil" min="0" max="65535" step="1" placeholder="New contract value"></div></div><div class="actions"><button class="btn" id="contractSelectAll">Select All Visible</button><button class="btn primary" id="contractBulkApply">Apply to Selected</button><span class="pill" id="contractSelectedCount">0 selected</span></div><div class="notice">Bulk ပြင်ဆင်မှုမလုပ်မီ ရွေးထားသော Player အားလုံးကို စစ်ဆေးမည်။ မူရင်းဖိုင်ကို မထိဘဲ Export လုပ်မှ Save အသစ်ထွက်မည်။</div><div id="contractList" class="playerlist"></div></div></section>
 <section id="manager" class="tabpage hide">
  <div class="panel">
@@ -134,34 +133,14 @@ summary{padding:3px}
 <section id="natural" class="tabpage hide"><div class="panel"><h2>Natural Position Unlock</h2><p>Player တစ်ယောက်ချင်းစီရဲ့ မူလက အသုံးပြုနိုင်ပြီးသား Position slot တွေကိုသာ Natural (2) အဖြစ် မြှင့်ပေးသည်။ Locked (0) slot များကို မဖွင့်ပါ။ GK ကို ST အပါအဝင် Position အားလုံးဖွင့်ခြင်း မလုပ်ပါ။</p><div class="status warn">ဒီ Save format မှာ Position proficiency သည် parameters[1] မှ parameters[13] အတွင်းရှိ numeric slot များဖြင့် သိမ်းထားသည်။ Slot ↔ Position mapping ကို Save comparison ဖြင့် သတ်မှတ်ထားသည်။ Position အမည်များကို အောက်ပါ Slot Editor တွင် ပြထားသည်။</div><div class="actions"><button class="btn primary" id="naturalAll" disabled>သက်ဆိုင်ရာ Natural Positions အားလုံးကို ပြင်ရန်</button></div><div id="naturalSummary" class="sub">Save Import လုပ်ပြီးမှ စစ်ဆေးနိုင်ပါမယ်။</div><div id="naturalPlayerList"></div></div></section>
 <section id="recommender" class="tabpage hide"><div class="panel"><h2>Position Recommender</h2><p class="sub">Player တစ်ယောက်ရွေးလိုက်တာနဲ့ Save ထဲက Position Proficiency (parameters[1–13]) ကိုစစ်ပြီး Pitch ပေါ်မှာ Natural / Available / Locked အလိုက် အလင်းပြမယ်။ ဒီ tool က read-only ဖြစ်ပြီး Save ကို မပြင်ပါ။</p><div class="field"><label>Player ရွေးရန်</label><select id="positionRecommendPlayer"></select></div><div class="rec-legend"><span class="rec-natural">● Natural</span><span class="rec-available">● Available</span><span class="rec-locked">● Locked</span></div><div id="positionRecommendPitch" class="rec-pitch"><div class="notice">Save Import လုပ်ပြီး Player ရွေးပါ။</div></div><div id="positionRecommendSummary" class="status">Player data မရှိသေးပါ။</div></div></section>
 <section id="coaches" class="tabpage hide"><div class="panel"><div class="row"><h2>Coach Database</h2><span class="pill" id="coachCount">0</span></div><div id="activeCoach" class="status"></div><div id="coachList" class="coachlist"></div></div><div class="panel" id="coachEditor"><h2>Coach Tactical Editor</h2><p class="sub">Coach တစ်ယောက်ကို ရွေးပါ။</p></div></section>
-<section id="gameplanBench" class="tabpage hide">
+<section id="marketValues" class="tabpage hide">
  <div class="panel">
-  <h2>Squad Role Assignment</h2>
-  <p class="sub">Save ထဲရှိ Total Squad အရေအတွက်ကို အမှန်အတိုင်းဖတ်ပြမည်။ Starting XI 11 ယောက်ကို မပြောင်းဘဲ ကျန် Player များကို Substitutes သို့မဟုတ် Reserves အဖြစ် ကိုယ်တိုင်ရွေးချယ်ပါ။</p>
-  <div id="gameplanBenchSummary" class="statgrid"><div class="stat"><b>—</b><span>Total Squad</span></div></div>
-  <div class="grid" style="margin-top:12px">
-   <div class="field"><label>Maximum Substitute Slots · Your Limit</label><input id="gameplanMaxSlots" type="number" min="0" step="1" value=""></div>
-   <div class="field"><label>Selected Substitutes</label><input id="gameplanBenchCount" type="number" min="0" step="1" value="" readonly></div>
-   <div class="field"><label>Action</label><button class="btn primary" id="gameplanBenchApply" type="button">Apply Substitutes / Reserves</button></div>
-  </div>
-  <div id="gameplanBenchInfo" class="status warn">Save Import လုပ်ပြီးမှ Squad အဖွဲ့ဝင်များကို ဖတ်နိုင်ပါမယ်။</div>
- </div>
- <div class="panel">
-  <h3>Starting XI · Read-only (11)</h3>
-  <div id="gameplanStartingXI" class="playerlist"></div>
- </div>
- <div class="panel">
-  <h3>Substitutes · Matchday Bench</h3>
-  <p class="sub">အမှန်တကယ် Matchday Bench ထဲ ထည့်လိုသော Player များကို အမှန်ခြစ်ပါ။</p>
-  <div id="gameplanBenchList" class="playerlist"></div>
-  <h3>Choose Squad Players</h3>
-  <div id="gameplanBenchCandidates" class="playerlist"></div>
- </div>
- <div class="panel">
-  <h3>Reserves · Not selected for Matchday Bench</h3>
-  <p class="sub">အမှန်မခြစ်ထားသော ကျန် Player များကို Reserves အဖြစ်ထားမည်။</p>
-  <div id="gameplanReserveList" class="playerlist"></div>
-  <p class="notice">ဒီနေရာမှာ Squad အရေအတွက်ကို မပြင်ပါ။ Save ထဲက တကယ့် Squad ကိုဖတ်ပြီး Player တစ်ယောက်ချင်းစီရဲ့ Matchday role ကိုသာ သတ်မှတ်သည်။ Native order slot အရေအတွက်ထက်ပိုသော Substitute များကို ဂိမ်းထဲသို့ မရေးနိုင်ပါ။</p>
+  <h2>Players Market Values Editor</h2>
+  <p class="sub">လက်ရှိ Save ထဲက Native Market Value field ကိုရှာဖွေပြီး Player တစ်ယောက်ချင်းစီအလိုက် ပြင်မည်။ Save ထဲမှာ မရှိသော Field ကို အတုမဖန်တီးပါ။</p>
+  <div id="marketValueSummary" class="statgrid"></div>
+  <div id="marketValueNotice" class="status warn">Save Import လုပ်ပါ။</div>
+  <div class="grid"><div class="field"><label>Search Player</label><input id="marketValueSearch" placeholder="Player ID / Name"></div><div class="field"><label>Market Value Field</label><select id="marketValueField"><option value="">Auto detect</option></select></div></div>
+  <div id="marketValueRows" class="playerlist"></div>
  </div>
 </section>
 <section id="export" class="tabpage hide"><div class="panel"><h2>Save Validation</h2><div id="validationResults" class="sub">Import ပြီးမှ စစ်ဆေးနိုင်ပါမယ်။</div><div class="actions"><button class="btn" id="validateBtn" disabled>ပြန်လည်စစ်ဆေးရန်</button><button class="btn" id="exportBtn2" disabled>Edited Save Export</button></div><p class="notice">Export မလုပ်မီ GZIP ပြန်ဖြည်ပြီး JSON / Table count / Player / Coach / Squad structure ကို ထပ်စစ်ပါမယ်။ Game ထဲ Compatibility ကို Browser က အတည်မပြုနိုင်ပါ။</p></div></section>
@@ -404,7 +383,7 @@ function playerWorldRecord(row){let w=worldPlayers(),id=String(row[0]);for(const
 function updateWorldValue(row,value){let world=parseMeta('iml_world_v1'),id=String(row[0]),found=false;for(const v of Object.values(world.players||{})){if(v&&v.card!=null&&String(v.card)===id){v.value=value;found=true;break;}}if(found)saveMeta('iml_world_v1',world);return found;}
 function playerLabel(i){let r=playerRows[i],o=playerMeta[i],n=getPlayerName(r,o);return n||('Player #'+(o.uniform_number||i+1));}
 function assertSavePreflight(candidate,label){const result=window.TouchlineIntegrity.validate(candidate,parseLosslessJSON);if(result.errors.length)throw Error((label||'Save')+' Integrity Check မအောင်မြင်ပါ: '+result.errors.slice(0,6).join(' · '));return result;}
-function parseRows(){const tables=root.tables;if(!tables?.gameplayers?.rows||!tables?.coaches?.rows||!tables?.squads?.rows)throw Error('လိုအပ်တဲ့ tables.gameplayers.rows / coaches.rows / squads.rows မတွေ့ပါ။');playerRows=tables.gameplayers.rows;coachRows=tables.coaches.rows;squadRow=tables.squads.rows[0];if(playerRows.some(r=>!Array.isArray(r)||r.length<3)||coachRows.some(r=>!Array.isArray(r)||r.length<3)||!Array.isArray(squadRow)||squadRow.length<2)throw Error('Table row structure မမှန်ပါ။');playerMeta=playerRows.map((r,i)=>{try{return parseLosslessJSON(r[2])}catch(e){throw Error('Player row '+(i+1)+' JSON မမှန်ပါ: '+e.message)}});coachMeta=coachRows.map((r,i)=>{try{return parseLosslessJSON(r[2])}catch(e){throw Error('Coach row '+(i+1)+' JSON မမှန်ပါ: '+e.message)}});}
+function parseRows(){const tables=root.tables;if(!tables?.gameplayers?.rows||!tables?.coaches?.rows||!tables?.squads?.rows)throw Error('လိုအပ်တဲ့ tables.gameplayers.rows / coaches.rows / squads.rows မတွေ့ပါ။');playerRows=tables.gameplayers.rows;coachRows=tables.coaches.rows;squadRow=tables.squads.rows[0];if(playerRows.some(r=>!Array.isArray(r)||r.length<3)||coachRows.some(r=>!Array.isArray(r)||r.length<3)||!Array.isArray(squadRow)||squadRow.length<2)throw Error('Table row structure မမှန်ပါ။');playerMeta=playerRows.map((r,i)=>{try{return parseLosslessJSON(r[2])}catch(e){throw Error('Player row '+(i+1)+' JSON မမှန်ပါ: '+e.message)}});coachMeta=coachRows.map((r,i)=>{try{return parseLosslessJSON(r[2])}catch(e){throw Error('Coach row '+(i+1)+' JSON မမှန်ပါ: '+e.message)}});renderMarketValues();}
 async function gunzip(buf){if(!('DecompressionStream'in window))throw Error('ဒီ Browser မှာ GZIP Decompression မရပါ။ Chrome အသစ်ကို အသုံးပြုပါ။');let ds=new DecompressionStream('gzip');return await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();}
 async function gzip(buf){if(!('CompressionStream'in window))throw Error('ဒီ Browser မှာ GZIP Compression မရပါ။ Chrome အသစ်ကို အသုံးပြုပါ။');let cs=new CompressionStream('gzip');return await new Response(new Blob([buf]).stream().pipeThrough(cs)).arrayBuffer();}
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
@@ -836,6 +815,49 @@ function renderGameplanBenchEditor(){
  }
 }
 
+function findNativeMarketValuePath(obj,path=[]){
+ if(!obj||typeof obj!=='object')return null;
+ for(const [k,v] of Object.entries(obj)){
+  if(/^(market_value|marketValue|_market_value|_iml_market_value|player_market_value)$/i.test(k)&&typeof v==='number')return [...path,k];
+ }
+ for(const [k,v] of Object.entries(obj)){
+  if(v&&typeof v==='object'){const found=findNativeMarketValuePath(v,[...path,k]);if(found)return found;}
+ }
+ return null;
+}
+function readPath(obj,path){return path.reduce((v,k)=>v?.[k],obj)}
+function writePath(obj,path,value){let target=obj;for(let i=0;i<path.length-1;i++)target=target[path[i]];target[path[path.length-1]]=value}
+function renderMarketValues(){
+ const summary=$('marketValueSummary'),notice=$('marketValueNotice'),list=$('marketValueRows'),search=$('marketValueSearch'),field=$('marketValueField');
+ if(!root){notice.textContent='Save Import လုပ်ပါ။';return}
+ const rows=playerMeta.map((meta,index)=>({meta,index,path:findNativeMarketValuePath(meta)}));
+ const valid=rows.filter(x=>x.path&&Number.isFinite(readPath(x.meta,x.path)));
+ const fields=[...new Set(valid.map(x=>x.path.join('.')))];
+ field.innerHTML='<option value="">Auto detect</option>'+fields.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+ summary.innerHTML='<div class="stat"><b>'+playerMeta.length+'</b><span>Players in Save</span></div><div class="stat"><b>'+valid.length+'</b><span>Native Market Values Found</span></div>';
+ if(!valid.length){
+  notice.className='status warn';notice.textContent='ဒီ Save ထဲရှိ gameplayers records တွင် အတည်ပြုနိုင်သော Native Market Value field မတွေ့ပါ။ meta.iml_market_v1 ထဲက transfer fee မှတ်တမ်းများကို player market value အဖြစ် မယူဆထားပါ။ Native field mapping မသေချာသေးသဖြင့် တန်ဖိုးအသစ် မဖန်တီးထားပါ။';
+  list.innerHTML='';return;
+ }
+ notice.className='status good';notice.textContent='Native Market Value field ကို '+valid.length+' / '+playerMeta.length+' Player records တွင် တွေ့ရှိသည်။ မတွေ့သော Player များကို မပြင်ပါ။';
+ const render=()=>{
+  const q=(search.value||'').toLowerCase(),chosen=field.value;
+  const shown=valid.filter(x=>{
+   const id=String(x.meta.gameplayer_id??x.index).toLowerCase();
+   const name=String(x.meta.name??'').toLowerCase();
+   return (!q||id.includes(q)||name.includes(q))&&(!chosen||x.path.join('.')===chosen);
+  });
+  list.innerHTML=shown.map(x=>'<div class="item"><span><strong>'+esc(x.meta.name||('Player ID '+(x.meta.gameplayer_id??x.index)))+'</strong><small>ID '+esc(x.meta.gameplayer_id??'—')+' · '+esc(x.path.join('.'))+'</small></span><input class="market-value-edit" data-index="'+x.index+'" type="number" step="any" value="'+esc(readPath(x.meta,x.path))+'" style="max-width:130px"></div>').join('')||'<div class="notice">ရှာဖွေမှုနဲ့ ကိုက်ညီတဲ့ Player မရှိပါ။</div>';
+  list.querySelectorAll('.market-value-edit').forEach(input=>input.addEventListener('change',()=>{
+   const i=Number(input.dataset.index),entry=rows.find(x=>x.index===i);
+   const n=Number(input.value);
+   if(!Number.isFinite(n)){notice.className='status bad';notice.textContent='Market Value သည် မှန်ကန်သော ကိန်းဂဏန်းဖြစ်ရမည်။';return}
+   try{beginHistoryMutation();writePath(entry.meta,entry.path,n);playerRows[i][2]=stringifyLosslessJSON(entry.meta);dirty=true;queueHistoryCommit();notice.className='status good';notice.textContent='Player '+(entry.meta.name||entry.meta.gameplayer_id)+' Market Value ကို Save Data ထဲတွင် ပြင်ဆင်ပြီးပါပြီ။';}
+   catch(e){notice.className='status bad';notice.textContent='မပြင်နိုင်ပါ: '+e.message}
+  }));
+ };
+ search.oninput=render;field.onchange=render;render();
+}
 function renderCareerPerformance(){
  const summary=$('careerSummary'),training=$('careerTraining'),matchSummary=$('careerMatchSummary'),ratingsHost=$('careerRatings'),telemetryHost=$('careerTelemetry'),otherHost=$('careerOtherTables'),skillAuditHost=$('careerSkillAudit');
  if(!summary||!training||!matchSummary||!ratingsHost)return;
