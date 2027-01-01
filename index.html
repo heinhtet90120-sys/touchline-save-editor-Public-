@@ -855,7 +855,7 @@ function renderMarketValues(){
   const value=match?.record?.value;
   return {row,index,record:match?.record,key:match?.key,ambiguous:matches.length>1,value};
  });
- const valid=rows.filter(x=>x.record&&Number.isFinite(Number(x.value)));
+ const valid=rows.filter(x=>x.record&&x.value!==null&&x.value!==undefined&&x.value!==''&&Number.isFinite(Number(x.value)));
  const missing=rows.length-valid.length;
  field.innerHTML='<option value="">All mapped players</option><option value="missing">Unmapped / invalid values</option>';
  summary.innerHTML='<div class="stat"><b>'+playerRows.length+'</b><span>Players in Save</span></div><div class="stat"><b>'+valid.length+'</b><span>World Market Values Found</span></div>';
@@ -864,14 +864,14 @@ function renderMarketValues(){
  const render=()=>{
   const q=(search.value||'').toLowerCase(),showMissing=field.value==='missing';
   const shown=rows.filter(x=>{
-   const name=x.record?.name||playerLabel(x.index),id=String(x.row[0]);
-   const isMissing=!x.record||!Number.isFinite(Number(x.value));
+   const rawName=x.record?.name||playerLabel(x.index),name=String(rawName),id=String(x.row[0]);
+   const isMissing=!x.record||!x.value!==null&&x.value!==undefined&&x.value!==''&&Number.isFinite(Number(x.value));
    return (!q||name.toLowerCase().includes(q)||id.toLowerCase().includes(q))&&(showMissing?isMissing:!isMissing);
   });
   list.innerHTML=shown.map(x=>{
-   const name=x.record?.name||playerLabel(x.index),value=x.record&&Number.isFinite(Number(x.value))?String(x.value):'';
+   const name=String(x.record?.name||playerLabel(x.index)),value=x.record&&x.value!==null&&x.value!==undefined&&x.value!==''&&x.value!==null&&x.value!==undefined&&x.value!==''&&Number.isFinite(Number(x.value))?String(x.value):'';
    const detail='Game Player ID '+String(x.row[0])+(x.key!==undefined?' · World key '+x.key:'')+(x.ambiguous?' · Duplicate card mapping':' · iml_world_v1');
-   return '<div class="item"><span><strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small></span><input class="market-value-edit" data-index="'+x.index+'" type="number" min="0" step="any" value="'+esc(value)+'" '+(x.record&&Number.isFinite(Number(x.value))?'':'disabled placeholder="Unmapped"')+' style="max-width:130px"></div>';
+   return '<div class="item"><span><strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small></span><input class="market-value-edit" data-index="'+x.index+'" type="number" min="0" step="any" value="'+esc(value)+'" '+(x.record&&x.value!==null&&x.value!==undefined&&x.value!==''&&Number.isFinite(Number(x.value))?'':'disabled placeholder="Unmapped"')+' style="max-width:130px"></div>';
   }).join('')||'<div class="notice">ဒီစာရင်းမှာ ပြစရာ Player မရှိပါ။</div>';
   list.querySelectorAll('.market-value-edit:not(:disabled)').forEach(input=>input.addEventListener('change',()=>{
    const i=Number(input.dataset.index),entry=rows.find(x=>x.index===i),n=Number(input.value);
