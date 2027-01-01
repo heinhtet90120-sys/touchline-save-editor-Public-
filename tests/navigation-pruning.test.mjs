@@ -12,7 +12,7 @@ test("redundant read-only analysis tabs stay out of the main navigation", () => 
 });
 
 test("core editing and validation tabs remain available", () => {
-  for (const tab of ["contracts", "manager", "players", "bulk", "natural", "studio", "coaches", "gameplanBench", "export"]) {
+  for (const tab of ["contracts", "manager", "players", "bulk", "natural", "coaches", "marketValues", "career", "export"]) {
     assert.ok(nav.includes(`data-tab="${tab}"`), `missing main tab: ${tab}`);
   }
 });
