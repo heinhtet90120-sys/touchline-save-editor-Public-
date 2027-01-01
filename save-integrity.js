@@ -27,6 +27,16 @@ function validate(doc,parseJSON){
   else{const invalid=p.parameters.map((v,i)=>({v,i})).filter(x=>!Number.isSafeInteger(x.v));if(invalid.length)fail(label+" parameters တွင် safe integer မဟုတ်သော value ပါဝင်နေသည် (slot "+invalid.slice(0,8).map(x=>x.i).join(", ")+")။");const unusual=p.parameters.map((v,i)=>({v,i})).filter(x=>Number.isSafeInteger(x.v)&&(x.v<0||x.v>255));if(unusual.length)warn(label+" parameters တွင် ပုံမှန် 0–255 byte range ပြင်ပ integer ရှိသည် (slot "+unusual.slice(0,8).map(x=>x.i).join(", ")+")။ မူရင်းတန်ဖိုးများကို မပြောင်းဘဲ ထိန်းသိမ်းထားသည်။");const badPositions=p.parameters.slice(1,14).map((v,i)=>({v,i:i+1})).filter(x=>![0,1,2].includes(x.v));if(badPositions.length)warn(label+" position slots 1–13 တွင် 0/1/2 မဟုတ်သော value ရှိသည် (slot "+badPositions.map(x=>x.i).join(", ")+")။ Natural Position editor က အဲဒီ player ကို မပြောင်းဘဲ ထားမည်။");}
   if(!Array.isArray(p._skills))warn(label+" _skills array မရှိပါ။ မူရင်း field ကို မပြောင်းပါနှင့်။");
   else{if(p._skills.some(v=>typeof v!=="string"||!v))warn(label+" _skills တွင် string မဟုတ်သော / empty ID ရှိသည်။");if(new Set(p._skills).size!==p._skills.length)warn(label+" _skills တွင် duplicate ID ရှိသည်။");}
+  if(p.additional_skill_id!==undefined){
+   if(!Array.isArray(p.additional_skill_id))warn(label+" additional_skill_id သည် array မဟုတ်ပါ။ Native Skill editor က မပြင်ဘဲ ထားမည်။");
+   else{
+    const ids=p.additional_skill_id,invalid=ids.some(v=>!Number.isInteger(v)||v<0||v>74);
+    if(invalid)warn(label+" additional_skill_id တွင် 0–74 ပြင်ပ / integer မဟုတ်သော Native Skill ID ရှိသည်။ မူရင်းအတိုင်း ထိန်းသိမ်းထားသည်။");
+    if(ids.length>5&&!ids.slice(5).every(v=>v===74))warn(label+" additional_skill_id သည် Native slot ၅ ခုထက်ပိုပြီး trailing empty sentinel မဟုတ်ပါ။ မူရင်း data ကို မဖြတ်တောက်ပါ။");
+    const real=ids.filter(v=>Number.isInteger(v)&&v>=0&&v<74);
+    if(new Set(real).size!==real.length)warn(label+" additional_skill_id တွင် duplicate Native Skill ID ရှိသည်။ မူရင်းအတိုင်း ထိန်းသိမ်းထားသည်။");
+   }
+  }
  }
  const players=getTable("gameplayers"),coaches=getTable("coaches"),squads=getTable("squads");
  checkColumns(players,"gameplayers",["id","serial","json"]);checkColumns(coaches,"coaches",["coach_id","serial","json"]);checkColumns(squads,"squads",["squad_id","json"]);
