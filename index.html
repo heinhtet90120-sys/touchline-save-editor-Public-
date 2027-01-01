@@ -597,6 +597,8 @@ async function doImport(file){
   const wasRestoring=historyRestoring;historyRestoring=true;
   try{parseRows()}finally{historyRestoring=wasRestoring}
   selectedPlayer=0;selectedCoach=0;dirty=false;
+  // Clear a previous Player search when a different save is imported.
+  if($('playerSearch'))$('playerSearch').value='';
   committed=true;
   stage='အခြေခံအချက်အလက် ပြသခြင်း';
   renderPanel('Save Overview',()=>{$('sPlayers').textContent=playerRows.length;$('sCoaches').textContent=coachRows.length;$('sSquads').textContent=root.tables.squads.rows.length;$('saveInfo').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · Schema '+root.schema+' · '+(root.summary?.team_name||'Unknown club')+' · '+(root.summary?.date||'');});
