@@ -14,12 +14,11 @@ test('Squad Dashboard remains hidden and is not exposed as a navigation tool', (
   assert.match(html, /dashWageTotal/);
 });
 
-test('Player Card Studio is reachable and opens the existing player editor', () => {
-  assert.match(html, /data-tab="studio"/);
-  assert.match(html, /id="studio" class="tabpage hide"/);
-  assert.match(html, /id="studioCards"/);
-  assert.match(html, /function renderCardStudio\(\)/);
-  assert.match(html, /studioOpenPlayer\(Number\(el\.dataset\.cardOpen\)\)/);
+test('Player Card Studio is not exposed as a user-facing tab', () => {
+  const nav = html.match(/<nav class="tabs">([\s\S]*?)<\/nav>/)?.[1] ?? '';
+  assert.doesNotMatch(nav, /data-tab="studio"/);
+  assert.doesNotMatch(html, /id="studio" class="tabpage/);
+  assert.doesNotMatch(nav, /data-tab="gameplanBench"/);
 });
 
 test('Player Card Studio remains wired to its renderer', () => {
