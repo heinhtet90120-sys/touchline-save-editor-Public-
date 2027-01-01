@@ -27,10 +27,10 @@ test("unknown existing position-slot values are protected from accidental normal
 });
 
 test("position slot labels use the supplied discovered mapping", () => {
-  for (const [slot, name] of [[1,"CF"],[2,"SS"],[3,"LW"],[4,"RW"],[5,"AMF"],[6,"CMF"],[7,"DMF"],[8,"LM"],[9,"RM"],[10,"CB"],[11,"LB"],[12,"RB"],[13,"GK"]]) {
+  for (const [slot, name] of [[1,"CF"],[2,"SS"],[3,"LW"],[4,"RW"],[5,"AMF"],[6,"DMF"],[7,"CMF"],[8,"LM"],[9,"RM"],[10,"CB"],[11,"LB"],[12,"RB"],[13,"GK"]]) {
     assert.ok(html.includes("Position Slot " + slot + " · " + name + " · parameters[" + slot + "]"));
   }
-  assert.match(html, /1=CF · 2=SS · 3=LW · 4=RW · 5=AMF · 6=CMF · 7=DMF · 8=LM · 9=RM · 10=CB · 11=LB · 12=RB · 13=GK/);
-  assert.match(html, /const positionNames=\['CF','SS','LW','RW','AMF','CMF','DMF','LM','RM','CB','LB','RB','GK'\]/);
+  assert.match(html, /1=CF · 2=SS · 3=LW · 4=RW · 5=AMF · 6=DMF · 7=CMF · 8=LM · 9=RM · 10=CB · 11=LB · 12=RB · 13=GK/);
+  assert.match(html, /const positionNames=\['CF','SS','LW','RW','AMF','DMF','CMF','LM','RM','CB','LB','RB','GK'\]/);
   assert.match(html, /grid-template-rows:repeat\(7,minmax\(62px,auto\)\)/);
 });

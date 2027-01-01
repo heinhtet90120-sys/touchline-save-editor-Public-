@@ -29,7 +29,7 @@ test("player portraits render in the player list and selected-player editor", ()
 });
 
 test("portrait lookup assets are included in the versioned offline shell", () => {
-  assert.match(sw, /touchline-save-editor-v57/);
+  assert.match(sw, /touchline-save-editor-v58/);
   assert.match(sw, /player-photos\.js\?v=1/);
   assert.match(sw, /player-photo-map\.json\?v=1/);
 });

@@ -105,8 +105,9 @@ test("skill editor separates native 10+5 game slots from COM Playing Styles",()=
  assert.doesNotMatch(html,/Additional Skills ကို unique ID 10 ခုအထိသာ ရွေးနိုင်သည်/);
 });
 
-test("screenshot-derived rating labels remain explicitly provisional",()=>{
- assert.match(html,/provisional labels များသာ ဖြစ်သည်/);
+test("OVR estimates are explicitly identified as non-official estimates",()=>{
+ assert.match(html,/ဒီတွက်ချက်မှုသည် Game official formula မဟုတ်ပါ/);
+ assert.match(html,/OVR Position Advisor/);
 });
 
 
