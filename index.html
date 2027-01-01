@@ -832,30 +832,55 @@ function writePath(obj,path,value){let target=obj;for(let i=0;i<path.length-1;i+
 function renderMarketValues(){
  const summary=$('marketValueSummary'),notice=$('marketValueNotice'),list=$('marketValueRows'),search=$('marketValueSearch'),field=$('marketValueField');
  if(!root){notice.textContent='Save Import လုပ်ပါ။';return}
- const rows=playerMeta.map((meta,index)=>({meta,index,path:findNativeMarketValuePath(meta)}));
- const valid=rows.filter(x=>x.path&&Number.isFinite(readPath(x.meta,x.path)));
- const fields=[...new Set(valid.map(x=>x.path.join('.')))];
- field.innerHTML='<option value="">Auto detect</option>'+fields.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
- summary.innerHTML='<div class="stat"><b>'+playerMeta.length+'</b><span>Players in Save</span></div><div class="stat"><b>'+valid.length+'</b><span>Native Market Values Found</span></div>';
- if(!valid.length){
-  notice.className='status warn';notice.textContent='ဒီ Save ထဲရှိ gameplayers records တွင် အတည်ပြုနိုင်သော Native Market Value field မတွေ့ပါ။ meta.iml_market_v1 ထဲက transfer fee မှတ်တမ်းများကို player market value အဖြစ် မယူဆထားပါ။ Native field mapping မသေချာသေးသဖြင့် တန်ဖိုးအသစ် မဖန်တီးထားပါ။';
-  list.innerHTML='';return;
+ let world;
+ try{world=parseMeta('iml_world_v1')}catch(e){
+  summary.innerHTML='<div class="stat"><b>'+playerRows.length+'</b><span>Players in Save</span></div><div class="stat"><b>0</b><span>World Market Values Found</span></div>';
+  notice.className='status warn';notice.textContent='meta.iml_world_v1 ကို ဖတ်မရပါ။ မူရင်း Data ကို မပြင်ထားပါ။ '+e.message;list.innerHTML='';return;
  }
- notice.className='status good';notice.textContent='Native Market Value field ကို '+valid.length+' / '+playerMeta.length+' Player records တွင် တွေ့ရှိသည်။ မတွေ့သော Player များကို မပြင်ပါ။';
+ const worldPlayersMap=world?.players;
+ if(!worldPlayersMap||typeof worldPlayersMap!=='object'||Array.isArray(worldPlayersMap)){
+  summary.innerHTML='<div class="stat"><b>'+playerRows.length+'</b><span>Players in Save</span></div><div class="stat"><b>0</b><span>World Market Values Found</span></div>';
+  notice.className='status warn';notice.textContent='iml_world_v1.players structure မတွေ့ပါ။ Market Value ကို မဖန်တီးဘဲ မူရင်းအတိုင်းထားသည်။';list.innerHTML='';return;
+ }
+ const byCard=new Map();
+ for(const [key,record] of Object.entries(worldPlayersMap)){
+  if(!record||typeof record!=='object'||record.card===undefined||record.card===null)continue;
+  const card=String(record.card);
+  if(!byCard.has(card))byCard.set(card,[]);
+  byCard.get(card).push({key,record});
+ }
+ const rows=playerRows.map((row,index)=>{
+  const matches=byCard.get(String(row[0]))||[];
+  const match=matches.length===1?matches[0]:null;
+  const value=match?.record?.value;
+  return {row,index,record:match?.record,key:match?.key,ambiguous:matches.length>1,value};
+ });
+ const valid=rows.filter(x=>x.record&&x.value!==null&&x.value!==undefined&&x.value!==''&&Number.isFinite(Number(x.value)));
+ const missing=rows.length-valid.length;
+ field.innerHTML='<option value="">All mapped players</option><option value="missing">Unmapped / invalid values</option>';
+ summary.innerHTML='<div class="stat"><b>'+playerRows.length+'</b><span>Players in Save</span></div><div class="stat"><b>'+valid.length+'</b><span>World Market Values Found</span></div>';
+ notice.className=missing?'status warn':'status good';
+ notice.textContent=missing+' Player record(s) မှာ World Market Value ကို card ID နဲ့ အတိအကျ မချိတ်နိုင်ပါ။ အဲဒီ Player တွေကို မဖန်တီး၊ မပြင်ထားပါ။ Value ကို meta.iml_world_v1.players ထဲမှာပဲ ပြင်သိမ်းမည်။';
  const render=()=>{
-  const q=(search.value||'').toLowerCase(),chosen=field.value;
-  const shown=valid.filter(x=>{
-   const id=String(x.meta.gameplayer_id??x.index).toLowerCase();
-   const name=String(x.meta.name??'').toLowerCase();
-   return (!q||id.includes(q)||name.includes(q))&&(!chosen||x.path.join('.')===chosen);
+  const q=(search.value||'').toLowerCase(),showMissing=field.value==='missing';
+  const shown=rows.filter(x=>{
+   const rawName=x.record?.name||playerLabel(x.index),name=String(rawName),id=String(x.row[0]);
+   const isMissing=!x.record||!x.value!==null&&x.value!==undefined&&x.value!==''&&Number.isFinite(Number(x.value));
+   return (!q||name.toLowerCase().includes(q)||id.toLowerCase().includes(q))&&(showMissing?isMissing:!isMissing);
   });
-  list.innerHTML=shown.map(x=>'<div class="item"><span><strong>'+esc(x.meta.name||('Player ID '+(x.meta.gameplayer_id??x.index)))+'</strong><small>ID '+esc(x.meta.gameplayer_id??'—')+' · '+esc(x.path.join('.'))+'</small></span><input class="market-value-edit" data-index="'+x.index+'" type="number" step="any" value="'+esc(readPath(x.meta,x.path))+'" style="max-width:130px"></div>').join('')||'<div class="notice">ရှာဖွေမှုနဲ့ ကိုက်ညီတဲ့ Player မရှိပါ။</div>';
-  list.querySelectorAll('.market-value-edit').forEach(input=>input.addEventListener('change',()=>{
-   const i=Number(input.dataset.index),entry=rows.find(x=>x.index===i);
-   const n=Number(input.value);
-   if(!Number.isFinite(n)){notice.className='status bad';notice.textContent='Market Value သည် မှန်ကန်သော ကိန်းဂဏန်းဖြစ်ရမည်။';return}
-   try{beginHistoryMutation();writePath(entry.meta,entry.path,n);playerRows[i][2]=stringifyLosslessJSON(entry.meta);dirty=true;queueHistoryCommit();notice.className='status good';notice.textContent='Player '+(entry.meta.name||entry.meta.gameplayer_id)+' Market Value ကို Save Data ထဲတွင် ပြင်ဆင်ပြီးပါပြီ။';}
-   catch(e){notice.className='status bad';notice.textContent='မပြင်နိုင်ပါ: '+e.message}
+  list.innerHTML=shown.map(x=>{
+   const name=String(x.record?.name||playerLabel(x.index)),value=x.record&&x.value!==null&&x.value!==undefined&&x.value!==''&&x.value!==null&&x.value!==undefined&&x.value!==''&&Number.isFinite(Number(x.value))?String(x.value):'';
+   const detail='Game Player ID '+String(x.row[0])+(x.key!==undefined?' · World key '+x.key:'')+(x.ambiguous?' · Duplicate card mapping':' · iml_world_v1');
+   return '<div class="item"><span><strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small></span><input class="market-value-edit" data-index="'+x.index+'" type="number" min="0" step="any" value="'+esc(value)+'" '+(x.record&&x.value!==null&&x.value!==undefined&&x.value!==''&&Number.isFinite(Number(x.value))?'':'disabled placeholder="Unmapped"')+' style="max-width:130px"></div>';
+  }).join('')||'<div class="notice">ဒီစာရင်းမှာ ပြစရာ Player မရှိပါ။</div>';
+  list.querySelectorAll('.market-value-edit:not(:disabled)').forEach(input=>input.addEventListener('change',()=>{
+   const i=Number(input.dataset.index),entry=rows.find(x=>x.index===i),n=Number(input.value);
+   if(!entry||!entry.record||!Number.isFinite(n)||n<0){notice.className='status bad';notice.textContent='Market Value တန်ဖိုး မမှန်ပါ။ မူရင်းတန်ဖိုးကို မပြောင်းထားပါ။';input.value=entry?.value??'';return}
+   try{
+    if(!updateWorldValue(entry.row,n))throw Error('ဒီ Player ရဲ့ card ID ကို iml_world_v1 ထဲမှာ အတိအကျ မတွေ့ပါ။');
+    entry.value=n;dirty=true;
+    notice.className='status good';notice.textContent=entry.record.name+' ရဲ့ Market Value ကို meta.iml_world_v1.players ထဲမှာ '+n+' အဖြစ် သိမ်းပြီးပါပြီ။ Export မလုပ်မီ Validation စစ်ပါ။';
+   }catch(e){notice.className='status bad';notice.textContent='Market Value မသိမ်းနိုင်ပါ: '+e.message;input.value=entry.value??''}
   }));
  };
  search.oninput=render;field.onchange=render;render();
