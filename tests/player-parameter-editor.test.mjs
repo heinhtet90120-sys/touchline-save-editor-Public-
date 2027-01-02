@@ -156,3 +156,33 @@ test("rating attribute labels and parameter indexes match efootxi STATS", () => 
   }
   assert.ok(html.includes("efootxi ၏ native 147-parameter STATS mapping"));
 });
+
+
+test("native skill name-to-ID-to-parameter mappings stay internally consistent",()=>{
+  const start=html.indexOf("const nativeSkillParameterById=Object.freeze({");
+  const mapStart=html.indexOf("const skillNativeMap=Object.freeze({",start);
+  const mapEnd=html.indexOf("\n});",mapStart);
+  assert.ok(start>=0&&mapStart>start&&mapEnd>mapStart);
+  const idSource=html.slice(start,mapStart);
+  const mapSource=html.slice(mapStart,mapEnd);
+  const idPairs=new Map([...idSource.matchAll(/(\\d+):(\\d+)/g)].map(m=>[Number(m[1]),Number(m[2])]));
+  const entries=[...mapSource.matchAll(/([A-Za-z][A-Za-z0-9]*):\\{id:(null|\\d+),param:(\\d+)\\}/g)]
+    .filter(m=>!/^GK[A-Z]/.test(m[1]));
+  assert.ok(entries.length>=50,"expected the canonical native skill catalogue");
+  const seenIds=new Set(),seenParams=new Set();
+  for(const [,name,idText,paramText] of entries){
+    const id=idText==="null"?null:Number(idText),param=Number(paramText);
+    assert.ok(param>=70&&param<=136,name+" parameter is in native skill range");
+    assert.equal(seenParams.has(param),false,name+" parameter is not shared by another canonical skill");
+    seenParams.add(param);
+    if(id!==null){
+      assert.equal(seenIds.has(id),false,name+" native ID is not shared by another canonical skill");
+      seenIds.add(id);
+      assert.equal(idPairs.get(id),param,name+" ID-to-parameter lookup must agree");
+    }
+  }
+  for(const id of ["earlyCross","incisiveRun","longBallExpert","mazingRun","trickster"]){
+    assert.ok(html.includes("'"+id+"'"),id+" remains explicitly classified as a COM style");
+    assert.equal(entries.some(m=>m[1]===id),false,id+" must not be assigned a fabricated native skill ID");
+  }
+});

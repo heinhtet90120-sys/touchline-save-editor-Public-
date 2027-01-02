@@ -66,3 +66,32 @@ test("warns when existing position proficiency slots are outside the observed 0/
  const s=makeSave(),p=player();p.parameters[7]=9;s.tables.gameplayers.rows[0][2]=JSON.stringify(p);
  const r=validate(s,parse);assert.deepEqual(r.errors,[]);assert.ok(r.warnings.some(x=>x.includes("position slots 1–13")&&x.includes("7")));
 });
+
+
+test("validates learned native skill slots and accepts empty sentinel padding",()=>{
+ const s=makeSave(),p=player({additional_skill_id:[3,28,74,74,74]});
+ s.tables.gameplayers.rows[0][2]=JSON.stringify(p);
+ const r=validate(s,parse);
+ assert.deepEqual(r.errors,[]);
+ assert.equal(r.warnings.some(x=>x.includes("additional_skill_id")),false);
+ assert.deepEqual(JSON.parse(s.tables.gameplayers.rows[0][2]).additional_skill_id,[3,28,74,74,74]);
+});
+test("warns about malformed learned skill slots without rewriting unknown player data",()=>{
+ const s=makeSave(),p=player({additional_skill_id:[3,3,999,"bad",28,1]});
+ p.custom_unknown_field={keep:true,token:"untouched"};
+ s.tables.gameplayers.rows[0][2]=JSON.stringify(p);
+ const before=s.tables.gameplayers.rows[0][2],r=validate(s,parse);
+ assert.deepEqual(r.errors,[]);
+ assert.ok(r.warnings.some(x=>x.includes("duplicate Native Skill ID")));
+ assert.ok(r.warnings.some(x=>x.includes("0–74")));
+ assert.ok(r.warnings.some(x=>x.includes("slot ၅ ခုထက်ပို")));
+ assert.equal(s.tables.gameplayers.rows[0][2],before);
+});
+test("warns when additional_skill_id is not an array and leaves it untouched",()=>{
+ const s=makeSave(),p=player({additional_skill_id:{legacy:true}});
+ s.tables.gameplayers.rows[0][2]=JSON.stringify(p);
+ const before=s.tables.gameplayers.rows[0][2],r=validate(s,parse);
+ assert.deepEqual(r.errors,[]);
+ assert.ok(r.warnings.some(x=>x.includes("additional_skill_id သည် array မဟုတ်ပါ")));
+ assert.equal(s.tables.gameplayers.rows[0][2],before);
+});
